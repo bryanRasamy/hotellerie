@@ -30,6 +30,18 @@
             return $stmt->fetch();
         }
 
+        public function getutilisateurparid($id){
+            $stmt=$this->db->prepare("
+                SELECT u.id, u.nom, u.prenom, u.email, u.actif, r.code AS role_code, r.libelle AS role_libelle, r.niveau AS role_niveau
+                FROM utilisateur u
+                JOIN role r ON r.id = u.id_role
+                WHERE u.id = ?
+            ");
+            $stmt->execute([$id]);
+
+            return $stmt->fetch();
+        }
+
         public function inserer($nom, $prenom, $email, $motdepasse){
             $stmt=$this->db->prepare("
                 INSERT INTO utilisateur (id_role, nom, prenom, email, mot_de_passe, mot_de_passe_modifie_le)
