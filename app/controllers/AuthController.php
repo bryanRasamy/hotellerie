@@ -99,7 +99,12 @@ class AuthController {
 		];
 		$journal->ajouter($compte['id'], 'connexion', 'utilisateur', $compte['id'], $compte['email']);
 
-		Flight::redirect($this->pagedaccueil($compte['role_code']));
+		$destination=$_SESSION['apres_connexion'] ?? $this->pagedaccueil($compte['role_code']);
+		unset($_SESSION['apres_connexion']);
+		if (strpos($destination, '/') !== 0 || strpos($destination, '//') === 0) {
+			$destination=$this->pagedaccueil($compte['role_code']);
+		}
+		Flight::redirect($destination);
 	}
 
 	public function deconnexion() {
