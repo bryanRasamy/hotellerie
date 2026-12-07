@@ -1,7 +1,7 @@
 <?php
 
-use app\controllers\GestionLivraisonController;
-use app\controllers\HelloController;
+use app\controllers\AccueilController;
+use app\controllers\AuthController;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -13,8 +13,18 @@ use flight\net\Router;
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function(Router $router) use ($app) {
-	$router->get('/',function(){
-		Flight::render('hello');
-	});
+	$accueil = new AccueilController($app);
+	$router->get('/', [$accueil,'accueil']);
+
+	$auth = new AuthController($app);
+	$router->get('/connexion', [$auth,'afficherconnexion']);
+	$router->post('/connexion', [$auth,'connexion']);
+	$router->post('/deconnexion', [$auth,'deconnexion']);
+	$router->get('/inscription', [$auth,'afficherinscription']);
+	$router->post('/inscription', [$auth,'inscription']);
+	$router->get('/mot-de-passe-oublie', [$auth,'affichermotdepasseoublie']);
+	$router->post('/mot-de-passe-oublie', [$auth,'motdepasseoublie']);
+	$router->get('/reinitialiser/@jeton', [$auth,'afficherreinitialisation']);
+	$router->post('/reinitialiser/@jeton', [$auth,'reinitialisation']);
 	
 }, [ SecurityHeadersMiddleware::class ]);
