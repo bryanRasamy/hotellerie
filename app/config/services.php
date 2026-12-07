@@ -103,3 +103,7 @@ $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $co
 // $app->register('redis', Redis::class, [ $config['redis']['host'], $config['redis']['port'] ]);
 
 // Add more service registrations below as needed
+
+if (session_status() === PHP_SESSION_NONE && php_sapi_name() !== 'cli') {
+	session_start();
+}

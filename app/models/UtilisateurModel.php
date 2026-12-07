@@ -1,0 +1,72 @@
+<?php
+    namespace app\models;
+
+    use Flight;
+
+    class UtilisateurModel{
+        private $db;
+
+        public function __construct($db){
+            $this->db = $db;
+        }
+
+        public function emailexiste($email){
+            $stmt=$this->db->prepare("SELECT COUNT(*) AS total FROM utilisateur WHERE email = ?");
+            $stmt->execute([$email]);
+
+            return $stmt->fetch()['total'] > 0;
+        }
+
+        public function getutilisateurparemail($email){
+            $stmt=$this->db->prepare("
+                SELECT u.*, r.code AS role_code, r.libelle AS role_libelle, r.niveau AS role_niveau,
+                       (u.bloque_jusqu_a IS NOT NULL AND u.bloque_jusqu_a > datetime('now')) AS bloque
+                FROM utilisateur u
+                JOIN role r ON r.id = u.id_role
+                WHERE u.email = ?
+            ");
+            $stmt->execute([$email]);
+
+            return $stmt->fetch();
+        }
+
+        public function inserer($nom, $prenom, $email, $motdepasse){
+            $stmt=$this->db->prepare("
+                INSERT INTO utilisateur (id_role, nom, prenom, email, mot_de_passe, mot_de_passe_modifie_le)
+                VALUES ((SELECT id FROM role WHERE code = 'utilisateur'), ?, ?, ?, ?, datetime('now'))
+            ");
+            $stmt->execute([$nom, $prenom, $email, password_hash($motdepasse, PASSWORD_DEFAULT)]);
+
+            return $this->db->lastInsertId();
+        }
+
+        public function enregistrerechec($id, $maxtentatives, $minutesblocage){
+            $stmt=$this->db->prepare("UPDATE utilisateur SET tentatives_echouees = tentatives_echouees + 1 WHERE id = ?");
+            $stmt->execute([$id]);
+
+            $stmt=$this->db->prepare("
+                UPDATE utilisateur SET tentatives_echouees = 0, bloque_jusqu_a = datetime('now', ?)
+                WHERE id = ? AND tentatives_echouees >= ?
+            ");
+            $stmt->execute(['+' . (int) $minutesblocage . ' minutes', $id, $maxtentatives]);
+
+            return $stmt->rowCount() > 0;
+        }
+
+        public function enregistrerconnexion($id){
+            $stmt=$this->db->prepare("
+                UPDATE utilisateur SET tentatives_echouees = 0, bloque_jusqu_a = NULL, derniere_connexion = datetime('now')
+                WHERE id = ?
+            ");
+            $stmt->execute([$id]);
+        }
+
+        public function changermotdepasse($id, $motdepasse){
+            $stmt=$this->db->prepare("
+                UPDATE utilisateur SET mot_de_passe = ?, mot_de_passe_modifie_le = datetime('now'), modifie_le = datetime('now'),
+                       tentatives_echouees = 0, bloque_jusqu_a = NULL
+                WHERE id = ?
+            ");
+            $stmt->execute([password_hash($motdepasse, PASSWORD_DEFAULT), $id]);
+        }
+    }

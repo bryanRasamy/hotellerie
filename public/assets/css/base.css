@@ -1,0 +1,81 @@
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 600; font-display: swap; src: url("../fonts/bricolage-600.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 700; font-display: swap; src: url("../fonts/bricolage-700.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-display: swap; src: url("../fonts/bricolage-800.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 400; font-display: swap; src: url("../fonts/figtree-400.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 500; font-display: swap; src: url("../fonts/figtree-500.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("../fonts/figtree-600.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 700; font-display: swap; src: url("../fonts/figtree-700.woff2") format("woff2"); }
+
+:root {
+  --h-violet: #6b4fd0;
+  --h-violet-dark: #4f37a8;
+  --h-violet-night: #2e2066;
+  --h-lilac: #ece7fb;
+  --h-curcuma: #f0b429;
+  --h-ink: #1f1a33;
+  --h-muted: #67617f;
+  --h-line: #e4e1ee;
+  --h-mist: #f6f5fa;
+  --h-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+
+  --bs-body-font-family: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --bs-body-font-size: .9375rem;
+  --bs-body-color: var(--h-ink);
+  --bs-body-color-rgb: 31, 26, 51;
+  --bs-body-bg: var(--h-mist);
+  --bs-emphasis-color: var(--h-ink);
+  --bs-secondary-color: var(--h-muted);
+  --bs-tertiary-bg: #efedf5;
+  --bs-border-color: var(--h-line);
+  --bs-border-radius: 10px;
+  --bs-border-radius-lg: 16px;
+  --bs-heading-color: var(--h-ink);
+
+  --bs-primary: var(--h-violet);
+  --bs-primary-rgb: 107, 79, 208;
+  --bs-primary-bg-subtle: var(--h-lilac);
+  --bs-primary-border-subtle: #d3c8f5;
+  --bs-primary-text-emphasis: var(--h-violet-night);
+  --bs-warning: var(--h-curcuma);
+  --bs-warning-rgb: 240, 180, 41;
+  --bs-warning-bg-subtle: #fdf3dc;
+  --bs-warning-border-subtle: #f5dca0;
+  --bs-warning-text-emphasis: #7a5200;
+  --bs-success: #2e7d5b;
+  --bs-success-rgb: 46, 125, 91;
+  --bs-success-bg-subtle: #e3f2ea;
+  --bs-success-border-subtle: #bfe0cf;
+  --bs-success-text-emphasis: #1d4f3a;
+  --bs-danger: #c2373b;
+  --bs-danger-rgb: 194, 55, 59;
+  --bs-danger-bg-subtle: #fce8e8;
+  --bs-danger-border-subtle: #f2c4c5;
+  --bs-danger-text-emphasis: #7a2226;
+  --bs-info: #2f6aa3;
+  --bs-info-rgb: 47, 106, 163;
+  --bs-info-bg-subtle: #e6eff8;
+  --bs-info-border-subtle: #c4d8ec;
+  --bs-info-text-emphasis: #1c4267;
+  --bs-secondary-bg-subtle: #eeecf3;
+  --bs-secondary-text-emphasis: #443d5c;
+  --bs-dark-rgb: 46, 32, 102;
+
+  --bs-link-color: var(--h-violet-dark);
+  --bs-link-color-rgb: 79, 55, 168;
+  --bs-link-hover-color: var(--h-violet-night);
+  --bs-link-hover-color-rgb: 46, 32, 102;
+  --bs-focus-ring-color: rgba(107, 79, 208, .3);
+}
+
+body { -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .h1, .h2, .h3, .font-display { font-family: var(--h-display); letter-spacing: -.02em; }
+h1, .h1 { font-size: clamp(1.8rem, 2.6vw, 2.3rem); font-weight: 700; }
+h2, .h2 { font-size: 1.3rem; font-weight: 700; }
+h3, .h3 { font-size: 1.1rem; font-weight: 600; }
+.text-xs { font-size: .8rem; }
+.tabular { font-variant-numeric: tabular-nums; }
+::selection { background: var(--h-lilac); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

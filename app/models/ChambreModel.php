@@ -1,0 +1,32 @@
+<?php
+    namespace app\models;
+
+    use Flight;
+
+    class ChambreModel{
+        private $db;
+
+        public function __construct($db){
+            $this->db = $db;
+        }
+
+        public function getchambresvitrine(){
+            $stmt=$this->db->query("
+                SELECT c.numero, c.nom, MIN(c.prix) AS prix, c.image, t.nom AS type, d.nbr_personne, d.superficie, d.description
+                FROM chambre c
+                JOIN detail_chambre d ON d.id_chambre = c.id
+                JOIN type t ON t.id = d.id_type
+                WHERE c.supprime_le IS NULL AND c.ouverte = 1 AND c.maintenance = 0 AND t.supprime_le IS NULL
+                GROUP BY t.id
+                ORDER BY prix ASC
+            ");
+
+            return $stmt->fetchAll();
+        }
+
+        public function compterchambresouvertes(){
+            $stmt=$this->db->query("SELECT COUNT(*) AS total FROM chambre WHERE supprime_le IS NULL AND ouverte = 1");
+
+            return $stmt->fetch()['total'];
+        }
+    }
