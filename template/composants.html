@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design system – Hôtel Ravinala</title>
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-accent" href="#contenu">Aller au contenu</a>
+  <nav class="navbar navbar-expand-lg app-nav sticky-top" aria-label="Menu principal">
+    <div class="container-xl">
+      <a class="navbar-brand logo" href="tableau-de-bord.html"><span class="logo-fob">R</span><span class="logo-name">Ravinala</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><i class="bi bi-list fs-2"></i></button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
+          <li class="nav-item" data-roles="gestionnaire admin"><a class="nav-link" href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li class="nav-item"><a class="nav-link" href="reservations.html">Réservations<span class="badge text-bg-warning ms-1">5</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="clients.html">Clients</a></li>
+          <li class="nav-item"><a class="nav-link" href="chambres.html">Chambres</a></li>
+          <li class="nav-item dropdown" data-roles="gestionnaire admin">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administration</a>
+            <ul class="dropdown-menu">
+              <li data-roles="gestionnaire admin"><a class="dropdown-item" href="types.html"><i class="bi bi-tags"></i>Types de chambre</a></li>
+              <li data-roles="admin"><a class="dropdown-item" href="utilisateurs.html"><i class="bi bi-person-gear"></i>Utilisateurs et droits</a></li>
+              <li data-roles="admin"><a class="dropdown-item" href="journal.html"><i class="bi bi-journal-text"></i>Journal des actions</a></li>
+              <li data-roles="gestionnaire admin"><a class="dropdown-item" href="corbeille.html"><i class="bi bi-trash3"></i>Corbeille</a></li>
+            </ul>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 py-2 py-lg-0">
+          <a href="reservation-form.html" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Nouvelle réservation</a>
+          <div class="dropdown">
+            <button class="btn btn-ghost d-flex align-items-center gap-2 px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu du compte">
+              <span class="avatar" data-user="initials">MR</span>
+              <span class="d-none d-xl-block text-start lh-sm"><span class="d-block fw-semibold text-body small" data-user="name">Mialy Randriamampionona</span><span class="d-block text-xs" data-user="role">Gestionnaire</span></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li class="px-3 py-2"><div class="fw-bold" data-user="name">Mialy Randriamampionona</div><div class="text-xs text-body-secondary" data-user="email">gestion@hotel-ravinala.mg</div></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="profil.html"><i class="bi bi-person"></i>Mon profil</a></li>
+              <li><a class="dropdown-item" href="composants.html"><i class="bi bi-palette2"></i>Design system</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="connexion.html"><i class="bi bi-box-arrow-right"></i>Se déconnecter</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="container-xl py-4" id="contenu">
+    <div class="page-header">
+      <div>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="tableau-de-bord.html">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Design system</li></ol></nav>
+        <h1>Design system</h1>
+        <p>Tout le design repose sur Bootstrap 5.3. Les couleurs et les polices sont réglées dans base.css, et components.css ajoute quelques classes maison.</p>
+      </div>
+    </div>
+
+    <section class="card mb-4">
+      <div class="card-header"><h2 class="card-title">Ajouter une page</h2></div>
+      <div class="card-body">
+        <ol class="mb-3">
+          <li>Copier une page proche, par exemple <code>clients.html</code> pour une liste ou <code>client-form.html</code> pour un formulaire.</li>
+          <li>Garder la barre de navigation, le pied de page et les scripts, et remplacer seulement le contenu de <code>&lt;main&gt;</code>.</li>
+          <li>Construire le contenu avec les classes Bootstrap : <code>row</code>, <code>col</code>, <code>card</code>, <code>table</code>, <code>badge</code>, <code>btn</code>, <code>d-flex</code>, <code>gap-2</code>, etc.</li>
+          <li>Ne pas créer de fichier CSS : les classes maison ci-dessous suffisent.</li>
+        </ol>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead><tr><th>Classe maison</th><th>Usage</th></tr></thead>
+            <tbody>
+              <tr><td><code>page-header</code></td><td>En-tête de page : fil d'Ariane, titre, phrase et boutons</td></tr>
+              <tr><td><code>fob</code>, <code>fob-lg</code></td><td>Numéro de chambre en forme de porte-clés</td></tr>
+              <tr><td><code>key</code> + <code>fob-occupee</code>, <code>fob-attendue</code>, <code>fob-libre</code>, <code>fob-maintenance</code></td><td>Grande clé du tableau des clés, couleur selon l'état</td></tr>
+              <tr><td><code>cell-main</code>, <code>cell-sub</code>, <code>row-actions</code></td><td>Texte principal, texte secondaire et boutons d'action d'une ligne de tableau</td></tr>
+              <tr><td><code>btn-accent</code>, <code>btn-ghost</code>, <code>btn-icon</code></td><td>Bouton curcuma, bouton discret, bouton carré avec icône</td></tr>
+              <tr><td><code>avatar</code>, <code>avatar-lg</code></td><td>Initiales d'une personne</td></tr>
+              <tr><td><code>dl-grid</code>, <code>timeline</code>, <code>empty-state</code></td><td>Liste de caractéristiques, historique, écran vide</td></tr>
+              <tr><td><code>required</code></td><td>Ajoute l'astérisque rouge à un libellé obligatoire</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card mb-4">
+      <div class="card-header"><h2 class="card-title">Plan des pages</h2><span class="small text-body-secondary">24 écrans</span></div>
+      <div class="card-body">
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-3">
+            <h3>Public</h3>
+            <ul class="list-unstyled d-grid gap-1 mb-0">
+              <li><a href="index.html">Accueil de l'hôtel</a></li>
+              <li><a href="connexion.html">Connexion</a></li>
+              <li><a href="inscription.html">Inscription</a></li>
+              <li><a href="mot-de-passe-oublie.html">Mot de passe oublié</a></li>
+              <li><a href="reinitialiser-mot-de-passe.html">Nouveau mot de passe</a></li>
+            </ul>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <h3>Exploitation</h3>
+            <ul class="list-unstyled d-grid gap-1 mb-0">
+              <li><a href="tableau-de-bord.html">Tableau de bord</a></li>
+              <li><a href="reservations.html">Réservations</a>, <a href="reservation-detail.html">détail</a>, <a href="reservation-form.html">formulaire</a></li>
+              <li><a href="clients.html">Clients</a>, <a href="client-detail.html">détail</a>, <a href="client-form.html">formulaire</a></li>
+              <li><a href="chambres.html">Chambres</a>, <a href="chambre-detail.html">détail</a>, <a href="chambre-form.html">formulaire</a></li>
+              <li><a href="types.html">Types de chambre</a></li>
+            </ul>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <h3>Administration</h3>
+            <ul class="list-unstyled d-grid gap-1 mb-0">
+              <li><a href="utilisateurs.html">Utilisateurs et droits</a></li>
+              <li><a href="journal.html">Journal des actions</a></li>
+              <li><a href="corbeille.html">Corbeille</a></li>
+              <li><a href="profil.html">Mon profil</a></li>
+            </ul>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <h3>Erreurs</h3>
+            <ul class="list-unstyled d-grid gap-1 mb-0">
+              <li><a href="404.html">404, page introuvable</a></li>
+              <li><a href="403.html">403, accès refusé</a></li>
+              <li><a href="500.html">500, erreur serveur</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <section class="card h-100">
+          <div class="card-header"><h2 class="card-title">Couleurs</h2></div>
+          <div class="card-body">
+            <div class="row g-3 small">
+              <div class="col-6"><div class="rounded-3 bg-primary mb-2" style="height: 56px"></div><strong>Jacaranda</strong> <code>#6B4FD0</code><div class="text-body-secondary">Actions, liens, chambres occupées</div></div>
+              <div class="col-6"><div class="rounded-3 bg-warning mb-2" style="height: 56px"></div><strong>Curcuma</strong> <code>#F0B429</code><div class="text-body-secondary">Arrivées attendues, alertes</div></div>
+              <div class="col-6"><div class="rounded-3 bg-primary-subtle mb-2" style="height: 56px"></div><strong>Lilas</strong> <code>#ECE7FB</code><div class="text-body-secondary">Fonds actifs, avatars</div></div>
+              <div class="col-6"><div class="rounded-3 bg-dark mb-2" style="height: 56px"></div><strong>Nuit</strong> <code>#2E2066</code><div class="text-body-secondary">Textes forts, rôle administrateur</div></div>
+              <div class="col-6"><div class="rounded-3 bg-success mb-2" style="height: 56px"></div><strong>Succès</strong> <code>#2E7D5B</code><div class="text-body-secondary">Confirmé, disponible</div></div>
+              <div class="col-6"><div class="rounded-3 bg-danger mb-2" style="height: 56px"></div><strong>Danger</strong> <code>#C2373B</code><div class="text-body-secondary">Erreur, suppression</div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="col-lg-6">
+        <section class="card h-100">
+          <div class="card-header"><h2 class="card-title">Typographie et porte-clés</h2></div>
+          <div class="card-body">
+            <p class="small text-body-secondary mb-1">Bricolage Grotesque, titres</p>
+            <p class="h1">Tableau de bord</p>
+            <p class="h3">Coordonnées du client</p>
+            <p class="small text-body-secondary mb-1 mt-3">Figtree, texte de l'interface</p>
+            <p>Le solde est à régler à l'arrivée.</p>
+            <p class="small text-body-secondary mb-2 mt-3">Numéros de chambre</p>
+            <div class="d-flex flex-wrap gap-2 align-items-end">
+              <span class="fob">12</span>
+              <span class="fob fob-lg">12</span>
+              <span class="fob fob-lg fob-occupee">14</span>
+              <span class="fob fob-lg fob-attendue">21</span>
+              <span class="fob fob-lg fob-libre">31</span>
+              <span class="fob fob-lg fob-maintenance">13</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <section class="card h-100">
+          <div class="card-header"><h2 class="card-title">Boutons et badges</h2></div>
+          <div class="card-body">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-primary"><i class="bi bi-plus-lg"></i>Nouvelle réservation</button>
+              <button class="btn btn-accent">Réserver</button>
+              <button class="btn btn-light">Annuler</button>
+              <button class="btn btn-outline-danger">Supprimer</button>
+              <button class="btn btn-ghost btn-icon" aria-label="Modifier"><i class="bi bi-pencil"></i></button>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i>En attente</span>
+              <span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-check-circle"></i>Confirmée</span>
+              <span class="badge text-bg-primary"><i class="bi bi-door-open"></i>En cours</span>
+              <span class="badge bg-secondary-subtle text-secondary-emphasis"><i class="bi bi-flag"></i>Terminée</span>
+              <span class="badge bg-danger-subtle text-danger-emphasis"><i class="bi bi-x-circle"></i>Annulée</span>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="col-lg-6">
+        <section class="card h-100">
+          <div class="card-header"><h2 class="card-title">Formulaire</h2></div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label required" for="dsNom">Nom du client</label>
+              <input class="form-control" id="dsNom" value="Rakoto">
+            </div>
+            <div class="mb-3">
+              <label class="form-label required" for="dsMail">Adresse e-mail</label>
+              <input class="form-control is-invalid" id="dsMail" value="rakoto@">
+              <div class="invalid-feedback">Saisissez une adresse e-mail valide.</div>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="dsSwitch" checked>
+              <label class="form-check-label" for="dsSwitch">Ouverte à la réservation</label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <section class="card h-100">
+          <div class="card-header"><h2 class="card-title">Messages</h2></div>
+          <div class="card-body">
+            <div class="alert alert-success"><i class="bi bi-check-circle"></i><div><span class="d-block fw-bold">Réservation enregistrée</span>Une confirmation a été envoyée au client.</div></div>
+            <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i><div>La capacité des chambres choisies est insuffisante.</div></div>
+            <div class="alert alert-danger mb-0"><i class="bi bi-exclamation-octagon"></i><div>Le départ doit être après l'arrivée.</div></div>
+            <button class="btn btn-light btn-sm mt-3" data-toast="success|Client enregistré|La fiche de Rakoto a été créée.">Afficher un toast</button>
+          </div>
+        </section>
+      </div>
+      <div class="col-lg-6">
+        <section class="card h-100">
+          <div class="card-header"><h2 class="card-title">Liste vide</h2></div>
+          <div class="empty-state">
+            <span class="fob fob-lg"><i class="bi bi-calendar2-x"></i></span>
+            <h3>Aucune réservation pour ce mois</h3>
+            <p>Changez de mois ou créez une réservation.</p>
+            <a href="reservation-form.html" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Nouvelle réservation</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="app-footer">
+    <div class="container-xl py-3 d-flex flex-wrap justify-content-between gap-2">
+      <span><strong>Hôtel Ravinala</strong>, rue Rainandriamampandry, Antananarivo</span>
+      <span>Version 1.0, <a href="composants.html">design system</a></span>
+    </div>
+  </footer>
+  <div class="role-dock">
+    <i class="bi bi-eye"></i>
+    <label for="roleSwitch">Aperçu en tant que</label>
+    <select id="roleSwitch">
+      <option value="utilisateur">Utilisateur</option>
+      <option value="gestionnaire">Gestionnaire</option>
+      <option value="admin">Administrateur</option>
+    </select>
+  </div>
+  <template id="tpl-forbidden">
+    <div class="card">
+      <div class="empty-state">
+        <span class="fob fob-lg fob-maintenance"><i class="bi bi-lock"></i></span>
+        <h1 class="h2">Accès refusé</h1>
+        <p>Cette page est réservée au rôle <strong data-need></strong>. Votre compte n'a pas les droits nécessaires. Si vous pensez qu'il s'agit d'une erreur, contactez un administrateur.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <a href="javascript:history.back()" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
+          <a href="reservations.html" class="btn btn-primary">Aller aux réservations</a>
+        </div>
+      </div>
+    </div>
+  </template>
+  <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

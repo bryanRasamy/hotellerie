@@ -13,7 +13,6 @@ use flight\net\Router;
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function(Router $router) use ($app) {
-	$controller = new HelloController($app);
 	$router->get('/',function(){
 		Flight::render('hello');
 	});

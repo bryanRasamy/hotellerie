@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord – Hôtel Ravinala</title>
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-accent" href="#contenu">Aller au contenu</a>
+  <nav class="navbar navbar-expand-lg app-nav sticky-top" aria-label="Menu principal">
+    <div class="container-xl">
+      <a class="navbar-brand logo" href="tableau-de-bord.html"><span class="logo-fob">R</span><span class="logo-name">Ravinala</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><i class="bi bi-list fs-2"></i></button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
+          <li class="nav-item" data-roles="gestionnaire admin"><a class="nav-link active" aria-current="page" href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li class="nav-item"><a class="nav-link" href="reservations.html">Réservations<span class="badge text-bg-warning ms-1">5</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="clients.html">Clients</a></li>
+          <li class="nav-item"><a class="nav-link" href="chambres.html">Chambres</a></li>
+          <li class="nav-item dropdown" data-roles="gestionnaire admin">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administration</a>
+            <ul class="dropdown-menu">
+              <li data-roles="gestionnaire admin"><a class="dropdown-item" href="types.html"><i class="bi bi-tags"></i>Types de chambre</a></li>
+              <li data-roles="admin"><a class="dropdown-item" href="utilisateurs.html"><i class="bi bi-person-gear"></i>Utilisateurs et droits</a></li>
+              <li data-roles="admin"><a class="dropdown-item" href="journal.html"><i class="bi bi-journal-text"></i>Journal des actions</a></li>
+              <li data-roles="gestionnaire admin"><a class="dropdown-item" href="corbeille.html"><i class="bi bi-trash3"></i>Corbeille</a></li>
+            </ul>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 py-2 py-lg-0">
+          <a href="reservation-form.html" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Nouvelle réservation</a>
+          <div class="dropdown">
+            <button class="btn btn-ghost d-flex align-items-center gap-2 px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu du compte">
+              <span class="avatar" data-user="initials">MR</span>
+              <span class="d-none d-xl-block text-start lh-sm"><span class="d-block fw-semibold text-body small" data-user="name">Mialy Randriamampionona</span><span class="d-block text-xs" data-user="role">Gestionnaire</span></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li class="px-3 py-2"><div class="fw-bold" data-user="name">Mialy Randriamampionona</div><div class="text-xs text-body-secondary" data-user="email">gestion@hotel-ravinala.mg</div></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="profil.html"><i class="bi bi-person"></i>Mon profil</a></li>
+              <li><a class="dropdown-item" href="composants.html"><i class="bi bi-palette2"></i>Design system</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="connexion.html"><i class="bi bi-box-arrow-right"></i>Se déconnecter</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="container-xl py-4" id="contenu" data-require="gestionnaire admin">
+    <div class="page-header">
+      <div>
+        <h1>Tableau de bord</h1>
+        <p>Lundi 7 décembre 2026, 14:30. 9 chambres sur 12 sont occupées ce soir.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <div class="btn-group btn-group-sm segmented" role="group" aria-label="Période">
+          <button type="button" class="btn btn-outline-primary" aria-pressed="false">Aujourd'hui</button>
+          <button type="button" class="btn btn-outline-primary" aria-pressed="false">7 jours</button>
+          <button type="button" class="btn btn-outline-primary active" aria-pressed="true">Ce mois</button>
+        </div>
+        <button class="btn btn-light btn-sm" data-toast="info|Export en préparation|Le fichier CSV sera téléchargé dans quelques secondes."><i class="bi bi-download"></i>Exporter</button>
+      </div>
+    </div>
+
+    <div class="alert alert-warning">
+      <i class="bi bi-exclamation-triangle"></i>
+      <div class="flex-grow-1"><span class="d-block fw-bold">2 réservations attendent l'acompte depuis plus de 24 h</span>Sans paiement avant 18:00, les chambres 01 Jacaranda et 31 Masoala seront remises en vente.</div>
+      <a href="reservations.html" class="btn btn-sm btn-light">Voir</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary">Occupation ce soir</div><div class="h1 mb-1">9<span class="fs-6 text-body-secondary fw-normal"> / 12</span></div><div class="progress"><div class="progress-bar" style="width: 75%"></div></div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary">Arrivées aujourd'hui</div><div class="h1 mb-1">4</div><div class="small text-body-secondary">2 enregistrées, 2 attendues</div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary">Départs aujourd'hui</div><div class="h1 mb-1">4</div><div class="small text-body-secondary">1 chambre pas encore libérée</div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary">Chiffre d'affaires de décembre</div><div class="h1 mb-1">18,4 M Ar</div><div class="small"><span class="text-success fw-semibold">+12 %</span> <span class="text-body-secondary">par rapport à novembre</span></div></div></div></div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Tableau des clés</h2>
+          <p class="small text-body-secondary mb-0">L'état de chaque chambre ce soir, étage par étage</p>
+        </div>
+        <div class="d-flex flex-wrap gap-3 small text-body-secondary">
+          <span class="d-inline-flex align-items-center gap-1"><span class="badge text-bg-primary">&nbsp;</span>Occupée</span>
+          <span class="d-inline-flex align-items-center gap-1"><span class="badge text-bg-warning">&nbsp;</span>Arrivée attendue</span>
+          <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-white border">&nbsp;</span>Libre</span>
+          <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-danger-subtle">&nbsp;</span>Maintenance</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 align-items-center border-bottom pb-3 mb-3">
+          <div class="col-md-2 small fw-semibold">3<sup>e</sup> étage</div>
+          <div class="col-md-10 d-flex flex-wrap gap-2">
+            <a href="chambre-detail.html" class="key fob-libre"><strong>31</strong><span>Masoala</span><small>Libre</small></a>
+          </div>
+        </div>
+        <div class="row g-3 align-items-center border-bottom pb-3 mb-3">
+          <div class="col-md-2 small fw-semibold">2<sup>e</sup> étage</div>
+          <div class="col-md-10 d-flex flex-wrap gap-2">
+            <a href="chambre-detail.html" class="key fob-attendue"><strong>21</strong><span>Tsingy</span><small>Nirina, 16:00</small></a>
+            <a href="chambre-detail.html" class="key fob-occupee"><strong>22</strong><span>Andasibe</span><small>Famille Rabe</small></a>
+            <a href="chambre-detail.html" class="key fob-occupee"><strong>23</strong><span>Nosy Be</span><small>T. Razafy</small></a>
+            <a href="chambre-detail.html" class="key fob-occupee"><strong>24</strong><span>Isalo</span><small>C. Lefèvre</small></a>
+          </div>
+        </div>
+        <div class="row g-3 align-items-center border-bottom pb-3 mb-3">
+          <div class="col-md-2 small fw-semibold">1<sup>er</sup> étage</div>
+          <div class="col-md-10 d-flex flex-wrap gap-2">
+            <a href="chambre-detail.html" class="key fob-libre"><strong>11</strong><span>Ravinala</span><small>Libre</small></a>
+            <a href="chambre-detail.html" class="key fob-occupee"><strong>12</strong><span>Baobab</span><small>R. Andrianarisoa</small></a>
+            <a href="chambre-detail.html" class="key fob-maintenance"><strong>13</strong><span>Lémurien</span><small>Plomberie</small></a>
+            <a href="chambre-detail.html" class="key fob-occupee"><strong>14</strong><span>Vanille</span><small>S. Moreau</small></a>
+            <a href="chambre-detail.html" class="key fob-occupee"><strong>15</strong><span>Mangrove</span><small>H. Ranaivo</small></a>
+          </div>
+        </div>
+        <div class="row g-3 align-items-center">
+          <div class="col-md-2 small fw-semibold">Rez-de-chaussée</div>
+          <div class="col-md-10 d-flex flex-wrap gap-2">
+            <a href="chambre-detail.html" class="key fob-attendue"><strong>01</strong><span>Jacaranda</span><small>J.-M. Dubois</small></a>
+            <a href="chambre-detail.html" class="key fob-occupee"><strong>02</strong><span>Orchidée</span><small>L. Andriamasy</small></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-xl-8">
+        <div class="card h-100">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Chiffre d'affaires par mois</h2>
+              <p class="small text-body-secondary mb-0">Réservations terminées et en cours, en ariary</p>
+            </div>
+            <div class="btn-group btn-group-sm segmented" role="group" aria-label="Mesure du graphique" id="chartMode">
+              <button type="button" class="btn btn-outline-primary active" aria-pressed="true" data-mode="ca">Chiffre d'affaires</button>
+              <button type="button" class="btn btn-outline-primary" aria-pressed="false" data-mode="nuits">Nuitées</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="chartCa" data-label="Chiffre d'affaires par mois, de janvier à décembre 2026"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-4">
+        <div class="card h-100">
+          <div class="card-header"><h2 class="card-title">Occupation par type</h2></div>
+          <div class="card-body">
+            <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span>Simple</span><strong>2 sur 3</strong></div><div class="progress"><div class="progress-bar" style="width: 67%"></div></div></div>
+            <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span>Double</span><strong>4 sur 5</strong></div><div class="progress"><div class="progress-bar" style="width: 80%"></div></div></div>
+            <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span>Familiale</span><strong>2 sur 2</strong></div><div class="progress"><div class="progress-bar bg-warning" style="width: 100%"></div></div></div>
+            <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span>Suite</span><strong>1 sur 2</strong></div><div class="progress"><div class="progress-bar" style="width: 50%"></div></div></div>
+            <hr>
+            <div class="d-flex justify-content-between small"><span class="text-body-secondary">Prix moyen par nuit</span><strong>142 000 Ar</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-xl-8">
+        <div class="card overflow-hidden h-100">
+          <div class="card-header">
+            <h2 class="card-title">Arrivées du jour</h2>
+            <a href="reservations.html" class="small">Toutes les réservations</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead><tr><th scope="col">Client</th><th scope="col">Chambre</th><th scope="col">Séjour</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+              <tbody>
+                <tr><td><div class="d-flex align-items-center gap-2"><span class="avatar">RA</span><a href="client-detail.html" class="cell-main">Rivo Andrianarisoa</a></div></td><td><span class="d-inline-flex align-items-center gap-2"><span class="fob">12</span>Baobab</span></td><td>3 nuits</td><td><span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-check-circle"></i>Arrivé</span></td><td class="text-end"><a href="reservation-detail.html" class="btn btn-sm btn-light">Voir</a></td></tr>
+                <tr><td><div class="d-flex align-items-center gap-2"><span class="avatar bg-warning-subtle text-warning-emphasis">CL</span><a href="client-detail.html" class="cell-main">Claire Lefèvre</a></div></td><td><span class="d-inline-flex align-items-center gap-2"><span class="fob">24</span>Suite Isalo</span></td><td>5 nuits</td><td><span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-check-circle"></i>Arrivé</span></td><td class="text-end"><a href="reservation-detail.html" class="btn btn-sm btn-light">Voir</a></td></tr>
+                <tr><td><div class="d-flex align-items-center gap-2"><span class="avatar">NR</span><a href="client-detail.html" class="cell-main">Nirina Rakotondrabe</a></div></td><td><span class="d-inline-flex align-items-center gap-2"><span class="fob">21</span>Tsingy</span></td><td>2 nuits</td><td><span class="badge bg-info-subtle text-info-emphasis"><i class="bi bi-clock"></i>Attendu 16:00</span></td><td class="text-end"><button class="btn btn-sm btn-primary" data-toast="success|Arrivée enregistrée|Nirina Rakotondrabe, chambre 21 Tsingy.">Enregistrer l'arrivée</button></td></tr>
+                <tr><td><div class="d-flex align-items-center gap-2"><span class="avatar">JM</span><a href="client-detail.html" class="cell-main">Jean-Marc Dubois</a></div></td><td><span class="d-inline-flex align-items-center gap-2"><span class="fob">01</span>Jacaranda</span></td><td>1 nuit</td><td><span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i>Acompte en attente</span></td><td class="text-end"><button class="btn btn-sm btn-primary" data-toast="success|Arrivée enregistrée|Jean-Marc Dubois, chambre 01 Jacaranda.">Enregistrer l'arrivée</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-4">
+        <div class="card h-100">
+          <div class="card-header"><h2 class="card-title">Activité récente</h2><a href="journal.html" class="small" data-roles="admin">Journal</a></div>
+          <div class="card-body">
+            <ul class="timeline">
+              <li class="success"><div class="fw-semibold small">Réservation RES-2026-0421 confirmée</div><div class="text-xs text-body-secondary">Fanja R., il y a 8 min</div></li>
+              <li><div class="fw-semibold small">Nouveau client : Tahina Razafy</div><div class="text-xs text-body-secondary">Fanja R., il y a 34 min</div></li>
+              <li class="warning"><div class="fw-semibold small">Prix de la suite 24 Isalo modifié</div><div class="text-xs text-body-secondary">Mialy R., il y a 2 h</div></li>
+              <li class="danger"><div class="fw-semibold small">Réservation RES-2026-0409 annulée</div><div class="text-xs text-body-secondary">Hery R., hier à 17:12</div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="app-footer">
+    <div class="container-xl py-3 d-flex flex-wrap justify-content-between gap-2">
+      <span><strong>Hôtel Ravinala</strong>, rue Rainandriamampandry, Antananarivo</span>
+      <span>Version 1.0, <a href="composants.html">design system</a></span>
+    </div>
+  </footer>
+  <div class="role-dock">
+    <i class="bi bi-eye"></i>
+    <label for="roleSwitch">Aperçu en tant que</label>
+    <select id="roleSwitch">
+      <option value="utilisateur">Utilisateur</option>
+      <option value="gestionnaire">Gestionnaire</option>
+      <option value="admin">Administrateur</option>
+    </select>
+  </div>
+  <template id="tpl-forbidden">
+    <div class="card">
+      <div class="empty-state">
+        <span class="fob fob-lg fob-maintenance"><i class="bi bi-lock"></i></span>
+        <h1 class="h2">Accès refusé</h1>
+        <p>Cette page est réservée au rôle <strong data-need></strong>. Votre compte n'a pas les droits nécessaires. Si vous pensez qu'il s'agit d'une erreur, contactez un administrateur.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <a href="javascript:history.back()" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
+          <a href="reservations.html" class="btn btn-primary">Aller aux réservations</a>
+        </div>
+      </div>
+    </div>
+  </template>
+  <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/tableau-de-bord.js"></script>
+</body>
+</html>

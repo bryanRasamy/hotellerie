@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajouter une chambre – Hôtel Ravinala</title>
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-accent" href="#contenu">Aller au contenu</a>
+  <nav class="navbar navbar-expand-lg app-nav sticky-top" aria-label="Menu principal">
+    <div class="container-xl">
+      <a class="navbar-brand logo" href="tableau-de-bord.html"><span class="logo-fob">R</span><span class="logo-name">Ravinala</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><i class="bi bi-list fs-2"></i></button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
+          <li class="nav-item" data-roles="gestionnaire admin"><a class="nav-link" href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li class="nav-item"><a class="nav-link" href="reservations.html">Réservations<span class="badge text-bg-warning ms-1">5</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="clients.html">Clients</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="chambres.html">Chambres</a></li>
+          <li class="nav-item dropdown" data-roles="gestionnaire admin">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administration</a>
+            <ul class="dropdown-menu">
+              <li data-roles="gestionnaire admin"><a class="dropdown-item" href="types.html"><i class="bi bi-tags"></i>Types de chambre</a></li>
+              <li data-roles="admin"><a class="dropdown-item" href="utilisateurs.html"><i class="bi bi-person-gear"></i>Utilisateurs et droits</a></li>
+              <li data-roles="admin"><a class="dropdown-item" href="journal.html"><i class="bi bi-journal-text"></i>Journal des actions</a></li>
+              <li data-roles="gestionnaire admin"><a class="dropdown-item" href="corbeille.html"><i class="bi bi-trash3"></i>Corbeille</a></li>
+            </ul>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 py-2 py-lg-0">
+          <a href="reservation-form.html" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Nouvelle réservation</a>
+          <div class="dropdown">
+            <button class="btn btn-ghost d-flex align-items-center gap-2 px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu du compte">
+              <span class="avatar" data-user="initials">MR</span>
+              <span class="d-none d-xl-block text-start lh-sm"><span class="d-block fw-semibold text-body small" data-user="name">Mialy Randriamampionona</span><span class="d-block text-xs" data-user="role">Gestionnaire</span></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li class="px-3 py-2"><div class="fw-bold" data-user="name">Mialy Randriamampionona</div><div class="text-xs text-body-secondary" data-user="email">gestion@hotel-ravinala.mg</div></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="profil.html"><i class="bi bi-person"></i>Mon profil</a></li>
+              <li><a class="dropdown-item" href="composants.html"><i class="bi bi-palette2"></i>Design system</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="connexion.html"><i class="bi bi-box-arrow-right"></i>Se déconnecter</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="container-xl py-4" id="contenu" data-require="gestionnaire admin">
+    <div class="page-header">
+      <div>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="tableau-de-bord.html">Accueil</a></li><li class="breadcrumb-item"><a href="chambres.html">Chambres</a></li><li class="breadcrumb-item active" aria-current="page">Ajouter</li></ol></nav>
+        <h1>Ajouter une chambre</h1>
+        <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
+      </div>
+    </div>
+
+    <form data-demo-submit="Chambre ajoutée|La chambre Nosy Be est maintenant disponible à la réservation." data-redirect="chambres.html">
+      <div class="alert alert-danger" role="alert" hidden data-error-summary>
+        <i class="bi bi-exclamation-octagon"></i>
+        <div><span class="d-block fw-bold">Le formulaire contient <span data-error-count>0</span> erreur(s)</span>Corrigez les champs signalés en rouge.</div>
+      </div>
+      <div class="row g-4">
+        <div class="col-xl-8">
+          <div class="card">
+            <div class="card-body">
+              <div class="form-section">
+                <h2 class="h3 mb-3">Informations générales</h2>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label required" for="nom">Nom de la chambre</label>
+                    <input class="form-control" id="nom" value="Chambre Nosy Be" required maxlength="60">
+                    <div class="invalid-feedback">Le nom est obligatoire et doit être unique.</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label required" for="type">Type</label>
+                    <select class="form-select" id="type" required>
+                      <option value="">Choisir un type…</option>
+                      <option>Simple</option>
+                      <option selected>Double</option>
+                      <option>Familial</option>
+                      <option>Suite</option>
+                    </select>
+                    <div class="invalid-feedback">Choisissez un type.</div>
+                    <div class="form-text"><a href="types.html">Gérer les types</a></div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea class="form-control" id="description" rows="4" maxlength="600">Grand lit, vue sur la piscine, salle de bain avec baignoire.</textarea>
+                    <div class="form-text">Affichée sur la fiche chambre. 600 caractères maximum.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-section border-top pt-4 mt-4">
+                <h2 class="h3 mb-3">Capacité et tarif</h2>
+                <div class="row g-3">
+                  <div class="col-md-3">
+                    <label class="form-label required" for="prix">Prix / nuit</label>
+                    <div class="input-group has-validation">
+                      <input class="form-control" type="number" id="prix" value="140000" min="1000" step="1000" required>
+                      <span class="input-group-text">Ar</span>
+                      <div class="invalid-feedback">Prix supérieur à 0.</div>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label required" for="personnes">Personnes</label>
+                    <input class="form-control" type="number" id="personnes" value="2" min="1" max="10" required>
+                    <div class="invalid-feedback">Entre 1 et 10.</div>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label required" for="lits">Lits</label>
+                    <input class="form-control" type="number" id="lits" value="1" min="1" max="6" required>
+                    <div class="invalid-feedback">Au moins 1 lit.</div>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label" for="superficie">Superficie</label>
+                    <div class="input-group">
+                      <input class="form-control" type="number" id="superficie" value="26" min="1">
+                      <span class="input-group-text">m²</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer d-flex justify-content-end gap-2 py-3">
+              <a href="chambres.html" class="btn btn-light">Annuler</a>
+              <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i>Enregistrer la chambre</button>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card mb-4">
+            <div class="card-header"><h2 class="card-title">Photo</h2></div>
+            <div class="card-body">
+              <img src="assets/img/chambre-double.jpg" alt="Aperçu de la photo actuelle" class="w-100 rounded-3 object-fit-cover mb-3" height="180">
+              <label class="d-block border rounded-3 p-4 text-center bg-body-tertiary text-body-secondary" for="photo">
+                <i class="bi bi-cloud-arrow-up fs-2 text-primary d-block mb-1"></i>
+                <strong class="d-block text-body">Choisir une image</strong>
+                <span class="small">JPG ou PNG, 2 Mo maximum</span>
+              </label>
+              <input class="visually-hidden" type="file" id="photo" accept="image/png, image/jpeg">
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Statut</h2></div>
+            <div class="card-body">
+              <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" role="switch" id="actif" checked>
+                <label class="form-check-label" for="actif">Ouverte à la réservation</label>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="maintenance">
+                <label class="form-check-label" for="maintenance">En maintenance</label>
+              </div>
+              <p class="form-text mb-0 mt-2">Une chambre en maintenance n'apparaît pas dans les disponibilités.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </main>
+  <footer class="app-footer">
+    <div class="container-xl py-3 d-flex flex-wrap justify-content-between gap-2">
+      <span><strong>Hôtel Ravinala</strong>, rue Rainandriamampandry, Antananarivo</span>
+      <span>Version 1.0, <a href="composants.html">design system</a></span>
+    </div>
+  </footer>
+  <div class="role-dock">
+    <i class="bi bi-eye"></i>
+    <label for="roleSwitch">Aperçu en tant que</label>
+    <select id="roleSwitch">
+      <option value="utilisateur">Utilisateur</option>
+      <option value="gestionnaire">Gestionnaire</option>
+      <option value="admin">Administrateur</option>
+    </select>
+  </div>
+  <template id="tpl-forbidden">
+    <div class="card">
+      <div class="empty-state">
+        <span class="fob fob-lg fob-maintenance"><i class="bi bi-lock"></i></span>
+        <h1 class="h2">Accès refusé</h1>
+        <p>Cette page est réservée au rôle <strong data-need></strong>. Votre compte n'a pas les droits nécessaires. Si vous pensez qu'il s'agit d'une erreur, contactez un administrateur.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <a href="javascript:history.back()" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
+          <a href="reservations.html" class="btn btn-primary">Aller aux réservations</a>
+        </div>
+      </div>
+    </div>
+  </template>
+  <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

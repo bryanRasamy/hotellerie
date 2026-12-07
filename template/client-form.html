@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modifier un client – Hôtel Ravinala</title>
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-accent" href="#contenu">Aller au contenu</a>
+  <nav class="navbar navbar-expand-lg app-nav sticky-top" aria-label="Menu principal">
+    <div class="container-xl">
+      <a class="navbar-brand logo" href="tableau-de-bord.html"><span class="logo-fob">R</span><span class="logo-name">Ravinala</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><i class="bi bi-list fs-2"></i></button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
+          <li class="nav-item" data-roles="gestionnaire admin"><a class="nav-link" href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li class="nav-item"><a class="nav-link" href="reservations.html">Réservations<span class="badge text-bg-warning ms-1">5</span></a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="clients.html">Clients</a></li>
+          <li class="nav-item"><a class="nav-link" href="chambres.html">Chambres</a></li>
+          <li class="nav-item dropdown" data-roles="gestionnaire admin">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administration</a>
+            <ul class="dropdown-menu">
+              <li data-roles="gestionnaire admin"><a class="dropdown-item" href="types.html"><i class="bi bi-tags"></i>Types de chambre</a></li>
+              <li data-roles="admin"><a class="dropdown-item" href="utilisateurs.html"><i class="bi bi-person-gear"></i>Utilisateurs et droits</a></li>
+              <li data-roles="admin"><a class="dropdown-item" href="journal.html"><i class="bi bi-journal-text"></i>Journal des actions</a></li>
+              <li data-roles="gestionnaire admin"><a class="dropdown-item" href="corbeille.html"><i class="bi bi-trash3"></i>Corbeille</a></li>
+            </ul>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 py-2 py-lg-0">
+          <a href="reservation-form.html" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Nouvelle réservation</a>
+          <div class="dropdown">
+            <button class="btn btn-ghost d-flex align-items-center gap-2 px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu du compte">
+              <span class="avatar" data-user="initials">MR</span>
+              <span class="d-none d-xl-block text-start lh-sm"><span class="d-block fw-semibold text-body small" data-user="name">Mialy Randriamampionona</span><span class="d-block text-xs" data-user="role">Gestionnaire</span></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li class="px-3 py-2"><div class="fw-bold" data-user="name">Mialy Randriamampionona</div><div class="text-xs text-body-secondary" data-user="email">gestion@hotel-ravinala.mg</div></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="profil.html"><i class="bi bi-person"></i>Mon profil</a></li>
+              <li><a class="dropdown-item" href="composants.html"><i class="bi bi-palette2"></i>Design system</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="connexion.html"><i class="bi bi-box-arrow-right"></i>Se déconnecter</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="container-xl py-4" id="contenu">
+    <div class="page-header">
+      <div>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="tableau-de-bord.html">Accueil</a></li><li class="breadcrumb-item"><a href="clients.html">Clients</a></li><li class="breadcrumb-item"><a href="client-detail.html">Rivo Andrianarisoa</a></li><li class="breadcrumb-item active" aria-current="page">Modifier</li></ol></nav>
+        <h1>Modifier le client</h1>
+        <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
+      </div>
+    </div>
+
+    <form class="card" data-demo-submit="Client enregistré|La fiche de Rivo Andrianarisoa a été mise à jour." data-redirect="client-detail.html">
+      <div class="card-body">
+        <div class="alert alert-danger" role="alert" hidden data-error-summary>
+          <i class="bi bi-exclamation-octagon"></i>
+          <div><span class="d-block fw-bold">Le formulaire contient <span data-error-count>0</span> erreur(s)</span>Corrigez les champs signalés. Les autres saisies sont conservées.</div>
+        </div>
+        <div class="form-section">
+          <div class="row g-4">
+            <div class="col-lg-3">
+              <h2 class="h3">Identité</h2>
+              <p class="text-muted small">Nom tel qu'il apparaît sur la pièce d'identité.</p>
+            </div>
+            <div class="col-lg-9">
+              <div class="row g-3">
+                <div class="col-md-2">
+                  <label class="form-label" for="civilite">Civilité</label>
+                  <select class="form-select" id="civilite"><option selected>M.</option><option>Mme</option></select>
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label required" for="prenom">Prénom</label>
+                  <input class="form-control" id="prenom" value="Rivo" required maxlength="80">
+                  <div class="invalid-feedback">Le prénom est obligatoire.</div>
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label required" for="nom">Nom</label>
+                  <input class="form-control" id="nom" value="Andrianarisoa" required maxlength="80">
+                  <div class="invalid-feedback">Le nom est obligatoire.</div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="naissance">Date de naissance</label>
+                  <input class="form-control" type="date" id="naissance" value="1988-03-14" max="2008-12-07">
+                  <div class="invalid-feedback">Le client doit être majeur.</div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="piece">Type de pièce</label>
+                  <select class="form-select" id="piece"><option selected>CIN</option><option>Passeport</option><option>Permis de conduire</option></select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="numPiece">Numéro de pièce</label>
+                  <input class="form-control" id="numPiece" value="101 231 548 457" pattern="[0-9A-Z ]{6,20}">
+                  <div class="invalid-feedback">Chiffres et lettres majuscules uniquement.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-section border-top pt-4 mt-4">
+          <div class="row g-4">
+            <div class="col-lg-3">
+              <h2 class="h3">Coordonnées</h2>
+              <p class="text-muted small">Utilisées pour envoyer les confirmations de réservation.</p>
+            </div>
+            <div class="col-lg-9">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label required" for="email">Adresse e-mail</label>
+                  <input class="form-control" type="email" id="email" value="rivo.andria@gmail.com" required>
+                  <div class="invalid-feedback">Saisissez une adresse valide, par exemple nom@exemple.mg.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label required" for="tel">Téléphone</label>
+                  <input class="form-control" type="tel" id="tel" value="+261 34 12 345 67" required pattern="\+?[0-9 ]{8,20}">
+                  <div class="invalid-feedback">Format attendu : +261 34 12 345 67.</div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="adresse">Adresse</label>
+                  <input class="form-control" id="adresse" value="Lot II J 45 Ankadifotsy">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="ville">Ville</label>
+                  <input class="form-control" id="ville" value="Antananarivo">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label required" for="pays">Pays</label>
+                  <select class="form-select" id="pays" required><option value="">Choisir…</option><option selected>Madagascar</option><option>France</option><option>Maurice</option><option>La Réunion</option><option>Autre</option></select>
+                  <div class="invalid-feedback">Choisissez un pays.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-section border-top pt-4 mt-4">
+          <div class="row g-4">
+            <div class="col-lg-3">
+              <h2 class="h3">Notes</h2>
+              <p class="text-muted small">Remarques utiles sur le client, visibles par le personnel.</p>
+            </div>
+            <div class="col-lg-9">
+              <label class="form-label" for="notes">Notes internes</label>
+              <textarea class="form-control" id="notes" rows="3">Préfère une chambre en étage, côté jardin.</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer d-flex justify-content-end gap-2 py-3">
+        <a href="client-detail.html" class="btn btn-light">Annuler</a>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i>Enregistrer</button>
+      </div>
+    </form>
+  </main>
+  <footer class="app-footer">
+    <div class="container-xl py-3 d-flex flex-wrap justify-content-between gap-2">
+      <span><strong>Hôtel Ravinala</strong>, rue Rainandriamampandry, Antananarivo</span>
+      <span>Version 1.0, <a href="composants.html">design system</a></span>
+    </div>
+  </footer>
+  <div class="role-dock">
+    <i class="bi bi-eye"></i>
+    <label for="roleSwitch">Aperçu en tant que</label>
+    <select id="roleSwitch">
+      <option value="utilisateur">Utilisateur</option>
+      <option value="gestionnaire">Gestionnaire</option>
+      <option value="admin">Administrateur</option>
+    </select>
+  </div>
+  <template id="tpl-forbidden">
+    <div class="card">
+      <div class="empty-state">
+        <span class="fob fob-lg fob-maintenance"><i class="bi bi-lock"></i></span>
+        <h1 class="h2">Accès refusé</h1>
+        <p>Cette page est réservée au rôle <strong data-need></strong>. Votre compte n'a pas les droits nécessaires. Si vous pensez qu'il s'agit d'une erreur, contactez un administrateur.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <a href="javascript:history.back()" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
+          <a href="reservations.html" class="btn btn-primary">Aller aux réservations</a>
+        </div>
+      </div>
+    </div>
+  </template>
+  <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

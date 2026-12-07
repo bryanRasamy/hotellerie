@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réservation RES-2026-0421 – Hôtel Ravinala</title>
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-accent" href="#contenu">Aller au contenu</a>
+  <nav class="navbar navbar-expand-lg app-nav sticky-top" aria-label="Menu principal">
+    <div class="container-xl">
+      <a class="navbar-brand logo" href="tableau-de-bord.html"><span class="logo-fob">R</span><span class="logo-name">Ravinala</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><i class="bi bi-list fs-2"></i></button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
+          <li class="nav-item" data-roles="gestionnaire admin"><a class="nav-link" href="tableau-de-bord.html">Tableau de bord</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="reservations.html">Réservations<span class="badge text-bg-warning ms-1">5</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="clients.html">Clients</a></li>
+          <li class="nav-item"><a class="nav-link" href="chambres.html">Chambres</a></li>
+          <li class="nav-item dropdown" data-roles="gestionnaire admin">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administration</a>
+            <ul class="dropdown-menu">
+              <li data-roles="gestionnaire admin"><a class="dropdown-item" href="types.html"><i class="bi bi-tags"></i>Types de chambre</a></li>
+              <li data-roles="admin"><a class="dropdown-item" href="utilisateurs.html"><i class="bi bi-person-gear"></i>Utilisateurs et droits</a></li>
+              <li data-roles="admin"><a class="dropdown-item" href="journal.html"><i class="bi bi-journal-text"></i>Journal des actions</a></li>
+              <li data-roles="gestionnaire admin"><a class="dropdown-item" href="corbeille.html"><i class="bi bi-trash3"></i>Corbeille</a></li>
+            </ul>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 py-2 py-lg-0">
+          <a href="reservation-form.html" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Nouvelle réservation</a>
+          <div class="dropdown">
+            <button class="btn btn-ghost d-flex align-items-center gap-2 px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu du compte">
+              <span class="avatar" data-user="initials">MR</span>
+              <span class="d-none d-xl-block text-start lh-sm"><span class="d-block fw-semibold text-body small" data-user="name">Mialy Randriamampionona</span><span class="d-block text-xs" data-user="role">Gestionnaire</span></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li class="px-3 py-2"><div class="fw-bold" data-user="name">Mialy Randriamampionona</div><div class="text-xs text-body-secondary" data-user="email">gestion@hotel-ravinala.mg</div></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="profil.html"><i class="bi bi-person"></i>Mon profil</a></li>
+              <li><a class="dropdown-item" href="composants.html"><i class="bi bi-palette2"></i>Design system</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="connexion.html"><i class="bi bi-box-arrow-right"></i>Se déconnecter</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <main class="container-xl py-4" id="contenu">
+    <div class="page-header">
+      <div>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="tableau-de-bord.html">Accueil</a></li><li class="breadcrumb-item"><a href="reservations.html">Réservations</a></li><li class="breadcrumb-item active" aria-current="page">RES-2026-0421</li></ol></nav>
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+          <h1>RES-2026-0421</h1>
+          <span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-check-circle"></i>Confirmée</span>
+        </div>
+        <p>Créée le 07/12/2026 à 10:42 par Fanja Rasoanaivo</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="reservations.html" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour à la liste</a>
+        <a href="reservation-form.html" class="btn btn-light"><i class="bi bi-pencil"></i>Modifier</a>
+        <button class="btn btn-primary" data-toast="success|Arrivée enregistrée|La réservation RES-2026-0421 est maintenant en cours."><i class="bi bi-box-arrow-in-right"></i>Enregistrer l'arrivée</button>
+        <div class="dropdown">
+          <button class="btn btn-light btn-icon" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Plus d'actions"><i class="bi bi-three-dots-vertical"></i></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="javascript:window.print()"><i class="bi bi-printer"></i>Imprimer la confirmation</a></li>
+            <li><a class="dropdown-item" href="#" data-toast="info|E-mail envoyé|La confirmation a été renvoyée à claire.lefevre@mail.fr."><i class="bi bi-envelope"></i>Renvoyer la confirmation</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#" data-toast="success|Réservation annulée|Les chambres Vanille et Nosy Be sont de nouveau disponibles.|Annuler"><i class="bi bi-x-circle"></i>Annuler la réservation</a></li>
+            <li data-roles="gestionnaire admin"><a class="dropdown-item text-danger" href="#" data-confirm-delete data-type="réservation" data-name="RES-2026-0421" data-redirect="reservations.html"><i class="bi bi-trash3"></i>Supprimer</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-xl-8">
+        <div class="card mb-4">
+          <div class="card-header"><h2 class="card-title">Séjour</h2></div>
+          <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 bg-body-tertiary rounded-3">
+              <div><div class="small text-body-secondary">Arrivée</div><div class="fs-5 fw-bold">Sam. 12 déc. 2026</div><div class="small text-body-secondary">à partir de 14:00</div></div>
+              <span class="badge text-bg-primary fs-6">4 nuits</span>
+              <div class="text-end"><div class="small text-body-secondary">Départ</div><div class="fs-5 fw-bold">Mer. 16 déc. 2026</div><div class="small text-body-secondary">avant 11:00</div></div>
+            </div>
+            <dl class="dl-grid mt-4">
+              <div><dt>Personnes</dt><dd>3 adultes</dd></div>
+              <div><dt>Chambres</dt><dd>2</dd></div>
+              <div><dt>Canal</dt><dd>Téléphone</dd></div>
+              <div><dt>Saisie par</dt><dd>Fanja Rasoanaivo</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden mb-4">
+          <div class="card-header"><h2 class="card-title">Chambres réservées</h2><span class="text-muted small">2 lignes</span></div>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th scope="col">Chambre</th><th scope="col">Type</th><th scope="col" class="text-end">Prix / nuit</th><th scope="col" class="text-center">Nuits</th><th scope="col" class="text-end">Sous-total</th></tr></thead>
+              <tbody>
+                <tr><td><div class="d-flex align-items-center gap-2"><span class="fob">14</span><a href="chambre-detail.html" class="cell-main">Chambre Vanille</a></div></td><td>Double</td><td class="text-end tabular">125 000 Ar</td><td class="text-center">4</td><td class="text-end tabular">500 000 Ar</td></tr>
+                <tr><td><div class="d-flex align-items-center gap-2"><span class="fob">23</span><a href="chambre-detail.html" class="cell-main">Chambre Nosy Be</a></div></td><td>Double</td><td class="text-end tabular">140 000 Ar</td><td class="text-center">4</td><td class="text-end tabular">560 000 Ar</td></tr>
+              </tbody>
+              <tfoot><tr><td colspan="4" class="text-end">Total</td><td class="text-end tabular">1 060 000 Ar</td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Historique</h2></div>
+          <div class="card-body">
+            <ul class="timeline">
+              <li class="success"><div class="fw-semibold small">Réservation confirmée, acompte de 318 000 Ar reçu</div><div class="text-xs text-body-secondary">Fanja Rasoanaivo, 07/12/2026 à 11:05</div></li>
+              <li class="warning"><div class="fw-semibold small">Chambre Nosy Be ajoutée</div><div class="text-xs text-body-secondary">Fanja Rasoanaivo, 07/12/2026 à 10:51</div></li>
+              <li><div class="fw-semibold small">Réservation créée</div><div class="text-xs text-body-secondary">Fanja Rasoanaivo, 07/12/2026 à 10:42</div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-4">
+        <div class="card mb-4">
+          <div class="card-header"><h2 class="card-title">Client</h2><a href="client-detail.html" class="small">Voir la fiche</a></div>
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-2 mb-3"><span class="avatar bg-warning-subtle text-warning-emphasis">CL</span><div><strong class="d-block">Claire Lefèvre</strong><span class="text-muted small">Cliente depuis mars 2025, 2 séjours</span></div></div>
+            <ul class="list-unstyled d-grid gap-2 mb-0">
+              <li><i class="bi bi-envelope text-primary me-2"></i><a href="mailto:claire.lefevre@mail.fr">claire.lefevre@mail.fr</a></li>
+              <li><i class="bi bi-telephone text-primary me-2"></i>+33 6 45 78 90 12</li>
+              <li><i class="bi bi-globe2 text-primary me-2"></i>France</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card mb-4">
+          <div class="card-header"><h2 class="card-title">Paiement</h2><span class="badge bg-warning-subtle text-warning-emphasis">Acompte versé</span></div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between py-1"><span>Total du séjour</span><strong class="tabular">1 060 000 Ar</strong></div>
+            <div class="d-flex justify-content-between py-1"><span>Acompte (30 %)</span><span class="tabular text-success">− 318 000 Ar</span></div>
+            <div class="d-flex justify-content-between align-items-baseline border-top mt-2 pt-2"><span class="fw-semibold">Reste à payer</span><span class="h3 mb-0 tabular">742 000 Ar</span></div>
+            <div class="progress mt-3"><div class="progress-bar" style="width: 30%"></div></div>
+            <p class="text-xs text-muted mt-2 mb-0">Solde à régler à l'arrivée</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">Notes internes</h2></div>
+          <div class="card-body">
+            <p class="small mb-0">Arrivée tardive prévue vers 21 h. Demande un lit bébé dans la chambre Vanille.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="app-footer">
+    <div class="container-xl py-3 d-flex flex-wrap justify-content-between gap-2">
+      <span><strong>Hôtel Ravinala</strong>, rue Rainandriamampandry, Antananarivo</span>
+      <span>Version 1.0, <a href="composants.html">design system</a></span>
+    </div>
+  </footer>
+  <div class="role-dock">
+    <i class="bi bi-eye"></i>
+    <label for="roleSwitch">Aperçu en tant que</label>
+    <select id="roleSwitch">
+      <option value="utilisateur">Utilisateur</option>
+      <option value="gestionnaire">Gestionnaire</option>
+      <option value="admin">Administrateur</option>
+    </select>
+  </div>
+  <template id="tpl-forbidden">
+    <div class="card">
+      <div class="empty-state">
+        <span class="fob fob-lg fob-maintenance"><i class="bi bi-lock"></i></span>
+        <h1 class="h2">Accès refusé</h1>
+        <p>Cette page est réservée au rôle <strong data-need></strong>. Votre compte n'a pas les droits nécessaires. Si vous pensez qu'il s'agit d'une erreur, contactez un administrateur.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <a href="javascript:history.back()" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
+          <a href="reservations.html" class="btn btn-primary">Aller aux réservations</a>
+        </div>
+      </div>
+    </div>
+  </template>
+  <div class="modal fade" id="confirmDelete" tabindex="-1" aria-labelledby="confirmDeleteTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body d-flex gap-3 p-4">
+          <span class="fob fob-lg fob-maintenance"><i class="bi bi-trash3"></i></span>
+          <div>
+            <h2 class="h3 mb-2" id="confirmDeleteTitle">Supprimer <span data-cd-name></span> ?</h2>
+            <p class="text-body-secondary mb-3" data-cd-text></p>
+            <div class="alert alert-warning py-2 mb-0 small" data-cd-linked hidden><i class="bi bi-link-45deg"></i><span></span></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-danger" data-cd-ok><i class="bi bi-trash3"></i>Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
