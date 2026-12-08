@@ -34,6 +34,12 @@
         <p><?= $total ?> chambres dans notre hôtel</p>
       </div>
     </div>
+    <?php if ($succes) { ?>
+    <div class="alert alert-success" role="status"><?= htmlspecialchars($succes, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php } ?>
+    <?php if ($erreur) { ?>
+    <div class="alert alert-danger" role="alert"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php } ?>
 
     <div class="card mb-3">
       <form class="d-flex flex-wrap gap-2 align-items-center p-3" role="search">
@@ -85,7 +91,7 @@
             <div class="d-flex align-items-center gap-2 mb-2">
               <span class="fob"><?= htmlspecialchars($chambre['numero'], ENT_QUOTES, 'UTF-8') ?></span>
               <div>
-                <h2 class="h3 mb-0"><a href="<?= BASE_URL ?>/chambres/<?= (int) $chambre['id'] ?>" class="cell-main"><?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?></a></h2>
+                <h2 class="h3 mb-0"><?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?></h2>
                 <div class="small text-body-secondary">
                   <?= htmlspecialchars($chambre['type'], ENT_QUOTES, 'UTF-8') ?>,
                   <?= (int) $chambre['superficie'] ?> m²,
@@ -100,7 +106,17 @@
             </div>
             <div class="d-flex justify-content-between align-items-center border-top pt-3">
               <span><strong class="font-display fs-5"><?= number_format((int) $chambre['prix'], 0, ',', ' ') ?> Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
-              <a href="<?= BASE_URL ?>/chambres/<?= (int) $chambre['id'] ?>" class="btn btn-light btn-sm">Voir</a>
+              <div class="d-flex gap-2">
+                <a href="<?= BASE_URL ?>/chambres/<?= (int) $chambre['id'] ?>" class="btn btn-light btn-sm">Voir</a>
+                <?php if ($peutSupprimerChambres) { ?>
+                <form method="post" action="<?= BASE_URL ?>/chambres/<?= (int) $chambre['id'] ?>/suppression" data-confirm-delete-form>
+                  <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfChambre, ENT_QUOTES, 'UTF-8') ?>">
+                  <button class="btn btn-sm btn-outline-danger btn-icon" type="button" data-confirm-delete data-type="chambre" data-name="<?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?>" <?= (int) $chambre['reservations_actives'] > 0 ? 'data-blocked' : '' ?> data-linked="<?= (int) $chambre['reservations_actives'] > 0 ? htmlspecialchars($chambre['reservations_actives'] . ' réservation(s) en cours ou à venir utilisent cette chambre. Déplacez-les ou annulez-les avant de la supprimer.', ENT_QUOTES, 'UTF-8') : '' ?>" aria-label="Supprimer <?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?>">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </form>
+                <?php } ?>
+              </div>
             </div>
           </div>
         </article>
@@ -131,6 +147,26 @@
       </nav>
     </div>
   </main>
+  <?php if ($peutSupprimerChambres) { ?>
+  <div class="modal fade" id="confirmDelete" tabindex="-1" aria-labelledby="confirmDeleteTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body d-flex gap-3 p-4">
+          <span class="fob fob-lg fob-maintenance"><i class="bi bi-trash3"></i></span>
+          <div>
+            <h2 class="h3 mb-2" id="confirmDeleteTitle">Supprimer <span data-cd-name></span> ?</h2>
+            <p class="text-body-secondary mb-3" data-cd-text></p>
+            <div class="alert alert-warning py-2 mb-0 small" data-cd-linked hidden><i class="bi bi-link-45deg"></i><span></span></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-danger" data-cd-ok><i class="bi bi-trash3"></i>Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <?php } ?>
   <footer class="app-footer">
     <div class="container-xl py-3 d-flex flex-wrap justify-content-between gap-2">
       <span><strong>Hôtel Ravinala</strong>, rue Rainandriamampandry, Antananarivo</span>

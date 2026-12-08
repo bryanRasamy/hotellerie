@@ -36,6 +36,14 @@
       <div class="d-flex flex-wrap gap-2">
         <a href="<?= BASE_URL ?>/chambres" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
         <a href="<?= BASE_URL ?>/connexion" class="btn btn-primary"><i class="bi bi-calendar-plus"></i>Réserver</a>
+        <?php if ($peutSupprimerChambres) { ?>
+        <form method="post" action="<?= BASE_URL ?>/chambres/<?= (int) $chambre['id'] ?>/suppression" data-confirm-delete-form>
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfChambre, ENT_QUOTES, 'UTF-8') ?>">
+          <button class="btn btn-outline-danger btn-icon" type="button" data-confirm-delete data-type="chambre" data-name="<?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?>" <?= $reservationsActives > 0 ? 'data-blocked' : '' ?> data-linked="<?= $reservationsActives > 0 ? htmlspecialchars($reservationsActives . ' réservation(s) en cours ou à venir utilisent cette chambre. Déplacez-les ou annulez-les avant de la supprimer.', ENT_QUOTES, 'UTF-8') : '' ?>" aria-label="Supprimer la chambre">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </form>
+        <?php } ?>
       </div>
     </div>
 
@@ -150,6 +158,26 @@
       </div>
     </div>
   </main>
+  <?php if ($peutSupprimerChambres) { ?>
+  <div class="modal fade" id="confirmDelete" tabindex="-1" aria-labelledby="confirmDeleteTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body d-flex gap-3 p-4">
+          <span class="fob fob-lg fob-maintenance"><i class="bi bi-trash3"></i></span>
+          <div>
+            <h2 class="h3 mb-2" id="confirmDeleteTitle">Supprimer <span data-cd-name></span> ?</h2>
+            <p class="text-body-secondary mb-3" data-cd-text></p>
+            <div class="alert alert-warning py-2 mb-0 small" data-cd-linked hidden><i class="bi bi-link-45deg"></i><span></span></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-danger" data-cd-ok><i class="bi bi-trash3"></i>Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <?php } ?>
   <footer class="app-footer">
     <div class="container-xl py-3 d-flex flex-wrap justify-content-between gap-2">
       <span><strong>Hôtel Ravinala</strong>, rue Rainandriamampandry, Antananarivo</span>

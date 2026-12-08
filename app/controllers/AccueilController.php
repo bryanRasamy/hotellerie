@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\ChambreModel;
+use app\models\JournalModel;
 
 use Flight;
 use flight\Engine;
@@ -13,6 +14,18 @@ class AccueilController {
 
 	public function __construct($app) {
 		$this->app = $app;
+	}
+
+	private function peutSupprimerChambres() {
+		return (int) ($_SESSION['utilisateur']['niveau'] ?? 0) >= 2;
+	}
+
+	private function obtenirJetonCsrfChambre() {
+		if (empty($_SESSION['csrf_chambre'])) {
+			$_SESSION['csrf_chambre']=bin2hex(random_bytes(32));
+		}
+
+		return $_SESSION['csrf_chambre'];
 	}
 
 	public function accueil() {
@@ -42,6 +55,12 @@ class AccueilController {
 			$types[$ch['type']]=$ch['type'];
 		}
 
+		$peutSupprimerChambres=$this->peutSupprimerChambres();
+		$csrfChambre=$peutSupprimerChambres ? $this->obtenirJetonCsrfChambre() : '';
+		$succes=$_SESSION['chambre_succes'] ?? null;
+		$erreur=$_SESSION['chambre_erreur'] ?? null;
+		unset($_SESSION['chambre_succes'], $_SESSION['chambre_erreur']);
+
 		Flight::render('chambres',[
 			'chambres' => $chambres,
 			'types' => array_values($types),
@@ -49,7 +68,11 @@ class AccueilController {
 			'page' => $page,
 			'nombrePages' => $nombrePages,
 			'parPage' => $parPage,
-			'decalage' => $decalage
+			'decalage' => $decalage,
+			'peutSupprimerChambres' => $peutSupprimerChambres,
+			'csrfChambre' => $csrfChambre,
+			'succes' => $succes,
+			'erreur' => $erreur
 		]);
 	}
 
@@ -123,19 +146,70 @@ class AccueilController {
 			5 => 'mai', 6 => 'juin', 7 => 'juillet', 8 => 'août',
 			9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre'
 		];
+		$peutSupprimerChambres=$this->peutSupprimerChambres();
 
 		Flight::render('chambre-detail',[
 			'chambre' => $detail,
 			'reservations' => array_slice($prochainesReservations, 0, 4),
 			'joursCalendrier' => $joursCalendrier,
-			'mois' => $moisDemande,
 			'moisPrecedent' => $premierJour->modify('first day of previous month')->format('Y-m'),
 			'moisSuivant' => $premierJourSuivant->format('Y-m'),
 			'libelleMois' => ucfirst($moisFrancais[(int) $premierJour->format('n')]) . ' ' . $premierJour->format('Y'),
 			'tauxOccupation' => (int) round(count($nuitsReservees) / $nombreJours * 100),
 			'maintenance' => (bool) $detail['maintenance'] || !(bool) $detail['ouverte'],
 			'occupeeJusqua' => $occupeeJusqua,
-			'aujourdHui' => $aujourdHui->format('Y-m-d')
+			'peutSupprimerChambres' => $peutSupprimerChambres,
+			'csrfChambre' => $peutSupprimerChambres ? $this->obtenirJetonCsrfChambre() : '',
+			'reservationsActives' => $chambre->compterreservationsactives((int) $id)
 		]);
+	}
+
+	public function supprimerchambre($id) {
+		if (!ctype_digit((string) $id) || (int) $id < 1) {
+			Flight::halt(404, 'Cette chambre n’existe pas.');
+			return;
+		}
+
+		$donnees=Flight::request()->data;
+		$jeton=$donnees->csrf_token ?? '';
+		$jetonSession=$_SESSION['csrf_chambre'] ?? '';
+		if (!is_string($jeton) || !is_string($jetonSession) || $jetonSession === '' || !hash_equals($jetonSession, $jeton)) {
+			Flight::halt(403, 'La demande de suppression a expiré. Rechargez la page et réessayez.');
+			return;
+		}
+
+		$db=$this->app->db();
+		$chambre=new ChambreModel($db);
+		$infos=$chambre->getchambreparsuppression((int) $id);
+		if (!$infos) {
+			Flight::halt(404, 'Cette chambre n’existe pas ou a déjà été supprimée.');
+			return;
+		}
+
+		$reservationsActives=$chambre->compterreservationsactives((int) $id);
+		if ($reservationsActives > 0) {
+			$_SESSION['chambre_erreur']='Cette chambre ne peut pas être supprimée : ' . $reservationsActives . ' réservation(s) en cours ou à venir doivent d’abord être déplacées ou annulées.';
+			Flight::redirect('/chambres');
+			return;
+		}
+
+		if (!$chambre->supprimerchambre((int) $id, $_SESSION['utilisateur']['id'])) {
+			$_SESSION['chambre_erreur']='La chambre n’a pas pu être déplacée dans la corbeille. Actualisez la page et réessayez.';
+			Flight::redirect('/chambres');
+			return;
+		}
+
+		$journal=new JournalModel($db);
+		$journal->ajouter(
+			$_SESSION['utilisateur']['id'],
+			'suppression',
+			'chambre',
+			(int) $id,
+			$infos['nom'] . ' (' . $infos['numero'] . ')',
+			'Déplacée dans la corbeille'
+		);
+
+		$_SESSION['chambre_succes']='La chambre « ' . $infos['nom'] . ' » a été déplacée dans la corbeille.';
+		Flight::redirect('/chambres');
 	}
 }

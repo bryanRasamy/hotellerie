@@ -30,11 +30,11 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/reinitialiser/@jeton', [$auth,'afficherreinitialisation']);
 	$router->post('/reinitialiser/@jeton', [$auth,'reinitialisation']);
 
-	$router->group('', function(Router $router) use ($app, $auth) {
+	$router->group('', function(Router $router) use ($app, $auth, $accueil) {
 		$router->post('/deconnexion', [$auth,'deconnexion']);
 
-		$router->group('', function(Router $router) use ($app) {
-
+		$router->group('', function(Router $router) use ($app, $accueil) {
+			$router->post('/chambres/@id/suppression', [$accueil,'supprimerchambre']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE) ]);
 
 		$router->group('', function(Router $router) use ($app) {
