@@ -24,6 +24,20 @@
             return $stmt->fetchAll();
         }
 
+        public function gettoutesleschambres(){
+            $stmt=$this->db->query("
+                SELECT c.numero, c.nom, c.prix, c.image, c.ouverte, c.maintenance,
+                       t.nom AS type, d.nbr_personne, d.nbr_lit, d.superficie, d.etage, d.description
+                FROM chambre c
+                JOIN detail_chambre d ON d.id_chambre = c.id
+                JOIN type t ON t.id = d.id_type
+                WHERE c.supprime_le IS NULL
+                ORDER BY c.numero ASC
+            ");
+
+            return $stmt->fetchAll();
+        }
+
         public function compterchambresouvertes(){
             $stmt=$this->db->query("SELECT COUNT(*) AS total FROM chambre WHERE supprime_le IS NULL AND ouverte = 1");
 
