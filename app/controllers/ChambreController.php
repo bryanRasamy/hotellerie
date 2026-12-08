@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\middlewares\RoleMiddleware;
 use app\models\ChambreModel;
 use app\models\JournalModel;
 
@@ -16,9 +17,195 @@ class ChambreController {
 	const PRIX_MAX = 10000000;
 	const TAILLE_MAX_PHOTO = 2 * 1024 * 1024;
 	const DOSSIER_PHOTOS = 'chambres';
+	const PAR_PAGE = 12;
+	const PROCHAINES = 4;
+	const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
 	public function __construct($app) {
 		$this->app = $app;
+	}
+
+	private function lireflash($cle) {
+		$message=$_SESSION[$cle] ?? null;
+		unset($_SESSION[$cle]);
+		return $message;
+	}
+
+	private function gestionnaire() {
+		return ($_SESSION['utilisateur']['niveau'] ?? 0) >= RoleMiddleware::GESTIONNAIRE;
+	}
+
+	private function jetoncsrf() {
+		if (empty($_SESSION['jeton_csrf'])) {
+			$_SESSION['jeton_csrf']=bin2hex(random_bytes(32));
+		}
+		return $_SESSION['jeton_csrf'];
+	}
+
+	private function jetonvalide($jeton) {
+		return is_string($jeton) && !empty($_SESSION['jeton_csrf']) && hash_equals($_SESSION['jeton_csrf'], $jeton);
+	}
+
+	private function calendrier($occupations, $debut, $fin) {
+		$nuits=[];
+		foreach ($occupations as $occupation) {
+			$jour=new \DateTimeImmutable(max($occupation['date_arrivee'], $debut->format('Y-m-d')));
+			$limite=min($occupation['date_depart'], $fin->format('Y-m-d'));
+			while ($jour->format('Y-m-d') < $limite) {
+				$nuits[$jour->format('Y-m-d')]=true;
+				$jour=$jour->modify('+1 day');
+			}
+		}
+
+		$decalage=(int) $debut->format('N') - 1;
+		$cases=(int) ceil(($decalage + (int) $debut->format('t')) / 7) * 7;
+		$jour=$debut->modify('-' . $decalage . ' days');
+		$jours=[];
+		for ($i=0; $i < $cases; $i++) {
+			$date=$jour->format('Y-m-d');
+			$jours[]=[
+				'numero' => $jour->format('j'),
+				'dansmois' => $jour->format('Y-m') === $debut->format('Y-m'),
+				'aujourdhui' => $date === date('Y-m-d'),
+				'reservee' => isset($nuits[$date])
+			];
+			$jour=$jour->modify('+1 day');
+		}
+
+		return ['jours' => $jours, 'taux' => (int) round(count($nuits) / (int) $debut->format('t') * 100)];
+	}
+
+	private function lirefiltres($requete) {
+		$texte=function ($valeur) { return is_string($valeur) ? $valeur : ''; };
+		$filtres=['arrivee' => '', 'depart' => '', 'personnes' => ''];
+		$personnes=filter_var($texte($requete->personnes), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => ReservationController::MAX_PERSONNES]]);
+		if ($personnes !== false) {
+			$filtres['personnes']=(string) $personnes;
+		}
+
+		$arrivee=$texte($requete->arrivee);
+		$depart=$texte($requete->depart);
+		if ($arrivee === '' && $depart === '') {
+			return [$filtres, null];
+		}
+
+		$debut=\DateTimeImmutable::createFromFormat('!Y-m-d', $arrivee);
+		$fin=\DateTimeImmutable::createFromFormat('!Y-m-d', $depart);
+		if (!$debut || !$fin || $debut->format('Y-m-d') !== $arrivee || $fin->format('Y-m-d') !== $depart) {
+			return [$filtres, 'Les dates choisies ne sont pas valides.'];
+		}
+		if ($arrivee < date('Y-m-d')) {
+			return [$filtres, 'La date d\'arrivée ne peut pas être dans le passé.'];
+		}
+		if ($depart <= $arrivee) {
+			return [$filtres, 'La date de départ doit être après la date d\'arrivée.'];
+		}
+		if ($debut->diff($fin)->days > ReservationController::MAX_NUITS) {
+			return [$filtres, 'Un séjour ne peut pas dépasser ' . ReservationController::MAX_NUITS . ' nuits.'];
+		}
+
+		$filtres['arrivee']=$arrivee;
+		$filtres['depart']=$depart;
+		return [$filtres, null];
+	}
+
+	public function lister() {
+		$requete=Flight::request()->query;
+		[$filtres, $erreurdates]=$this->lirefiltres($requete);
+
+		$chambremodel=new ChambreModel($this->app->db());
+		$total=$chambremodel->compter($filtres);
+		$pages=max(1, (int) ceil($total / self::PAR_PAGE));
+		$page=filter_var(is_string($requete->page) ? $requete->page : '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+		$page=min($page, $pages);
+
+		Flight::render('chambres',[
+			'chambres' => $chambremodel->lister($filtres, self::PAR_PAGE, ($page - 1) * self::PAR_PAGE),
+			'types' => $chambremodel->gettypes(),
+			'resume' => $chambremodel->compterchambres(),
+			'total' => $total,
+			'page' => $page,
+			'pages' => $pages,
+			'par' => self::PAR_PAGE,
+			'filtres' => $filtres,
+			'parametres' => array_filter($filtres, function ($valeur) { return $valeur !== ''; }),
+			'erreurdates' => $erreurdates,
+			'datemin' => date('Y-m-d'),
+			'maxpersonnes' => 4,
+			'utilisateur' => $_SESSION['utilisateur'] ?? null,
+			'gestionnaire' => $this->gestionnaire(),
+			'jeton' => $this->gestionnaire() ? $this->jetoncsrf() : '',
+			'succes' => $this->lireflash('succes'),
+			'erreur' => $this->lireflash('erreur')
+		]);
+	}
+
+	public function detail($id) {
+		$chambremodel=new ChambreModel($this->app->db());
+		$chambre=$chambremodel->getchambre((int) $id);
+		if (!$chambre) {
+			Flight::notFound();
+			return;
+		}
+
+		$mois=Flight::request()->query->mois;
+		if (!is_string($mois) || !preg_match('/^[0-9]{4}-(0[1-9]|1[0-2])$/', $mois)) {
+			$mois=date('Y-m');
+		}
+		$debut=new \DateTimeImmutable($mois . '-01');
+		$fin=$debut->modify('first day of next month');
+		$calendrier=$this->calendrier($chambremodel->getoccupations((int) $chambre['id'], $debut->format('Y-m-d'), $fin->format('Y-m-d')), $debut, $fin);
+
+		$prochaines=$chambremodel->getprochainesreservations((int) $chambre['id'], self::PROCHAINES);
+		$occupeejusqua=null;
+		foreach ($prochaines as $reservation) {
+			if ($reservation['date_arrivee'] <= date('Y-m-d')) {
+				$occupeejusqua=$reservation['date_depart'];
+			}
+		}
+
+		Flight::render('chambre-detail',[
+			'chambre' => $chambre,
+			'prochaines' => $prochaines,
+			'occupeejusqua' => $occupeejusqua,
+			'jours' => $calendrier['jours'],
+			'taux' => $calendrier['taux'],
+			'libellemois' => ucfirst(self::MOIS[(int) $debut->format('n') - 1]) . ' ' . $debut->format('Y'),
+			'moisprecedent' => $debut->modify('-1 month')->format('Y-m'),
+			'moissuivant' => $fin->format('Y-m'),
+			'statuts' => ReservationController::STATUTS,
+			'utilisateur' => $_SESSION['utilisateur'] ?? null,
+			'gestionnaire' => $this->gestionnaire(),
+			'jeton' => $this->gestionnaire() ? $this->jetoncsrf() : '',
+			'succes' => $this->lireflash('succes')
+		]);
+	}
+
+	public function supprimer($id) {
+		if (!$this->jetonvalide(Flight::request()->data->jeton)) {
+			$_SESSION['erreur']='La demande a expiré. Réessayez la suppression.';
+			Flight::redirect('/chambres');
+			return;
+		}
+
+		$chambremodel=new ChambreModel($this->app->db());
+		$chambre=$chambremodel->getchambre((int) $id);
+		if (!$chambre) {
+			Flight::notFound();
+			return;
+		}
+
+		if ((int) $chambre['reservations_actives'] > 0 || !$chambremodel->supprimer((int) $chambre['id'], $_SESSION['utilisateur']['id'])) {
+			$_SESSION['erreur']='La chambre ' . $chambre['numero'] . ' « ' . $chambre['nom'] . ' » ne peut pas être supprimée : des réservations en cours ou à venir l\'utilisent. Déplacez-les ou annulez-les d\'abord.';
+			Flight::redirect('/chambres');
+			return;
+		}
+
+		$journal=new JournalModel($this->app->db());
+		$journal->ajouter($_SESSION['utilisateur']['id'], 'suppression', 'chambre', (int) $chambre['id'], $chambre['numero'] . ' ' . $chambre['nom'], 'Déplacée dans la corbeille');
+
+		$_SESSION['succes']='La chambre ' . $chambre['numero'] . ' « ' . $chambre['nom'] . ' » a été déplacée dans la corbeille.';
+		Flight::redirect('/chambres');
 	}
 
 	private function entier($valeur, $min, $max) {

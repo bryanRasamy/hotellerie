@@ -162,7 +162,7 @@ CREATE UNIQUE INDEX ux_chambre_numero ON chambre (numero) WHERE supprime_le IS N
 
 CREATE VIEW v_chambre_detail AS
 SELECT c.id, c.numero, c.nom, c.prix, c.image, c.ouverte, c.maintenance, c.cree_le, c.modifie_le, c.supprime_le,
-       d.id_type, t.nom AS type, t.supprime_le AS type_supprime_le,
+       d.id_type, t.nom AS type, t.description AS type_description, t.supprime_le AS type_supprime_le,
        d.nbr_personne, d.nbr_lit, d.superficie, d.etage, d.description
 FROM chambre c
 JOIN detail_chambre d ON d.id_chambre = c.id
@@ -177,6 +177,20 @@ SELECT dr.id, dr.id_reservation, dr.id_chambre, dr.prix_nuit,
 FROM detail_reservation dr
 JOIN reservation r ON r.id = dr.id_reservation
 JOIN v_chambre_detail vc ON vc.id = dr.id_chambre;
+
+CREATE VIEW v_chambre_etat AS
+SELECT vc.*,
+       EXISTS (
+           SELECT 1 FROM v_reservation_chambre vrc
+           WHERE vrc.id_chambre = vc.id AND vrc.supprime_le IS NULL
+                 AND vrc.statut IN ('en_attente', 'confirmee', 'en_cours')
+                 AND vrc.date_arrivee <= date('now', 'localtime') AND vrc.date_depart > date('now', 'localtime')
+       ) AS occupee,
+       (SELECT COUNT(*) FROM v_reservation_chambre vrc
+        WHERE vrc.id_chambre = vc.id AND vrc.supprime_le IS NULL
+              AND vrc.statut IN ('en_attente', 'confirmee', 'en_cours')
+              AND vrc.date_depart > date('now', 'localtime')) AS reservations_actives
+FROM v_chambre_detail vc;
 
 CREATE VIEW v_reservation_complete AS
 SELECT r.id, r.reference, r.id_client, r.id_utilisateur, r.date_reservation, r.date_arrivee, r.date_depart,

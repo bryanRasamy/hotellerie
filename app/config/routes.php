@@ -21,8 +21,10 @@ use flight\net\Router;
 $router->group('', function(Router $router) use ($app) {
 	$accueil = new AccueilController($app);
 	$router->get('/', [$accueil,'accueil']);
-	$router->get('/chambres', [$accueil,'afficherchambres']);
-	$router->get('/chambres/@id', [$accueil,'afficherchambredetail']);
+
+	$chambre = new ChambreController($app);
+	$router->get('/chambres', [$chambre,'lister']);
+	$router->get('/chambres/@id:[0-9]+', [$chambre,'detail']);
 
 	$auth = new AuthController($app);
 	$router->get('/connexion', [$auth,'afficherconnexion']);
@@ -34,11 +36,9 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/reinitialiser/@jeton', [$auth,'afficherreinitialisation']);
 	$router->post('/reinitialiser/@jeton', [$auth,'reinitialisation']);
 
-	$router->group('', function(Router $router) use ($app, $auth, $accueil) {
+	$router->group('', function(Router $router) use ($app, $auth, $chambre) {
 		$router->post('/deconnexion', [$auth,'deconnexion']);
 
-		$router->group('', function(Router $router) use ($app, $accueil) {
-			$router->post('/chambres/@id/suppression', [$accueil,'supprimerchambre']);
 		$reservation = new ReservationController($app);
 		$router->get('/reservations', [$reservation,'lister']);
 		$router->get('/reservations/ajouter', [$reservation,'afficherajout']);
@@ -51,12 +51,12 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/clients', [$client,'ajouter']);
 		$router->get('/clients/@id:[0-9]+', [$client,'detail']);
 
-		$router->group('', function(Router $router) use ($app) {
-			$chambre = new ChambreController($app);
+		$router->group('', function(Router $router) use ($chambre) {
 			$router->get('/chambres/ajouter', [$chambre,'afficherajout']);
 			$router->post('/chambres', [$chambre,'ajouter']);
 			$router->get('/chambres/@id:[0-9]+/modifier', [$chambre,'affichermodification']);
 			$router->put('/chambres/@id:[0-9]+', [$chambre,'modifier']);
+			$router->delete('/chambres/@id:[0-9]+', [$chambre,'supprimer']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE) ]);
 
 		$router->group('', function(Router $router) use ($app) {

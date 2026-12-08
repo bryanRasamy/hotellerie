@@ -89,7 +89,7 @@
       const blocked = btn.hasAttribute('data-blocked');
       modalEl.querySelector('[data-cd-name]').textContent = btn.getAttribute('data-name') || 'cet élément';
       modalEl.querySelector('[data-cd-text]').textContent = blocked
-        ? 'Cette chambre ne peut pas être supprimée tant que des réservations en cours ou à venir y sont associées.'
+        ? 'Ce(tte) ' + type + ' ne peut pas être supprimé(e) pour le moment.'
         : definitive
           ? 'Cette suppression est définitive : l\'' + type + ' ne pourra plus être restauré(e).'
           : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Vous pourrez le/la restaurer pendant 30 jours.';
@@ -107,7 +107,7 @@
         modal.hide();
         ok.disabled = false;
         ok.innerHTML = okHtml;
-        const form = current.closest('form[data-confirm-delete-form]');
+        const form = current.closest('form');
         if (form) {
           form.requestSubmit();
           return;

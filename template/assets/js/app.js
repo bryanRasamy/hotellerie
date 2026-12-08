@@ -86,15 +86,17 @@
       current = btn;
       const definitive = btn.hasAttribute('data-definitive');
       const type = btn.getAttribute('data-type') || 'élément';
+      const blocked = btn.hasAttribute('data-blocked');
       modalEl.querySelector('[data-cd-name]').textContent = btn.getAttribute('data-name') || 'cet élément';
-      modalEl.querySelector('[data-cd-text]').textContent = definitive
-        ? 'Cette suppression est définitive : l\'' + type + ' ne pourra plus être restauré(e).'
-        : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Vous pourrez le/la restaurer pendant 30 jours.';
+      modalEl.querySelector('[data-cd-text]').textContent = blocked
+        ? 'Ce(tte) ' + type + ' ne peut pas être supprimé(e) pour le moment.'
+        : definitive
+          ? 'Cette suppression est définitive : l\'' + type + ' ne pourra plus être restauré(e).'
+          : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Vous pourrez le/la restaurer pendant 30 jours.';
       const linked = modalEl.querySelector('[data-cd-linked]');
       const linkedText = btn.getAttribute('data-linked');
       linked.hidden = !linkedText;
       if (linkedText) linked.querySelector('span').textContent = linkedText;
-      const blocked = btn.hasAttribute('data-blocked');
       ok.hidden = blocked;
       modal.show();
     });
@@ -105,6 +107,11 @@
         modal.hide();
         ok.disabled = false;
         ok.innerHTML = okHtml;
+        const form = current.closest('form');
+        if (form) {
+          form.requestSubmit();
+          return;
+        }
         const name = current.getAttribute('data-name');
         const row = current.closest('tr, [data-row]');
         if (row && !current.getAttribute('data-redirect')) row.remove();

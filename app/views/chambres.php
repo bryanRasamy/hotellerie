@@ -1,3 +1,22 @@
+<?php
+$url = function (array $changements = []) use ($parametres) {
+    $p = array_filter(array_merge($parametres, $changements), function ($valeur) { return $valeur !== '' && $valeur !== null; });
+    return BASE_URL . '/chambres' . (empty($p) ? '' : '?' . http_build_query($p));
+};
+$filtresactifs = [];
+if ($filtres['arrivee'] !== '') {
+    $filtresactifs[] = ['Libres du ' . date('d/m/Y', strtotime($filtres['arrivee'])) . ' au ' . date('d/m/Y', strtotime($filtres['depart'])), ['arrivee' => null, 'depart' => null]];
+}
+if ($filtres['personnes'] !== '') {
+    $filtresactifs[] = [$filtres['personnes'] . ' personne' . ($filtres['personnes'] > 1 ? 's' : '') . ' et +', ['personnes' => null]];
+}
+$ar = function ($montant) { return number_format((int) $montant, 0, ',', ' ') . ' Ar'; };
+$debut = $total === 0 ? 0 : ($page - 1) * $par + 1;
+$fin = min($page * $par, $total);
+$premiere = max(1, min($page - 2, $pages - 4));
+$derniere = min($pages, $premiere + 4);
+$disponibles = (int) $resume['disponibles'];
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -10,40 +29,44 @@
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/components.css">
 </head>
 <body>
-  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-accent" href="#contenu">Aller au contenu</a>
-  <nav class="navbar navbar-expand-lg app-nav sticky-top" aria-label="Menu principal">
-    <div class="container-xl">
-      <a class="navbar-brand logo" href="<?= BASE_URL ?>/"><span class="logo-fob">R</span><span class="logo-name">Ravinala</span></a>
-      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><i class="bi bi-list fs-2"></i></button>
-      <div class="collapse navbar-collapse" id="menu">
-        <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
-          <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/">Accueil</a></li>
-          <li class="nav-item"><a class="nav-link active" aria-current="page" href="<?= BASE_URL ?>/chambres">Chambres</a></li>
-        </ul>
-        <div class="d-flex align-items-center gap-2 py-2 py-lg-0">
-          <a href="<?= BASE_URL ?>/connexion" class="btn btn-primary">Espace personnel</a>
-        </div>
-      </div>
-    </div>
-  </nav>
+  <?php $actif = 'chambres'; include __DIR__ . ($utilisateur ? '/inc/navigation.php' : '/inc/navigation-visiteur.php'); ?>
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Chambres</li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?><?= !$utilisateur ? '/' : ($gestionnaire ? '/tableau-de-bord' : '/reservations') ?>">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Chambres</li></ol></nav>
         <h1>Chambres</h1>
-        <p><?= $total ?> chambres dans notre hôtel</p>
+        <p><?= (int) $resume['total'] ?> chambre<?= $resume['total'] > 1 ? 's' : '' ?>, dont <?= $disponibles ?> disponible<?= $disponibles > 1 ? 's' : '' ?> ce soir</p>
       </div>
+      <?php if ($gestionnaire) { ?>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="<?= BASE_URL ?>/chambres/ajouter" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Ajouter une chambre</a>
+      </div>
+      <?php } ?>
     </div>
-    <?php if ($succes) { ?>
-    <div class="alert alert-success" role="status"><?= htmlspecialchars($succes, ENT_QUOTES, 'UTF-8') ?></div>
+
+    <?php if (!empty($succes)) { ?>
+    <div class="alert alert-success" role="status">
+      <i class="bi bi-check-circle-fill"></i>
+      <div><?= htmlspecialchars($succes) ?></div>
+    </div>
     <?php } ?>
-    <?php if ($erreur) { ?>
-    <div class="alert alert-danger" role="alert"><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php if (!empty($erreur)) { ?>
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <div><?= htmlspecialchars($erreur) ?></div>
+    </div>
     <?php } ?>
 
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary"><i class="bi bi-circle-fill text-success me-1 small"></i>Disponibles</div><div class="h2 mb-0 mt-1"><?= $disponibles ?></div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary"><i class="bi bi-circle-fill text-primary me-1 small"></i>Occupées</div><div class="h2 mb-0 mt-1"><?= (int) $resume['occupees'] ?></div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary"><i class="bi bi-circle-fill text-warning me-1 small"></i>En maintenance</div><div class="h2 mb-0 mt-1"><?= (int) $resume['maintenance'] ?></div></div></div></div>
+      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary"><i class="bi bi-circle-fill text-info me-1 small"></i>Prix moyen / nuit</div><div class="h2 mb-0 mt-1"><?= $ar($resume['prix_moyen']) ?></div></div></div></div>
+    </div>
+
     <div class="card mb-3">
-      <form class="d-flex flex-wrap gap-2 align-items-center p-3" role="search">
-        <div class="input-group flex-grow-1" style="max-width: 360px">
+      <form class="d-flex flex-wrap gap-2 align-items-center p-3" role="search" method="get" action="<?= BASE_URL ?>/chambres">
+        <div class="input-group w-auto flex-grow-1">
           <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
           <input class="form-control" type="search" placeholder="Nom de la chambre" aria-label="Rechercher une chambre">
         </div>
@@ -51,71 +74,81 @@
         <select class="form-select w-auto" id="fType">
           <option>Tous les types</option>
           <?php foreach ($types as $type) { ?>
-          <option><?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?></option>
+          <option><?= htmlspecialchars($type['nom']) ?></option>
           <?php } ?>
         </select>
         <label class="visually-hidden" for="fCap">Capacité</label>
-        <select class="form-select w-auto" id="fCap"><option>Toute capacité</option><option>1 personne et +</option><option>2 personnes et +</option><option>4 personnes et +</option></select>
-        <label class="visually-hidden" for="fStatut">État</label>
-        <select class="form-select w-auto" id="fStatut"><option>Tous les états</option><option>Ouverte</option><option>Fermée</option><option>Maintenance</option></select>
+        <select class="form-select w-auto" id="fCap" name="personnes" data-auto-submit>
+          <option value="">Toute capacité</option>
+          <?php for ($n = 1; $n <= $maxpersonnes; $n++) { ?>
+          <option value="<?= $n ?>"<?= $filtres['personnes'] === (string) $n ? ' selected' : '' ?>><?= $n ?> personne<?= $n > 1 ? 's' : '' ?> et +</option>
+          <?php } ?>
+        </select>
+        <label class="visually-hidden" for="fStatut">Statut</label>
+        <select class="form-select w-auto" id="fStatut"><option>Tous les statuts</option><option>Disponible</option><option>Occupée</option><option>Maintenance</option></select>
         <label class="visually-hidden" for="fTri">Trier par</label>
         <select class="form-select w-auto" id="fTri"><option>Trier par numéro</option><option>Prix croissant</option><option>Prix décroissant</option><option>Capacité</option></select>
+        <div class="ms-auto d-flex gap-2">
+          <div class="input-group input-group-sm w-auto">
+            <span class="input-group-text"><i class="bi bi-calendar-range"></i></span>
+            <input class="form-control" type="date" name="arrivee" aria-label="Libre du" min="<?= $datemin ?>" value="<?= htmlspecialchars($filtres['arrivee']) ?>">
+            <input class="form-control" type="date" name="depart" aria-label="Libre au" min="<?= $datemin ?>" value="<?= htmlspecialchars($filtres['depart']) ?>">
+          </div>
+          <button class="btn btn-light btn-sm" type="submit"><i class="bi bi-search"></i>Rechercher</button>
+        </div>
       </form>
+      <?php if ($erreurdates !== null) { ?>
+      <div class="alert alert-danger mx-3 mb-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div><?= htmlspecialchars($erreurdates) ?> Toutes les chambres sont affichées.</div>
+      </div>
+      <?php } ?>
+      <?php if (!empty($filtresactifs)) { ?>
+      <div class="d-flex flex-wrap gap-2 align-items-center px-3 py-2 border-top small">
+        <span class="text-muted">Filtres actifs :</span>
+        <?php foreach ($filtresactifs as $f) { ?>
+        <span class="badge bg-primary-subtle text-primary-emphasis d-inline-flex align-items-center gap-1"><?= htmlspecialchars($f[0]) ?><a href="<?= $url($f[1] + ['page' => null]) ?>" class="text-reset lh-1" aria-label="Retirer le filtre"><i class="bi bi-x"></i></a></span>
+        <?php } ?>
+        <a href="<?= BASE_URL ?>/chambres" class="ms-1">Tout effacer</a>
+      </div>
+      <?php } ?>
     </div>
 
     <div class="row g-4">
-      <?php foreach ($chambres as $chambre) {
-        if ($chambre['maintenance']) {
-          $etat='En maintenance';
-          $classeEtat='text-bg-warning';
-          $iconeEtat='bi-tools';
-        } elseif ($chambre['ouverte']) {
-          $etat='Ouverte';
-          $classeEtat='text-bg-success';
-          $iconeEtat='bi-check-circle';
+      <?php foreach ($chambres as $c) {
+        if ($c['maintenance']) {
+          $etat = ['text-bg-warning', 'bi-tools', 'En maintenance'];
+        } elseif (!$c['ouverte']) {
+          $etat = ['text-bg-secondary', 'bi-door-closed', 'Fermée'];
+        } elseif ($c['occupee']) {
+          $etat = ['text-bg-primary', 'bi-person-fill', 'Occupée ce soir'];
         } else {
-          $etat='Fermée';
-          $classeEtat='text-bg-secondary';
-          $iconeEtat='bi-door-closed';
+          $etat = ['text-bg-success', 'bi-check-circle', 'Libre ce soir'];
         }
+        $lien = BASE_URL . '/chambres/' . (int) $c['id'];
+        $reservees = (int) $c['reservations_actives'];
       ?>
       <div class="col-sm-6 col-lg-3" data-row>
         <article class="card h-100 overflow-hidden">
           <div class="position-relative">
-            <?php if ($chambre['image'] !== '') { ?>
-            <img src="<?= BASE_URL ?>/assets/img/<?= htmlspecialchars($chambre['image'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?>" class="card-img-top object-fit-cover" height="200">
-            <?php } ?>
-            <span class="badge <?= $classeEtat ?> position-absolute top-0 start-0 m-3"><i class="bi <?= $iconeEtat ?>"></i><?= $etat ?></span>
+            <img src="<?= BASE_URL ?>/assets/img/<?= htmlspecialchars($c['image']) ?>" alt="<?= htmlspecialchars($c['nom']) ?>" class="card-img-top object-fit-cover" height="200">
+            <span class="badge <?= $etat[0] ?> position-absolute top-0 start-0 m-3"><i class="bi <?= $etat[1] ?>"></i><?= $etat[2] ?></span>
           </div>
           <div class="card-body d-flex flex-column">
-            <div class="d-flex align-items-center gap-2 mb-2">
-              <span class="fob"><?= htmlspecialchars($chambre['numero'], ENT_QUOTES, 'UTF-8') ?></span>
-              <div>
-                <h2 class="h3 mb-0"><?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?></h2>
-                <div class="small text-body-secondary">
-                  <?= htmlspecialchars($chambre['type'], ENT_QUOTES, 'UTF-8') ?>,
-                  <?= (int) $chambre['superficie'] ?> m²,
-                  <?= (int) $chambre['nbr_personne'] ?> personne<?= $chambre['nbr_personne'] > 1 ? 's' : '' ?>
-                </div>
-              </div>
-            </div>
-            <p class="small flex-grow-1"><?= htmlspecialchars($chambre['description'], ENT_QUOTES, 'UTF-8') ?></p>
-            <div class="small text-body-secondary mb-3">
-              <?= (int) $chambre['nbr_lit'] ?> lit<?= $chambre['nbr_lit'] > 1 ? 's' : '' ?> ·
-              Étage <?= (int) $chambre['etage'] ?>
-            </div>
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob"><?= htmlspecialchars($c['numero']) ?></span><div><h3 class="mb-0"><a href="<?= $lien ?>" class="cell-main"><?= htmlspecialchars($c['nom']) ?></a></h3><div class="small text-body-secondary"><?= htmlspecialchars($c['type']) ?><?= $c['superficie'] !== null ? ', ' . (int) $c['superficie'] . ' m²' : '' ?>, <?= (int) $c['nbr_personne'] ?> personne<?= $c['nbr_personne'] > 1 ? 's' : '' ?></div></div></div>
+            <p class="small flex-grow-1"><?= htmlspecialchars($c['description']) ?></p>
             <div class="d-flex justify-content-between align-items-center border-top pt-3">
-              <span><strong class="font-display fs-5"><?= number_format((int) $chambre['prix'], 0, ',', ' ') ?> Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
-              <div class="d-flex gap-2">
-                <a href="<?= BASE_URL ?>/chambres/<?= (int) $chambre['id'] ?>" class="btn btn-light btn-sm">Voir</a>
-                <?php if ($peutSupprimerChambres) { ?>
-                <form method="post" action="<?= BASE_URL ?>/chambres/<?= (int) $chambre['id'] ?>/suppression" data-confirm-delete-form>
-                  <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfChambre, ENT_QUOTES, 'UTF-8') ?>">
-                  <button class="btn btn-sm btn-outline-danger btn-icon" type="button" data-confirm-delete data-type="chambre" data-name="<?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?>" <?= (int) $chambre['reservations_actives'] > 0 ? 'data-blocked' : '' ?> data-linked="<?= (int) $chambre['reservations_actives'] > 0 ? htmlspecialchars($chambre['reservations_actives'] . ' réservation(s) en cours ou à venir utilisent cette chambre. Déplacez-les ou annulez-les avant de la supprimer.', ENT_QUOTES, 'UTF-8') : '' ?>" aria-label="Supprimer <?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?>">
-                    <i class="bi bi-trash3"></i>
-                  </button>
+              <span><strong class="font-display fs-5"><?= $ar($c['prix']) ?></strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <?php if ($gestionnaire) { ?>
+                <a href="<?= $lien ?>/modifier" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier <?= htmlspecialchars($c['nom']) ?>"><i class="bi bi-pencil"></i></a>
+                <form method="post" action="<?= $lien ?>">
+                  <input type="hidden" name="_method" value="DELETE">
+                  <input type="hidden" name="jeton" value="<?= htmlspecialchars($jeton) ?>">
+                  <button class="btn btn-sm btn-ghost btn-icon text-danger" type="button" data-confirm-delete data-type="chambre" data-name="<?= htmlspecialchars($c['nom']) ?>" data-linked="<?= $reservees > 0 ? $reservees . ' réservation' . ($reservees > 1 ? 's' : '') . ' en cours ou à venir utilise' . ($reservees > 1 ? 'nt' : '') . ' cette chambre. Déplacez-les ou annulez-les avant de la supprimer.' : 'Les réservations passées de cette chambre sont conservées.' ?>"<?= $reservees > 0 ? ' data-blocked' : '' ?> aria-label="Supprimer <?= htmlspecialchars($c['nom']) ?>"><i class="bi bi-trash3"></i></button>
                 </form>
                 <?php } ?>
+                <a href="<?= $lien ?>" class="btn btn-light btn-sm">Voir</a>
               </div>
             </div>
           </div>
@@ -123,56 +156,46 @@
       </div>
       <?php } ?>
       <?php if (empty($chambres)) { ?>
-      <div class="col-12"><div class="card"><div class="card-body text-center text-body-secondary">Aucune chambre n'est actuellement répertoriée.</div></div></div>
+      <div class="col-12">
+        <div class="card">
+          <div class="empty-state">
+            <span class="fob fob-lg fob-libre"><i class="bi bi-door-closed"></i></span>
+            <?php if (!empty($filtresactifs)) { ?>
+            <h2 class="h3">Aucune chambre libre</h2>
+            <p>Aucune chambre ne correspond à ces critères. Essayez d'autres dates ou retirez un filtre.</p>
+            <a href="<?= BASE_URL ?>/chambres" class="btn btn-light">Voir toutes les chambres</a>
+            <?php } else { ?>
+            <h2 class="h3">Aucune chambre</h2>
+            <p>Aucune chambre n'est encore enregistrée.</p>
+            <?php } ?>
+          </div>
+        </div>
+      </div>
       <?php } ?>
     </div>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 small text-body-secondary">
-      <?php $premiereChambre = $total > 0 ? $decalage + 1 : 0; ?>
-      <span>Affichage de <strong><?= $premiereChambre ?></strong> à <strong><?= min($decalage + count($chambres), $total) ?></strong> sur <strong><?= $total ?></strong> chambres</span>
+      <span>Affichage de <strong><?= $debut ?></strong> à <strong><?= $fin ?></strong> sur <strong><?= $total ?></strong> chambre<?= $total > 1 ? 's' : '' ?></span>
+      <?php if ($pages > 1) { ?>
       <nav aria-label="Pagination">
         <ul class="pagination pagination-sm mb-0">
-          <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-            <a class="page-link" href="<?= BASE_URL ?>/chambres?page=<?= max(1, $page - 1) ?>" aria-label="Page précédente" <?= $page <= 1 ? 'aria-disabled="true"' : '' ?>><i class="bi bi-chevron-left"></i></a>
-          </li>
-          <?php for ($numeroPage = 1; $numeroPage <= $nombrePages; $numeroPage++) { ?>
-          <li class="page-item <?= $numeroPage === $page ? 'active' : '' ?>">
-            <a class="page-link" href="<?= BASE_URL ?>/chambres?page=<?= $numeroPage ?>" <?= $numeroPage === $page ? 'aria-current="page"' : '' ?>><?= $numeroPage ?></a>
-          </li>
+          <li class="page-item<?= $page === 1 ? ' disabled' : '' ?>"><a class="page-link" href="<?= $url(['page' => $page > 2 ? $page - 1 : null]) ?>" aria-label="Page précédente"><i class="bi bi-chevron-left"></i></a></li>
+          <?php for ($i = $premiere; $i <= $derniere; $i++) { ?>
+          <li class="page-item<?= $i === $page ? ' active' : '' ?>"><a class="page-link" href="<?= $url(['page' => $i > 1 ? $i : null]) ?>"<?= $i === $page ? ' aria-current="page"' : '' ?>><?= $i ?></a></li>
           <?php } ?>
-          <li class="page-item <?= $page >= $nombrePages ? 'disabled' : '' ?>">
-            <a class="page-link" href="<?= BASE_URL ?>/chambres?page=<?= min($nombrePages, $page + 1) ?>" aria-label="Page suivante" <?= $page >= $nombrePages ? 'aria-disabled="true"' : '' ?>><i class="bi bi-chevron-right"></i></a>
-          </li>
+          <li class="page-item<?= $page === $pages ? ' disabled' : '' ?>"><a class="page-link" href="<?= $url(['page' => min($page + 1, $pages)]) ?>" aria-label="Page suivante"><i class="bi bi-chevron-right"></i></a></li>
         </ul>
       </nav>
+      <?php } ?>
     </div>
   </main>
-  <?php if ($peutSupprimerChambres) { ?>
-  <div class="modal fade" id="confirmDelete" tabindex="-1" aria-labelledby="confirmDeleteTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-body d-flex gap-3 p-4">
-          <span class="fob fob-lg fob-maintenance"><i class="bi bi-trash3"></i></span>
-          <div>
-            <h2 class="h3 mb-2" id="confirmDeleteTitle">Supprimer <span data-cd-name></span> ?</h2>
-            <p class="text-body-secondary mb-3" data-cd-text></p>
-            <div class="alert alert-warning py-2 mb-0 small" data-cd-linked hidden><i class="bi bi-link-45deg"></i><span></span></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-          <button type="button" class="btn btn-danger" data-cd-ok><i class="bi bi-trash3"></i>Supprimer</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <?php } ?>
   <footer class="app-footer">
     <div class="container-xl py-3 d-flex flex-wrap justify-content-between gap-2">
       <span><strong>Hôtel Ravinala</strong>, rue Rainandriamampandry, Antananarivo</span>
-      <a href="<?= BASE_URL ?>/">Retour à l'accueil</a>
+      <span>Version 1.0</span>
     </div>
   </footer>
+  <?php if ($gestionnaire) { include __DIR__ . '/inc/confirmation-suppression.php'; } ?>
   <script nonce="<?= Flight::get('csp_nonce') ?>" src="<?= BASE_URL ?>/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script nonce="<?= Flight::get('csp_nonce') ?>" src="<?= BASE_URL ?>/assets/js/app.js"></script>
 </body>

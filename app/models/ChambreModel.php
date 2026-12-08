@@ -12,7 +12,7 @@
 
         public function getchambresvitrine(){
             $stmt=$this->db->query("
-                SELECT numero, nom, MIN(prix) AS prix, image, type, nbr_personne, superficie, description
+                SELECT id, numero, nom, MIN(prix) AS prix, image, type, nbr_personne, superficie, description
                 FROM v_chambre_detail
                 WHERE supprime_le IS NULL AND ouverte = 1 AND maintenance = 0 AND type_supprime_le IS NULL
                 GROUP BY id_type
@@ -20,116 +20,6 @@
             ");
 
             return $stmt->fetchAll();
-        }
-
-        public function gettoutesleschambres($limite, $decalage){
-            $stmt=$this->db->prepare("
-                SELECT c.numero, c.nom, c.prix, c.image, c.ouverte, c.maintenance,
-                       t.nom AS type, d.nbr_personne, d.nbr_lit, d.superficie, d.etage, d.description,
-                       c.id,
-                       (SELECT COUNT(*)
-                        FROM detail_reservation dr
-                        JOIN reservation r ON r.id = dr.id_reservation
-                        WHERE dr.id_chambre = c.id AND r.supprime_le IS NULL
-                              AND r.statut IN ('en_attente', 'confirmee', 'en_cours')
-                              AND r.date_depart > date('now')) AS reservations_actives
-                FROM chambre c
-                JOIN detail_chambre d ON d.id_chambre = c.id
-                JOIN type t ON t.id = d.id_type
-                WHERE c.supprime_le IS NULL
-                ORDER BY c.numero ASC
-                LIMIT ? OFFSET ?
-            ");
-            $stmt->bindValue(1, (int) $limite, \PDO::PARAM_INT);
-            $stmt->bindValue(2, (int) $decalage, \PDO::PARAM_INT);
-            $stmt->execute();
-
-            return $stmt->fetchAll();
-        }
-
-        public function getchambreparid($id){
-            $stmt=$this->db->prepare("
-                SELECT c.id, c.numero, c.nom, c.prix, c.image, c.ouverte, c.maintenance, c.modifie_le,
-                       t.nom AS type, t.description AS description_type,
-                       d.nbr_personne, d.nbr_lit, d.superficie, d.etage, d.description
-                FROM chambre c
-                JOIN detail_chambre d ON d.id_chambre = c.id
-                JOIN type t ON t.id = d.id_type
-                WHERE c.id = ? AND c.supprime_le IS NULL
-            ");
-            $stmt->execute([(int) $id]);
-
-            return $stmt->fetch();
-        }
-
-        public function getreservationschambre($id, $dateDebut, $dateFin){
-            $stmt=$this->db->prepare("
-                SELECT r.date_arrivee, r.date_depart, r.statut
-                FROM reservation r
-                JOIN detail_reservation dr ON dr.id_reservation = r.id
-                WHERE dr.id_chambre = ? AND r.supprime_le IS NULL AND r.statut != 'annulee'
-                      AND r.date_arrivee < ? AND r.date_depart > ?
-                ORDER BY r.date_arrivee ASC
-            ");
-            $stmt->execute([(int) $id, $dateFin, $dateDebut]);
-
-            return $stmt->fetchAll();
-        }
-
-        public function getchambreparsuppression($id){
-            $stmt=$this->db->prepare("
-                SELECT id, numero, nom
-                FROM chambre
-                WHERE id = ? AND supprime_le IS NULL
-            ");
-            $stmt->execute([(int) $id]);
-
-            return $stmt->fetch();
-        }
-
-        public function compterreservationsactives($id){
-            $stmt=$this->db->prepare("
-                SELECT COUNT(*) AS total
-                FROM detail_reservation dr
-                JOIN reservation r ON r.id = dr.id_reservation
-                WHERE dr.id_chambre = ? AND r.supprime_le IS NULL
-                      AND r.statut IN ('en_attente', 'confirmee', 'en_cours')
-                      AND r.date_depart > date('now')
-            ");
-            $stmt->execute([(int) $id]);
-
-            return (int) $stmt->fetch()['total'];
-        }
-
-        public function supprimerchambre($id, $idUtilisateur){
-            $stmt=$this->db->prepare("
-                UPDATE chambre
-                SET supprime_le = datetime('now'), supprime_par = ?, modifie_le = datetime('now')
-                WHERE id = ? AND supprime_le IS NULL
-                      AND NOT EXISTS (
-                          SELECT 1
-                          FROM detail_reservation dr
-                          JOIN reservation r ON r.id = dr.id_reservation
-                          WHERE dr.id_chambre = chambre.id AND r.supprime_le IS NULL
-                                AND r.statut IN ('en_attente', 'confirmee', 'en_cours')
-                                AND r.date_depart > date('now')
-                      )
-            ");
-            $stmt->execute([(int) $idUtilisateur, (int) $id]);
-
-            return $stmt->rowCount() > 0;
-        }
-
-        public function comptertoutesleschambres(){
-            $stmt=$this->db->query("
-                SELECT COUNT(*) AS total
-                FROM chambre c
-                JOIN detail_chambre d ON d.id_chambre = c.id
-                JOIN type t ON t.id = d.id_type
-                WHERE c.supprime_le IS NULL
-            ");
-
-            return (int) $stmt->fetch()['total'];
         }
 
         public function compterchambresouvertes(){
@@ -218,14 +108,113 @@
 
         public function getchambre($id){
             $stmt=$this->db->prepare("
-                SELECT id, numero, nom, prix, image, ouverte, maintenance,
-                       id_type, nbr_personne, nbr_lit, superficie, etage, description
-                FROM v_chambre_detail
+                SELECT id, numero, nom, prix, image, ouverte, maintenance, modifie_le,
+                       id_type, type, type_description, nbr_personne, nbr_lit, superficie, etage, description,
+                       occupee, reservations_actives
+                FROM v_chambre_etat
                 WHERE id = ? AND supprime_le IS NULL
             ");
             $stmt->execute([$id]);
 
             return $stmt->fetch();
+        }
+
+        public function compterchambres(){
+            $stmt=$this->db->query("
+                SELECT COUNT(*) AS total,
+                       COALESCE(SUM(ouverte = 1 AND maintenance = 0 AND occupee = 0), 0) AS disponibles,
+                       COALESCE(SUM(occupee), 0) AS occupees,
+                       COALESCE(SUM(maintenance), 0) AS maintenance,
+                       COALESCE(ROUND(AVG(prix)), 0) AS prix_moyen
+                FROM v_chambre_etat
+                WHERE supprime_le IS NULL
+            ");
+
+            return $stmt->fetch();
+        }
+
+        private function conditions($filtres){
+            $where=['supprime_le IS NULL'];
+            $params=[];
+            if ($filtres['arrivee'] !== '') {
+                $where[]="ouverte = 1 AND maintenance = 0 AND id NOT IN (
+                    SELECT id_chambre FROM v_reservation_chambre
+                    WHERE supprime_le IS NULL AND statut <> 'annulee' AND date_arrivee < ? AND date_depart > ?
+                )";
+                $params[]=$filtres['depart'];
+                $params[]=$filtres['arrivee'];
+            }
+            if ($filtres['personnes'] !== '') {
+                $where[]='nbr_personne >= ?';
+                $params[]=(int) $filtres['personnes'];
+            }
+
+            return [implode(' AND ', $where), $params];
+        }
+
+        public function compter($filtres){
+            [$where, $params]=$this->conditions($filtres);
+            $stmt=$this->db->prepare("SELECT COUNT(*) AS total FROM v_chambre_etat WHERE $where");
+            $stmt->execute($params);
+
+            return (int) $stmt->fetch()['total'];
+        }
+
+        public function lister($filtres, $limite, $decalage){
+            [$where, $params]=$this->conditions($filtres);
+            $stmt=$this->db->prepare("
+                SELECT id, numero, nom, prix, image, ouverte, maintenance, type, nbr_personne, superficie, description,
+                       occupee, reservations_actives
+                FROM v_chambre_etat
+                WHERE $where
+                ORDER BY numero ASC
+                LIMIT ? OFFSET ?
+            ");
+            $stmt->execute(array_merge($params, [$limite, $decalage]));
+
+            return $stmt->fetchAll();
+        }
+
+        public function getoccupations($id, $debut, $fin){
+            $stmt=$this->db->prepare("
+                SELECT date_arrivee, date_depart
+                FROM v_reservation_chambre
+                WHERE id_chambre = ? AND supprime_le IS NULL AND statut <> 'annulee'
+                      AND date_arrivee < ? AND date_depart > ?
+            ");
+            $stmt->execute([$id, $fin, $debut]);
+
+            return $stmt->fetchAll();
+        }
+
+        public function getprochainesreservations($id, $limite){
+            $stmt=$this->db->prepare("
+                SELECT r.id, r.reference, r.client_prenom, r.client_nom, r.date_arrivee, r.date_depart, r.statut
+                FROM v_reservation_chambre vrc
+                JOIN v_reservation_complete r ON r.id = vrc.id_reservation
+                WHERE vrc.id_chambre = ? AND vrc.supprime_le IS NULL
+                      AND vrc.statut IN ('en_attente', 'confirmee', 'en_cours')
+                      AND vrc.date_depart > date('now', 'localtime')
+                ORDER BY vrc.date_arrivee ASC
+                LIMIT ?
+            ");
+            $stmt->bindValue(1, $id, \PDO::PARAM_INT);
+            $stmt->bindValue(2, $limite, \PDO::PARAM_INT);
+            $stmt->execute();
+
+            return $stmt->fetchAll();
+        }
+
+        public function supprimer($id, $id_utilisateur){
+            $stmt=$this->db->prepare("
+                UPDATE chambre
+                SET supprime_le = datetime('now'), supprime_par = ?
+                WHERE id = ? AND supprime_le IS NULL
+                      AND id IN (SELECT id FROM v_chambre_etat WHERE reservations_actives = 0)
+            ");
+            $stmt->execute([$id_utilisateur, $id]);
+
+            return $stmt->rowCount() > 0;
         }
 
         public function modifier($id, $numero, $nom, $prix, $image, $ouverte, $maintenance, $id_type, $nbr_personne, $nbr_lit, $superficie, $etage, $description){

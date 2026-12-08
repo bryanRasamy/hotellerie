@@ -145,13 +145,14 @@ class ReservationController {
 	}
 
 	public function afficherajout() {
+		$chambre=(string) Flight::request()->query->chambre;
 		$this->afficherformulaire([], [
 			'client' => (string) Flight::request()->query->client,
 			'arrivee' => date('Y-m-d'),
 			'depart' => date('Y-m-d', strtotime('+1 day')),
 			'personnes' => 1,
 			'canal' => 'comptoir',
-			'chambres' => []
+			'chambres' => ctype_digit($chambre) ? [$chambre] : []
 		], $this->lireflash());
 	}
 
