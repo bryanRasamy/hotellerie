@@ -106,7 +106,7 @@
       <div class="row g-4">
         <div class="col-md-6"><a class="logo" href="<?= BASE_URL ?>/"><span class="logo-fob">R</span><span class="logo-name">Ravinala<small>Hôtel à Antananarivo</small></span></a><p class="small text-body-secondary mt-3 mb-0">Rue Rainandriamampandry, Faravohitra<br>101 Antananarivo, Madagascar</p></div>
         <div class="col-6 col-md-3"><h2 class="h3">Contact</h2><ul class="list-unstyled small mb-0"><li>+261 20 22 000 00</li><li>contact@hotel-ravinala.mg</li></ul></div>
-        <div class="col-6 col-md-3"><h2 class="h3">Espace personnel</h2><ul class="list-unstyled small mb-0"><li><a href="<?= BASE_URL ?>/connexion">Se connecter</a></li><li><a href="<?= BASE_URL ?>/inscription">Créer un compte</a></li></ul></div>
+        <div class="col-6 col-md-3"><h2 class="h3">Espace personnel</h2><ul class="list-unstyled small mb-0"><li><a href="<?= BASE_URL ?>/connexion">Se connecter</a></li><li><a href="<?= BASE_URL ?>/inscription">Compte du personnel</a></li></ul></div>
       </div>
       <p class="small text-body-secondary border-top pt-3 mt-4 mb-0">© 2026 Hôtel Ravinala. Tous droits réservés.</p>
     </div>
