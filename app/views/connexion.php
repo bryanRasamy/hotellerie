@@ -64,7 +64,7 @@
           </div>
           <button class="btn btn-primary btn-lg w-100" type="submit">Se connecter</button>
         </form>
-        <p class="text-center small text-body-secondary mt-4">Pas encore de compte ? <a href="<?= BASE_URL ?>/inscription">Créer un compte</a></p>
+        <p class="text-center small text-body-secondary mt-4">Vous travaillez à l'hôtel ? <a href="<?= BASE_URL ?>/inscription">Demander un compte</a></p>
         <div class="small text-body-secondary bg-body-tertiary border rounded-3 p-3 mt-4">
           <strong class="d-block mb-1">Comptes de démonstration</strong>
           <ul class="list-unstyled my-2"><li><code>admin@hotel-ravinala.mg</code> administrateur</li><li><code>gestion@hotel-ravinala.mg</code> gestionnaire</li><li><code>reception@hotel-ravinala.mg</code> réception</li></ul><span>Mot de passe : <code>Hotel2026!</code></span>

@@ -82,7 +82,10 @@ class AuthController {
 		}
 
 		if (!$compte['actif']) {
-			Flight::render('connexion',['erreur' => 'Ce compte est désactivé. Contactez un administrateur.', 'bloque' => false, 'email' => $email, 'succes' => null]);
+			$message=$compte['derniere_connexion'] === null
+				? 'Votre compte est en attente de validation par un administrateur. Vous pourrez vous connecter dès qu\'il sera activé.'
+				: 'Ce compte est désactivé. Contactez un administrateur.';
+			Flight::render('connexion',['erreur' => $message, 'bloque' => false, 'email' => $email, 'succes' => null]);
 			return;
 		}
 
@@ -169,9 +172,9 @@ class AuthController {
 		$jeton->creer($id, 'verification_email', 24 * 60, $email);
 
 		$journal=new JournalModel($this->app->db());
-		$journal->ajouter($id, 'creation', 'utilisateur', $id, $email, 'Inscription');
+		$journal->ajouter($id, 'creation', 'utilisateur', $id, $email, 'Inscription, en attente d\'activation');
 
-		$_SESSION['succes']='Votre compte a été créé. Vous pouvez maintenant vous connecter.';
+		$_SESSION['succes']='Votre demande de compte a été envoyée. Un administrateur doit l\'activer avant votre première connexion.';
 		Flight::redirect('/connexion');
 	}
 

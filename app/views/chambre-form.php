@@ -1,9 +1,13 @@
+<?php
+$modification = !empty($chambre);
+$titre = $modification ? 'Modifier la chambre ' . $chambre['numero'] : 'Ajouter une chambre';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ajouter une chambre – Hôtel Ravinala</title>
+  <title><?= htmlspecialchars($titre) ?> – Hôtel Ravinala</title>
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/base.css">
@@ -14,13 +18,16 @@
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/tableau-de-bord">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/chambres">Chambres</a></li><li class="breadcrumb-item active" aria-current="page">Ajouter</li></ol></nav>
-        <h1>Ajouter une chambre</h1>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/tableau-de-bord">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/chambres">Chambres</a></li><li class="breadcrumb-item active" aria-current="page"><?= $modification ? 'Modifier' : 'Ajouter' ?></li></ol></nav>
+        <h1><?= htmlspecialchars($titre) ?></h1>
         <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
       </div>
     </div>
 
-    <form method="post" action="<?= BASE_URL ?>/chambres" enctype="multipart/form-data" novalidate data-validate>
+    <form method="post" action="<?= BASE_URL ?>/chambres<?= $modification ? '/' . $chambre['id'] : '' ?>" enctype="multipart/form-data" novalidate data-validate>
+      <?php if ($modification) { ?>
+      <input type="hidden" name="_method" value="PUT">
+      <?php } ?>
       <div class="alert alert-danger" role="alert" data-error-summary<?= empty($erreurs) ? ' hidden' : '' ?>>
         <i class="bi bi-exclamation-octagon"></i>
         <div><span class="d-block fw-bold">Le formulaire contient <span data-error-count><?= count($erreurs) ?></span> erreur(s)</span>Corrigez les champs signalés en rouge.</div>
@@ -93,7 +100,7 @@
             </div>
             <div class="card-footer d-flex justify-content-end gap-2 py-3">
               <a href="<?= BASE_URL ?>/chambres" class="btn btn-light">Annuler</a>
-              <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i>Enregistrer la chambre</button>
+              <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i><?= $modification ? 'Enregistrer les modifications' : 'Enregistrer la chambre' ?></button>
             </div>
           </div>
         </div>
@@ -101,15 +108,21 @@
           <div class="card mb-4">
             <div class="card-header"><h2 class="card-title">Photo</h2></div>
             <div class="card-body">
+              <?php if ($modification) { ?>
+              <img src="<?= BASE_URL ?>/assets/img/<?= htmlspecialchars($chambre['image']) ?>" alt="Photo actuelle de la chambre" class="w-100 rounded-3 object-fit-cover mb-3" height="180" id="apercu">
+              <?php } else { ?>
               <img alt="Aperçu de la photo choisie" class="w-100 rounded-3 object-fit-cover mb-3" height="180" id="apercu" hidden>
-              <input class="visually-hidden<?= isset($erreurs['photo']) ? ' is-invalid' : '' ?>" type="file" id="photo" name="photo" accept="image/png, image/jpeg" required data-taille-max="2097152">
+              <?php } ?>
+              <input class="visually-hidden<?= isset($erreurs['photo']) ? ' is-invalid' : '' ?>" type="file" id="photo" name="photo" accept="image/png, image/jpeg"<?= $modification ? '' : ' required' ?> data-taille-max="2097152">
               <label class="d-block border rounded-3 p-4 text-center bg-body-tertiary text-body-secondary" for="photo">
                 <i class="bi bi-cloud-arrow-up fs-2 text-primary d-block mb-1"></i>
-                <strong class="d-block text-body" id="photoNom">Choisir une image</strong>
+                <strong class="d-block text-body" id="photoNom"><?= $modification ? 'Remplacer la photo' : 'Choisir une image' ?></strong>
                 <span class="small">JPG ou PNG, 2 Mo maximum</span>
               </label>
               <div class="invalid-feedback" id="photoErreur"><?= htmlspecialchars($erreurs['photo'] ?? 'Choisissez une photo de la chambre.') ?></div>
-              <?php if (!empty($erreurs) && !isset($erreurs['photo'])) { ?>
+              <?php if ($modification) { ?>
+              <div class="form-text">Laissez vide pour garder la photo actuelle.</div>
+              <?php } elseif (!empty($erreurs) && !isset($erreurs['photo'])) { ?>
               <div class="form-text">Choisissez à nouveau la photo : elle n'est pas conservée quand le formulaire contient une erreur.</div>
               <?php } ?>
             </div>

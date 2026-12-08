@@ -5,11 +5,18 @@ document.addEventListener('DOMContentLoaded', function () {
   const erreur = document.getElementById('photoErreur');
   const tailleMax = parseInt(photo.getAttribute('data-taille-max'), 10);
   const formats = ['image/jpeg', 'image/png'];
+  const srcInitiale = apercu.getAttribute('src');
+  const nomInitial = nom.textContent;
+
+  function restaurer() {
+    if (srcInitiale) apercu.src = srcInitiale;
+    apercu.hidden = !srcInitiale;
+    nom.textContent = nomInitial;
+  }
 
   photo.addEventListener('change', function () {
     const fichier = photo.files[0];
-    apercu.hidden = true;
-    nom.textContent = 'Choisir une image';
+    restaurer();
     if (!fichier) {
       photo.setCustomValidity('');
       erreur.textContent = 'Choisissez une photo de la chambre.';

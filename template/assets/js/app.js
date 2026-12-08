@@ -124,7 +124,7 @@
         const summary = form.querySelector('[data-error-summary]');
         if (!form.checkValidity()) {
           form.classList.add('was-validated');
-          const invalid = form.querySelectorAll(':invalid');
+          const invalid = form.querySelectorAll('input:invalid, select:invalid, textarea:invalid');
           if (summary) {
             summary.hidden = false;
             const count = summary.querySelector('[data-error-count]');
@@ -168,7 +168,7 @@
         if (!form.checkValidity()) {
           e.preventDefault();
           form.classList.add('was-validated');
-          const invalid = form.querySelectorAll(':invalid');
+          const invalid = form.querySelectorAll('input:invalid, select:invalid, textarea:invalid');
           if (summary) {
             summary.hidden = false;
             const count = summary.querySelector('[data-error-count]');
