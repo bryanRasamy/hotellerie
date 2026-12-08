@@ -12,12 +12,10 @@
 
         public function getchambresvitrine(){
             $stmt=$this->db->query("
-                SELECT c.numero, c.nom, MIN(c.prix) AS prix, c.image, t.nom AS type, d.nbr_personne, d.superficie, d.description
-                FROM chambre c
-                JOIN detail_chambre d ON d.id_chambre = c.id
-                JOIN type t ON t.id = d.id_type
-                WHERE c.supprime_le IS NULL AND c.ouverte = 1 AND c.maintenance = 0 AND t.supprime_le IS NULL
-                GROUP BY t.id
+                SELECT numero, nom, MIN(prix) AS prix, image, type, nbr_personne, superficie, description
+                FROM v_chambre_detail
+                WHERE supprime_le IS NULL AND ouverte = 1 AND maintenance = 0 AND type_supprime_le IS NULL
+                GROUP BY id_type
                 ORDER BY prix ASC
             ");
 
@@ -84,12 +82,10 @@
 
         public function getchambresreservables(){
             $stmt=$this->db->query("
-                SELECT c.id, c.numero, c.nom, c.prix, c.image, t.nom AS type, d.nbr_personne, d.superficie
-                FROM chambre c
-                JOIN detail_chambre d ON d.id_chambre = c.id
-                JOIN type t ON t.id = d.id_type
-                WHERE c.supprime_le IS NULL AND c.ouverte = 1 AND c.maintenance = 0
-                ORDER BY c.numero ASC
+                SELECT id, numero, nom, prix, image, type, nbr_personne, superficie
+                FROM v_chambre_detail
+                WHERE supprime_le IS NULL AND ouverte = 1 AND maintenance = 0
+                ORDER BY numero ASC
             ");
 
             return $stmt->fetchAll();
@@ -101,10 +97,9 @@
             }
             $marques=implode(',', array_fill(0, count($ids), '?'));
             $stmt=$this->db->prepare("
-                SELECT c.id, c.nom, c.prix, d.nbr_personne
-                FROM chambre c
-                JOIN detail_chambre d ON d.id_chambre = c.id
-                WHERE c.id IN ($marques) AND c.supprime_le IS NULL AND c.ouverte = 1 AND c.maintenance = 0
+                SELECT id, nom, prix, nbr_personne
+                FROM v_chambre_detail
+                WHERE id IN ($marques) AND supprime_le IS NULL AND ouverte = 1 AND maintenance = 0
             ");
             $stmt->execute(array_values($ids));
 
@@ -113,11 +108,10 @@
 
         public function getchambre($id){
             $stmt=$this->db->prepare("
-                SELECT c.id, c.numero, c.nom, c.prix, c.image, c.ouverte, c.maintenance,
-                       d.id_type, d.nbr_personne, d.nbr_lit, d.superficie, d.etage, d.description
-                FROM chambre c
-                JOIN detail_chambre d ON d.id_chambre = c.id
-                WHERE c.id = ? AND c.supprime_le IS NULL
+                SELECT id, numero, nom, prix, image, ouverte, maintenance,
+                       id_type, nbr_personne, nbr_lit, superficie, etage, description
+                FROM v_chambre_detail
+                WHERE id = ? AND supprime_le IS NULL
             ");
             $stmt->execute([$id]);
 

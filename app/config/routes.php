@@ -36,8 +36,10 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/deconnexion', [$auth,'deconnexion']);
 
 		$reservation = new ReservationController($app);
+		$router->get('/reservations', [$reservation,'lister']);
 		$router->get('/reservations/ajouter', [$reservation,'afficherajout']);
 		$router->post('/reservations', [$reservation,'ajouter']);
+		$router->get('/reservations/@id:[0-9]+', [$reservation,'detail']);
 
 		$client = new ClientController($app);
 		$router->get('/clients/ajouter', [$client,'afficherajout']);

@@ -18,6 +18,15 @@ class ReservationController {
 	const MAX_PERSONNES = 20;
 	const MAX_NUITS = 90;
 	const TAUX_ACOMPTE = 0.3;
+	const STATUTS = [
+		'en_attente' => ['libelle' => 'En attente', 'onglet' => 'En attente', 'classe' => 'bg-warning-subtle text-warning-emphasis', 'icone' => 'bi-hourglass-split'],
+		'confirmee' => ['libelle' => 'Confirmée', 'onglet' => 'Confirmées', 'classe' => 'bg-success-subtle text-success-emphasis', 'icone' => 'bi-check-circle'],
+		'en_cours' => ['libelle' => 'En cours', 'onglet' => 'En cours', 'classe' => 'text-bg-primary', 'icone' => 'bi-door-open'],
+		'terminee' => ['libelle' => 'Terminée', 'onglet' => 'Terminées', 'classe' => 'bg-secondary-subtle text-secondary-emphasis', 'icone' => 'bi-flag'],
+		'annulee' => ['libelle' => 'Annulée', 'onglet' => 'Annulées', 'classe' => 'bg-danger-subtle text-danger-emphasis', 'icone' => 'bi-x-circle']
+	];
+	const TRIS = ['reference', 'client', 'sejour', 'montant'];
+	const PAR_PAGE = [10, 25, 50];
 
 	public function __construct($app) {
 		$this->app = $app;
@@ -55,6 +64,83 @@ class ReservationController {
 			'erreurs' => $erreurs,
 			'valeurs' => $valeurs,
 			'succes' => $succes
+		]);
+	}
+
+	public function lister() {
+		$requete=Flight::request()->query;
+		$chambremodel=new ChambreModel($this->app->db());
+		$reservationmodel=new ReservationModel($this->app->db());
+		$types=array_column($chambremodel->gettypes(), 'nom', 'id');
+
+		$statut=(string) $requete->statut;
+		$q=mb_substr(trim((string) $requete->q), 0, 100);
+		$mois=(string) $requete->mois;
+		$type=(string) $requete->type;
+		$tri=(string) $requete->tri;
+		$sens=(string) $requete->sens;
+		$par=(int) $requete->par;
+
+		$filtres=[
+			'statut' => array_key_exists($statut, self::STATUTS) ? $statut : '',
+			'q' => $q,
+			'mois' => preg_match('/^[0-9]{4}-(0[1-9]|1[0-2])$/', $mois) ? $mois : '',
+			'type' => isset($types[(int) $type]) ? (string) (int) $type : ''
+		];
+		$tri=in_array($tri, self::TRIS, true) ? $tri : 'sejour';
+		$sens=$sens === 'asc' ? 'asc' : 'desc';
+		$par=in_array($par, self::PAR_PAGE, true) ? $par : self::PAR_PAGE[0];
+
+		$total=$reservationmodel->compter($filtres);
+		$pages=max(1, (int) ceil($total / $par));
+		$page=$this->entier((string) $requete->page, 1, PHP_INT_MAX) ?: 1;
+		$page=min($page, $pages);
+
+		$parametres=array_filter($filtres + [
+			'tri' => $tri === 'sejour' ? '' : $tri,
+			'sens' => $sens === 'desc' ? '' : $sens,
+			'par' => $par === self::PAR_PAGE[0] ? '' : (string) $par,
+			'page' => $page === 1 ? '' : (string) $page
+		], function ($valeur) { return $valeur !== ''; });
+
+		Flight::render('reservations',[
+			'reservations' => $reservationmodel->lister($filtres, $tri, $sens, $par, ($page - 1) * $par),
+			'comptes' => $reservationmodel->compterparstatut($filtres),
+			'totalreservations' => $reservationmodel->compterreservations(),
+			'total' => $total,
+			'page' => $page,
+			'pages' => $pages,
+			'par' => $par,
+			'parpage' => self::PAR_PAGE,
+			'filtres' => $filtres,
+			'tri' => $tri,
+			'sens' => $sens,
+			'parametres' => $parametres,
+			'types' => $types,
+			'statuts' => self::STATUTS,
+			'succes' => $this->lireflash()
+		]);
+	}
+
+	public function detail($id) {
+		$reservationmodel=new ReservationModel($this->app->db());
+		$reservation=$reservationmodel->getreservation((int) $id);
+		if (!$reservation) {
+			Flight::notFound();
+			return;
+		}
+
+		$journal=new JournalModel($this->app->db());
+
+		Flight::render('reservation-detail',[
+			'reservation' => $reservation,
+			'chambres' => $reservationmodel->getchambresreservees((int) $reservation['id']),
+			'sejoursclient' => $reservationmodel->compterreservationsclient((int) $reservation['id_client']),
+			'historique' => $journal->gethistorique('reservation', (int) $reservation['id']),
+			'statut' => self::STATUTS[$reservation['statut']],
+			'canal' => self::CANAUX[$reservation['canal']] ?? $reservation['canal'],
+			'tauxacompte' => self::TAUX_ACOMPTE,
+			'succes' => $this->lireflash()
 		]);
 	}
 
@@ -187,6 +273,6 @@ class ReservationController {
 		$journal->ajouter($utilisateur['id'], 'creation', 'reservation', $resultat['id'], $resultat['reference'], $arrivee . ' → ' . $depart . ', ' . count($chambres) . ' chambre(s)');
 
 		$_SESSION['succes']='La réservation ' . $resultat['reference'] . ' a été enregistrée' . ($statut === 'confirmee' ? ' et confirmée.' : '. Elle sera confirmée à réception d\'un acompte de 30 %.');
-		Flight::redirect('/reservations');
+		Flight::redirect('/reservations/' . $resultat['id']);
 	}
 }

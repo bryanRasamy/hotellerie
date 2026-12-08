@@ -188,6 +188,14 @@
     });
   }
 
+  function initAutoSubmit() {
+    document.querySelectorAll('[data-auto-submit]').forEach(function (champ) {
+      champ.addEventListener('change', function () {
+        if (champ.form) champ.form.submit();
+      });
+    });
+  }
+
   function initFlash() {
     try {
       const f = sessionStorage.getItem('h-flash');
@@ -296,6 +304,7 @@
     initConfirmDelete();
     initForms();
     initValidation();
+    initAutoSubmit();
     initFlash();
     initInteractions();
   });

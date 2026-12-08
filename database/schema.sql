@@ -159,3 +159,35 @@ CREATE INDEX idx_journal_date ON journal(cree_le);
 CREATE INDEX idx_journal_entite ON journal(entite, id_entite);
 
 CREATE UNIQUE INDEX ux_chambre_numero ON chambre (numero) WHERE supprime_le IS NULL;
+
+CREATE VIEW v_chambre_detail AS
+SELECT c.id, c.numero, c.nom, c.prix, c.image, c.ouverte, c.maintenance, c.cree_le, c.modifie_le, c.supprime_le,
+       d.id_type, t.nom AS type, t.supprime_le AS type_supprime_le,
+       d.nbr_personne, d.nbr_lit, d.superficie, d.etage, d.description
+FROM chambre c
+JOIN detail_chambre d ON d.id_chambre = c.id
+JOIN type t ON t.id = d.id_type;
+
+CREATE VIEW v_reservation_chambre AS
+SELECT dr.id, dr.id_reservation, dr.id_chambre, dr.prix_nuit,
+       r.reference, r.date_arrivee, r.date_depart, r.statut, r.supprime_le,
+       CAST(julianday(r.date_depart) - julianday(r.date_arrivee) AS INTEGER) AS nuits,
+       dr.prix_nuit * CAST(julianday(r.date_depart) - julianday(r.date_arrivee) AS INTEGER) AS sous_total,
+       vc.numero, vc.nom, vc.image, vc.id_type, vc.type
+FROM detail_reservation dr
+JOIN reservation r ON r.id = dr.id_reservation
+JOIN v_chambre_detail vc ON vc.id = dr.id_chambre;
+
+CREATE VIEW v_reservation_complete AS
+SELECT r.id, r.reference, r.id_client, r.id_utilisateur, r.date_reservation, r.date_arrivee, r.date_depart,
+       r.nbr_personne, r.statut, r.canal, r.acompte, r.notes, r.modifie_le, r.supprime_le,
+       cl.civilite AS client_civilite, cl.nom AS client_nom, cl.prenom AS client_prenom,
+       cl.email AS client_email, cl.telephone AS client_telephone, cl.pays AS client_pays, cl.cree_le AS client_cree_le,
+       u.prenom AS utilisateur_prenom, u.nom AS utilisateur_nom,
+       CAST(julianday(r.date_depart) - julianday(r.date_arrivee) AS INTEGER) AS nuits,
+       (SELECT COUNT(*) FROM detail_reservation dr WHERE dr.id_reservation = r.id) AS nbr_chambres,
+       (SELECT COALESCE(SUM(vrc.sous_total), 0) FROM v_reservation_chambre vrc WHERE vrc.id_reservation = r.id) AS montant,
+       (SELECT GROUP_CONCAT(vrc.numero || '|' || vrc.nom, ';') FROM v_reservation_chambre vrc WHERE vrc.id_reservation = r.id) AS chambres
+FROM reservation r
+JOIN client cl ON cl.id = r.id_client
+JOIN utilisateur u ON u.id = r.id_utilisateur;

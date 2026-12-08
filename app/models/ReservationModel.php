@@ -12,11 +12,10 @@
 
         public function getperiodesoccupees(){
             $stmt=$this->db->query("
-                SELECT dr.id_chambre, r.date_arrivee, r.date_depart
-                FROM detail_reservation dr
-                JOIN reservation r ON r.id = dr.id_reservation
-                WHERE r.supprime_le IS NULL AND r.statut <> 'annulee' AND r.date_depart > date('now')
-                ORDER BY r.date_arrivee ASC
+                SELECT id_chambre, date_arrivee, date_depart
+                FROM v_reservation_chambre
+                WHERE supprime_le IS NULL AND statut <> 'annulee' AND date_depart > date('now')
+                ORDER BY date_arrivee ASC, id_chambre ASC
             ");
 
             $periodes=[];
@@ -32,14 +31,12 @@
             }
             $marques=implode(',', array_fill(0, count($ids_chambre), '?'));
             $stmt=$this->db->prepare("
-                SELECT DISTINCT c.nom
-                FROM detail_reservation dr
-                JOIN reservation r ON r.id = dr.id_reservation
-                JOIN chambre c ON c.id = dr.id_chambre
-                WHERE dr.id_chambre IN ($marques)
-                AND r.supprime_le IS NULL AND r.statut <> 'annulee'
-                AND r.date_arrivee < ? AND r.date_depart > ?
-                ORDER BY c.nom ASC
+                SELECT DISTINCT nom
+                FROM v_reservation_chambre
+                WHERE id_chambre IN ($marques)
+                AND supprime_le IS NULL AND statut <> 'annulee'
+                AND date_arrivee < ? AND date_depart > ?
+                ORDER BY nom ASC
             ");
             $stmt->execute(array_merge($ids_chambre, [$depart, $arrivee]));
 
@@ -82,5 +79,99 @@
             }
 
             return ['id' => $id, 'reference' => $reference];
+        }
+
+        private function conditions($filtres, $avecstatut = true){
+            $where=['r.supprime_le IS NULL'];
+            $params=[];
+            if ($avecstatut && $filtres['statut'] !== '') {
+                $where[]='r.statut = ?';
+                $params[]=$filtres['statut'];
+            }
+            if ($filtres['q'] !== '') {
+                $recherche='%' . $filtres['q'] . '%';
+                $where[]="(r.reference LIKE ? OR (r.client_prenom || ' ' || r.client_nom) LIKE ? OR (r.client_nom || ' ' || r.client_prenom) LIKE ?)";
+                array_push($params, $recherche, $recherche, $recherche);
+            }
+            if ($filtres['mois'] !== '') {
+                $where[]="strftime('%Y-%m', r.date_arrivee) = ?";
+                $params[]=$filtres['mois'];
+            }
+            if ($filtres['type'] !== '') {
+                $where[]='EXISTS (SELECT 1 FROM v_reservation_chambre vrc WHERE vrc.id_reservation = r.id AND vrc.id_type = ?)';
+                $params[]=(int) $filtres['type'];
+            }
+            return [implode(' AND ', $where), $params];
+        }
+
+        public function compter($filtres){
+            [$where, $params]=$this->conditions($filtres);
+            $stmt=$this->db->prepare("SELECT COUNT(*) AS total FROM v_reservation_complete r WHERE $where");
+            $stmt->execute($params);
+
+            return (int) $stmt->fetch()['total'];
+        }
+
+        public function compterparstatut($filtres){
+            [$where, $params]=$this->conditions($filtres, false);
+            $stmt=$this->db->prepare("SELECT r.statut, COUNT(*) AS total FROM v_reservation_complete r WHERE $where GROUP BY r.statut");
+            $stmt->execute($params);
+
+            return array_column($stmt->fetchAll(), 'total', 'statut');
+        }
+
+        public function lister($filtres, $tri, $sens, $limite, $decalage){
+            $colonnes=[
+                'reference' => ['r.reference'],
+                'client' => ['r.client_nom', 'r.client_prenom'],
+                'sejour' => ['r.date_arrivee'],
+                'montant' => ['montant']
+            ];
+            $sens=$sens === 'asc' ? 'ASC' : 'DESC';
+            $ordre=implode(', ', array_map(function ($colonne) use ($sens) { return $colonne . ' ' . $sens; }, $colonnes[$tri] ?? $colonnes['sejour']));
+
+            [$where, $params]=$this->conditions($filtres);
+            $stmt=$this->db->prepare("
+                SELECT r.*
+                FROM v_reservation_complete r
+                WHERE $where
+                ORDER BY $ordre, r.id DESC
+                LIMIT ? OFFSET ?
+            ");
+            $stmt->execute(array_merge($params, [$limite, $decalage]));
+
+            return $stmt->fetchAll();
+        }
+
+        public function compterreservations(){
+            $stmt=$this->db->query("SELECT COUNT(*) AS total FROM reservation WHERE supprime_le IS NULL");
+
+            return (int) $stmt->fetch()['total'];
+        }
+
+        public function getreservation($id){
+            $stmt=$this->db->prepare("SELECT * FROM v_reservation_complete WHERE id = ? AND supprime_le IS NULL");
+            $stmt->execute([$id]);
+
+            return $stmt->fetch();
+        }
+
+        public function getchambresreservees($id_reservation){
+            $stmt=$this->db->prepare("
+                SELECT id_chambre, numero, nom, type, prix_nuit, nuits, sous_total
+                FROM v_reservation_chambre
+                WHERE id_reservation = ?
+                ORDER BY numero ASC
+            ");
+            $stmt->execute([$id_reservation]);
+
+            return $stmt->fetchAll();
+        }
+
+        public function compterreservationsclient($id_client){
+            $stmt=$this->db->prepare("SELECT COUNT(*) AS total FROM reservation WHERE id_client = ? AND supprime_le IS NULL AND statut <> 'annulee'");
+            $stmt->execute([$id_client]);
+
+            return (int) $stmt->fetch()['total'];
         }
     }
