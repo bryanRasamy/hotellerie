@@ -1,0 +1,2 @@
+- Etape 6:
+    - Pour la suite, on va faire la notiond e pagination sur cette liste de chambres : 

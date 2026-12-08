@@ -64,7 +64,7 @@
           <h2 class="display-6 fw-bold">Choisissez votre chambre</h2>
           <p class="text-body-secondary mb-0">Chaque chambre porte le nom d'un lieu de Madagascar. Le petit-déjeuner et le Wi-Fi sont inclus.</p>
         </div>
-        <a href="<?= BASE_URL ?>/connexion" class="btn btn-light">Voir les <?= $total ?> chambres</a>
+        <a href="<?= BASE_URL ?>/chambres" class="btn btn-light">Voir les <?= $total ?> chambres</a>
       </div>
       <div class="row g-4">
         <?php foreach ($chambres as $c) { ?>

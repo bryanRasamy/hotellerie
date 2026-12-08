@@ -21,6 +21,8 @@ use flight\net\Router;
 $router->group('', function(Router $router) use ($app) {
 	$accueil = new AccueilController($app);
 	$router->get('/', [$accueil,'accueil']);
+	$router->get('/chambres', [$accueil,'afficherchambres']);
+	$router->get('/chambres/@id', [$accueil,'afficherchambredetail']);
 
 	$auth = new AuthController($app);
 	$router->get('/connexion', [$auth,'afficherconnexion']);
@@ -32,9 +34,11 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/reinitialiser/@jeton', [$auth,'afficherreinitialisation']);
 	$router->post('/reinitialiser/@jeton', [$auth,'reinitialisation']);
 
-	$router->group('', function(Router $router) use ($app, $auth) {
+	$router->group('', function(Router $router) use ($app, $auth, $accueil) {
 		$router->post('/deconnexion', [$auth,'deconnexion']);
 
+		$router->group('', function(Router $router) use ($app, $accueil) {
+			$router->post('/chambres/@id/suppression', [$accueil,'supprimerchambre']);
 		$reservation = new ReservationController($app);
 		$router->get('/reservations', [$reservation,'lister']);
 		$router->get('/reservations/ajouter', [$reservation,'afficherajout']);
