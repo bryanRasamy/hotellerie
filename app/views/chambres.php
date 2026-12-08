@@ -85,7 +85,7 @@
             <div class="d-flex align-items-center gap-2 mb-2">
               <span class="fob"><?= htmlspecialchars($chambre['numero'], ENT_QUOTES, 'UTF-8') ?></span>
               <div>
-                <h2 class="h3 mb-0"><?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?></h2>
+                <h2 class="h3 mb-0"><a href="<?= BASE_URL ?>/chambres/<?= (int) $chambre['id'] ?>" class="cell-main"><?= htmlspecialchars($chambre['nom'], ENT_QUOTES, 'UTF-8') ?></a></h2>
                 <div class="small text-body-secondary">
                   <?= htmlspecialchars($chambre['type'], ENT_QUOTES, 'UTF-8') ?>,
                   <?= (int) $chambre['superficie'] ?> m²,
@@ -100,6 +100,7 @@
             </div>
             <div class="d-flex justify-content-between align-items-center border-top pt-3">
               <span><strong class="font-display fs-5"><?= number_format((int) $chambre['prix'], 0, ',', ' ') ?> Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <a href="<?= BASE_URL ?>/chambres/<?= (int) $chambre['id'] ?>" class="btn btn-light btn-sm">Voir</a>
             </div>
           </div>
         </article>

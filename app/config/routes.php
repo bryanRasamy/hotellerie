@@ -18,6 +18,7 @@ $router->group('', function(Router $router) use ($app) {
 	$accueil = new AccueilController($app);
 	$router->get('/', [$accueil,'accueil']);
 	$router->get('/chambres', [$accueil,'afficherchambres']);
+	$router->get('/chambres/@id', [$accueil,'afficherchambredetail']);
 
 	$auth = new AuthController($app);
 	$router->get('/connexion', [$auth,'afficherconnexion']);

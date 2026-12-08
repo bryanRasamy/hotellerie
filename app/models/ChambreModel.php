@@ -27,7 +27,8 @@
         public function gettoutesleschambres($limite, $decalage){
             $stmt=$this->db->prepare("
                 SELECT c.numero, c.nom, c.prix, c.image, c.ouverte, c.maintenance,
-                       t.nom AS type, d.nbr_personne, d.nbr_lit, d.superficie, d.etage, d.description
+                       t.nom AS type, d.nbr_personne, d.nbr_lit, d.superficie, d.etage, d.description,
+                       c.id
                 FROM chambre c
                 JOIN detail_chambre d ON d.id_chambre = c.id
                 JOIN type t ON t.id = d.id_type
@@ -38,6 +39,35 @@
             $stmt->bindValue(1, (int) $limite, \PDO::PARAM_INT);
             $stmt->bindValue(2, (int) $decalage, \PDO::PARAM_INT);
             $stmt->execute();
+
+            return $stmt->fetchAll();
+        }
+
+        public function getchambreparid($id){
+            $stmt=$this->db->prepare("
+                SELECT c.id, c.numero, c.nom, c.prix, c.image, c.ouverte, c.maintenance, c.modifie_le,
+                       t.nom AS type, t.description AS description_type,
+                       d.nbr_personne, d.nbr_lit, d.superficie, d.etage, d.description
+                FROM chambre c
+                JOIN detail_chambre d ON d.id_chambre = c.id
+                JOIN type t ON t.id = d.id_type
+                WHERE c.id = ? AND c.supprime_le IS NULL
+            ");
+            $stmt->execute([(int) $id]);
+
+            return $stmt->fetch();
+        }
+
+        public function getreservationschambre($id, $dateDebut, $dateFin){
+            $stmt=$this->db->prepare("
+                SELECT r.date_arrivee, r.date_depart, r.statut
+                FROM reservation r
+                JOIN detail_reservation dr ON dr.id_reservation = r.id
+                WHERE dr.id_chambre = ? AND r.supprime_le IS NULL AND r.statut != 'annulee'
+                      AND r.date_arrivee < ? AND r.date_depart > ?
+                ORDER BY r.date_arrivee ASC
+            ");
+            $stmt->execute([(int) $id, $dateFin, $dateDebut]);
 
             return $stmt->fetchAll();
         }
