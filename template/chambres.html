@@ -70,8 +70,8 @@
       <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary"><i class="bi bi-circle-fill text-info me-1 small"></i>Prix moyen / nuit</div><div class="h2 mb-0 mt-1">142 000 Ar</div></div></div></div>
     </div>
 
-    <div class="card overflow-hidden">
-      <form class="d-flex flex-wrap gap-2 align-items-center p-3 border-bottom" role="search">
+    <div class="card mb-3">
+      <form class="d-flex flex-wrap gap-2 align-items-center p-3" role="search">
         <div class="input-group flex-grow-1" style="max-width: 360px">
           <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
           <input class="form-control" type="search" placeholder="Nom de la chambre" aria-label="Rechercher une chambre">
@@ -82,6 +82,8 @@
         <select class="form-select w-auto" id="fCap"><option>Toute capacité</option><option>1 personne et +</option><option>2 personnes et +</option><option>4 personnes et +</option></select>
         <label class="visually-hidden" for="fStatut">Statut</label>
         <select class="form-select w-auto" id="fStatut"><option>Tous les statuts</option><option>Disponible</option><option>Occupée</option><option>Maintenance</option></select>
+        <label class="visually-hidden" for="fTri">Trier par</label>
+        <select class="form-select w-auto" id="fTri"><option>Trier par numéro</option><option>Prix croissant</option><option>Prix décroissant</option><option>Capacité</option></select>
         <div class="ms-auto d-flex gap-2">
           <div class="input-group input-group-sm w-auto">
             <span class="input-group-text"><i class="bi bi-calendar-range"></i></span>
@@ -90,113 +92,221 @@
           </div>
         </div>
       </form>
-      <div class="table-responsive">
-        <table class="table table-hover">
-          <thead>
-            <tr>
-              <th scope="col" aria-sort="ascending"><a href="#" class="th-sort active">Chambre <i class="bi bi-arrow-up"></i></a></th>
-              <th scope="col"><a href="#" class="th-sort">Type <i class="bi bi-arrow-down-up"></i></a></th>
-              <th scope="col" class="text-center"><a href="#" class="th-sort">Capacité <i class="bi bi-arrow-down-up"></i></a></th>
-              <th scope="col" class="text-end"><a href="#" class="th-sort">Prix / nuit <i class="bi bi-arrow-down-up"></i></a></th>
-              <th scope="col">Statut ce soir</th>
-              <th scope="col"><span class="visually-hidden">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><span class="fob">01</span><div><a href="chambre-detail.html" class="cell-main">Chambre Jacaranda</a><span class="cell-sub">14 m², 1 lit(s)</span></div></div></td>
-              <td>Simple</td>
-              <td class="text-center tabular">1</td>
-              <td class="text-end tabular fw-semibold">80 000 Ar</td>
-              <td><span class="badge text-bg-primary"><i class="bi bi-person-fill"></i>Occupée</span></td>
-              <td><div class="row-actions"><a href="chambre-detail.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Voir Chambre Jacaranda"><i class="bi bi-eye"></i></a><a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Jacaranda" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Jacaranda" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Jacaranda" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button></div></td>
-            </tr>
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><span class="fob">11</span><div><a href="chambre-detail.html" class="cell-main">Chambre Ravinala</a><span class="cell-sub">15 m², 1 lit(s)</span></div></div></td>
-              <td>Simple</td>
-              <td class="text-center tabular">1</td>
-              <td class="text-end tabular fw-semibold">85 000 Ar</td>
-              <td><span class="badge bg-success-subtle text-success-emphasis"><i class="bi bi-check-circle"></i>Disponible</span></td>
-              <td><div class="row-actions"><a href="chambre-detail.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Voir Chambre Ravinala"><i class="bi bi-eye"></i></a><a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Ravinala" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Ravinala" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Ravinala" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button></div></td>
-            </tr>
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><span class="fob">12</span><div><a href="chambre-detail.html" class="cell-main">Chambre Baobab</a><span class="cell-sub">22 m², 1 lit(s)</span></div></div></td>
-              <td>Double</td>
-              <td class="text-center tabular">2</td>
-              <td class="text-end tabular fw-semibold">120 000 Ar</td>
-              <td><span class="badge text-bg-primary"><i class="bi bi-person-fill"></i>Occupée</span></td>
-              <td><div class="row-actions"><a href="chambre-detail.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Voir Chambre Baobab"><i class="bi bi-eye"></i></a><a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Baobab" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Baobab" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Baobab" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button></div></td>
-            </tr>
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><span class="fob">13</span><div><a href="chambre-detail.html" class="cell-main">Chambre Lémurien</a><span class="cell-sub">24 m², 2 lit(s)</span></div></div></td>
-              <td>Double</td>
-              <td class="text-center tabular">2</td>
-              <td class="text-end tabular fw-semibold">130 000 Ar</td>
-              <td><span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-tools"></i>Maintenance</span></td>
-              <td><div class="row-actions"><a href="chambre-detail.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Voir Chambre Lémurien"><i class="bi bi-eye"></i></a><a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Lémurien" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Lémurien" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Lémurien" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button></div></td>
-            </tr>
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><span class="fob">21</span><div><a href="chambre-detail.html" class="cell-main">Chambre Tsingy</a><span class="cell-sub">40 m², 3 lit(s)</span></div></div></td>
-              <td>Familial</td>
-              <td class="text-center tabular">4</td>
-              <td class="text-end tabular fw-semibold">250 000 Ar</td>
-              <td><span class="badge text-bg-primary"><i class="bi bi-person-fill"></i>Occupée</span></td>
-              <td><div class="row-actions"><a href="chambre-detail.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Voir Chambre Tsingy"><i class="bi bi-eye"></i></a><a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Tsingy" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Tsingy" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Tsingy" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button></div></td>
-            </tr>
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><span class="fob">24</span><div><a href="chambre-detail.html" class="cell-main">Suite Isalo</a><span class="cell-sub">55 m², 1 lit(s)</span></div></div></td>
-              <td>Suite</td>
-              <td class="text-center tabular">2</td>
-              <td class="text-end tabular fw-semibold">300 000 Ar</td>
-              <td><span class="badge text-bg-primary"><i class="bi bi-person-fill"></i>Occupée</span></td>
-              <td><div class="row-actions"><a href="chambre-detail.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Voir Suite Isalo"><i class="bi bi-eye"></i></a><a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Suite Isalo" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Suite Isalo" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Suite Isalo" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button></div></td>
-            </tr>
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><span class="fob">14</span><div><a href="chambre-detail.html" class="cell-main">Chambre Vanille</a><span class="cell-sub">23 m², 1 lit(s)</span></div></div></td>
-              <td>Double</td>
-              <td class="text-center tabular">2</td>
-              <td class="text-end tabular fw-semibold">125 000 Ar</td>
-              <td><span class="badge text-bg-primary"><i class="bi bi-person-fill"></i>Occupée</span></td>
-              <td><div class="row-actions"><a href="chambre-detail.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Voir Chambre Vanille"><i class="bi bi-eye"></i></a><a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Vanille" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Vanille" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Vanille" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button></div></td>
-            </tr>
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><span class="fob">02</span><div><a href="chambre-detail.html" class="cell-main">Chambre Orchidée</a><span class="cell-sub">14 m², 1 lit(s)</span></div></div></td>
-              <td>Simple</td>
-              <td class="text-center tabular">1</td>
-              <td class="text-end tabular fw-semibold">82 000 Ar</td>
-              <td><span class="badge text-bg-primary"><i class="bi bi-person-fill"></i>Occupée</span></td>
-              <td><div class="row-actions"><a href="chambre-detail.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Voir Chambre Orchidée"><i class="bi bi-eye"></i></a><a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Orchidée" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Orchidée" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Orchidée" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button></div></td>
-            </tr>
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><span class="fob">15</span><div><a href="chambre-detail.html" class="cell-main">Chambre Mangrove</a><span class="cell-sub">25 m², 2 lit(s)</span></div></div></td>
-              <td>Double</td>
-              <td class="text-center tabular">2</td>
-              <td class="text-end tabular fw-semibold">135 000 Ar</td>
-              <td><span class="badge text-bg-primary"><i class="bi bi-person-fill"></i>Occupée</span></td>
-              <td><div class="row-actions"><a href="chambre-detail.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Voir Chambre Mangrove"><i class="bi bi-eye"></i></a><a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Mangrove" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Mangrove" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Mangrove" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button></div></td>
-            </tr>
-            <tr>
-              <td><div class="d-flex align-items-center gap-2"><span class="fob">22</span><div><a href="chambre-detail.html" class="cell-main">Chambre Andasibe</a><span class="cell-sub">38 m², 3 lit(s)</span></div></div></td>
-              <td>Familial</td>
-              <td class="text-center tabular">4</td>
-              <td class="text-end tabular fw-semibold">240 000 Ar</td>
-              <td><span class="badge text-bg-primary"><i class="bi bi-person-fill"></i>Occupée</span></td>
-              <td><div class="row-actions"><a href="chambre-detail.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Voir Chambre Andasibe"><i class="bi bi-eye"></i></a><a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Andasibe" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a><button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Andasibe" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Andasibe" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button></div></td>
-            </tr>
-          </tbody>
-        </table>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-sm-6 col-lg-3" data-row>
+        <article class="card h-100 overflow-hidden">
+          <div class="position-relative">
+            <img src="assets/img/chambre-simple.jpg" alt="Chambre simple avec lit et bureau" class="card-img-top object-fit-cover" height="200">
+            <span class="badge text-bg-primary position-absolute top-0 start-0 m-3"><i class="bi bi-person-fill"></i>Occupée ce soir</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob">01</span><div><h3 class="mb-0"><a href="chambre-detail.html" class="cell-main">Chambre Jacaranda</a></h3><div class="small text-body-secondary">Simple, 14 m², 1 personne</div></div></div>
+            <p class="small flex-grow-1">Côté jardin, lit simple et bureau en bois de rose.</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span><strong class="font-display fs-5">80 000 Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Jacaranda" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Jacaranda" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Jacaranda" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button>
+                <a href="chambre-detail.html" class="btn btn-light btn-sm">Voir</a>
+              </div>
+            </div>
+          </div>
+        </article>
       </div>
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2 border-top small text-body-secondary">
-        <span>Affichage de <strong>1</strong> à <strong>10</strong> sur <strong>12</strong> chambres</span>
-        <nav aria-label="Pagination">
-          <ul class="pagination pagination-sm">
-            <li class="page-item disabled"><a class="page-link" href="#" aria-label="Page précédente"><i class="bi bi-chevron-left"></i></a></li>
-            <li class="page-item active"><a class="page-link" href="#" aria-current="page">1</a></li>
-            <li class="page-item"><a class="page-link" href="#">2</a></li>
-            <li class="page-item"><a class="page-link" href="#" aria-label="Page suivante"><i class="bi bi-chevron-right"></i></a></li>
-          </ul>
-        </nav>
+      <div class="col-sm-6 col-lg-3" data-row>
+        <article class="card h-100 overflow-hidden">
+          <div class="position-relative">
+            <img src="assets/img/chambre-simple.jpg" alt="Chambre simple lumineuse" class="card-img-top object-fit-cover" height="200">
+            <span class="badge text-bg-success position-absolute top-0 start-0 m-3"><i class="bi bi-check-circle"></i>Libre ce soir</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob">11</span><div><h3 class="mb-0"><a href="chambre-detail.html" class="cell-main">Chambre Ravinala</a></h3><div class="small text-body-secondary">Simple, 15 m², 1 personne</div></div></div>
+            <p class="small flex-grow-1">Au calme, avec vue sur le patio fleuri.</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span><strong class="font-display fs-5">85 000 Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Ravinala" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Ravinala" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Ravinala" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button>
+                <a href="chambre-detail.html" class="btn btn-light btn-sm">Voir</a>
+              </div>
+            </div>
+          </div>
+        </article>
       </div>
+      <div class="col-sm-6 col-lg-3" data-row>
+        <article class="card h-100 overflow-hidden">
+          <div class="position-relative">
+            <img src="assets/img/chambre-double.jpg" alt="Chambre double avec grand lit" class="card-img-top object-fit-cover" height="200">
+            <span class="badge text-bg-primary position-absolute top-0 start-0 m-3"><i class="bi bi-person-fill"></i>Occupée ce soir</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob">12</span><div><h3 class="mb-0"><a href="chambre-detail.html" class="cell-main">Chambre Baobab</a></h3><div class="small text-body-secondary">Double, 22 m², 2 personnes</div></div></div>
+            <p class="small flex-grow-1">Grand lit, balcon et salle de bain en pierre.</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span><strong class="font-display fs-5">120 000 Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Baobab" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Baobab" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Baobab" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button>
+                <a href="chambre-detail.html" class="btn btn-light btn-sm">Voir</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-lg-3" data-row>
+        <article class="card h-100 overflow-hidden">
+          <div class="position-relative">
+            <img src="assets/img/chambre-double-2.jpg" alt="Chambre double avec deux lits" class="card-img-top object-fit-cover" height="200">
+            <span class="badge text-bg-warning position-absolute top-0 start-0 m-3"><i class="bi bi-tools"></i>En maintenance</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob">13</span><div><h3 class="mb-0"><a href="chambre-detail.html" class="cell-main">Chambre Lémurien</a></h3><div class="small text-body-secondary">Double, 24 m², 2 personnes</div></div></div>
+            <p class="small flex-grow-1">Deux lits jumeaux, idéale entre amis ou collègues.</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span><strong class="font-display fs-5">130 000 Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Lémurien" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Lémurien" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Lémurien" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button>
+                <a href="chambre-detail.html" class="btn btn-light btn-sm">Voir</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-lg-3" data-row>
+        <article class="card h-100 overflow-hidden">
+          <div class="position-relative">
+            <img src="assets/img/chambre-familiale.jpg" alt="Chambre familiale avec deux lits" class="card-img-top object-fit-cover" height="200">
+            <span class="badge text-bg-primary position-absolute top-0 start-0 m-3"><i class="bi bi-person-fill"></i>Occupée ce soir</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob">21</span><div><h3 class="mb-0"><a href="chambre-detail.html" class="cell-main">Chambre Tsingy</a></h3><div class="small text-body-secondary">Familiale, 40 m², 4 personnes</div></div></div>
+            <p class="small flex-grow-1">Deux espaces communicants, idéal en famille.</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span><strong class="font-display fs-5">250 000 Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Tsingy" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Tsingy" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Tsingy" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button>
+                <a href="chambre-detail.html" class="btn btn-light btn-sm">Voir</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-lg-3" data-row>
+        <article class="card h-100 overflow-hidden">
+          <div class="position-relative">
+            <img src="assets/img/suite.jpg" alt="Suite avec salon et grande baie vitrée" class="card-img-top object-fit-cover" height="200">
+            <span class="badge text-bg-primary position-absolute top-0 start-0 m-3"><i class="bi bi-person-fill"></i>Occupée ce soir</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob">24</span><div><h3 class="mb-0"><a href="chambre-detail.html" class="cell-main">Suite Isalo</a></h3><div class="small text-body-secondary">Suite, 55 m², 2 personnes</div></div></div>
+            <p class="small flex-grow-1">Salon, terrasse privée et baignoire îlot.</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span><strong class="font-display fs-5">300 000 Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Suite Isalo" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Suite Isalo" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Suite Isalo" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button>
+                <a href="chambre-detail.html" class="btn btn-light btn-sm">Voir</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-lg-3" data-row>
+        <article class="card h-100 overflow-hidden">
+          <div class="position-relative">
+            <img src="assets/img/chambre-double.jpg" alt="Chambre double avec grand lit" class="card-img-top object-fit-cover" height="200">
+            <span class="badge text-bg-primary position-absolute top-0 start-0 m-3"><i class="bi bi-person-fill"></i>Occupée ce soir</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob">14</span><div><h3 class="mb-0"><a href="chambre-detail.html" class="cell-main">Chambre Vanille</a></h3><div class="small text-body-secondary">Double, 23 m², 2 personnes</div></div></div>
+            <p class="small flex-grow-1">Grand lit et coin lecture près de la fenêtre.</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span><strong class="font-display fs-5">125 000 Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Vanille" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Vanille" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Vanille" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button>
+                <a href="chambre-detail.html" class="btn btn-light btn-sm">Voir</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-lg-3" data-row>
+        <article class="card h-100 overflow-hidden">
+          <div class="position-relative">
+            <img src="assets/img/chambre-simple.jpg" alt="Chambre simple avec lit et bureau" class="card-img-top object-fit-cover" height="200">
+            <span class="badge text-bg-primary position-absolute top-0 start-0 m-3"><i class="bi bi-person-fill"></i>Occupée ce soir</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob">02</span><div><h3 class="mb-0"><a href="chambre-detail.html" class="cell-main">Chambre Orchidée</a></h3><div class="small text-body-secondary">Simple, 14 m², 1 personne</div></div></div>
+            <p class="small flex-grow-1">Lit simple et douche à l'italienne, côté jardin.</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span><strong class="font-display fs-5">82 000 Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Orchidée" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Orchidée" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Orchidée" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button>
+                <a href="chambre-detail.html" class="btn btn-light btn-sm">Voir</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-lg-3" data-row>
+        <article class="card h-100 overflow-hidden">
+          <div class="position-relative">
+            <img src="assets/img/chambre-double-2.jpg" alt="Chambre double avec deux lits" class="card-img-top object-fit-cover" height="200">
+            <span class="badge text-bg-primary position-absolute top-0 start-0 m-3"><i class="bi bi-person-fill"></i>Occupée ce soir</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob">15</span><div><h3 class="mb-0"><a href="chambre-detail.html" class="cell-main">Chambre Mangrove</a></h3><div class="small text-body-secondary">Double, 25 m², 2 personnes</div></div></div>
+            <p class="small flex-grow-1">Deux lits et balcon donnant sur la piscine.</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span><strong class="font-display fs-5">135 000 Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Mangrove" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Mangrove" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Mangrove" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button>
+                <a href="chambre-detail.html" class="btn btn-light btn-sm">Voir</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="col-sm-6 col-lg-3" data-row>
+        <article class="card h-100 overflow-hidden">
+          <div class="position-relative">
+            <img src="assets/img/chambre-familiale.jpg" alt="Chambre familiale avec deux lits" class="card-img-top object-fit-cover" height="200">
+            <span class="badge text-bg-primary position-absolute top-0 start-0 m-3"><i class="bi bi-person-fill"></i>Occupée ce soir</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-2 mb-2"><span class="fob">22</span><div><h3 class="mb-0"><a href="chambre-detail.html" class="cell-main">Chambre Andasibe</a></h3><div class="small text-body-secondary">Familiale, 38 m², 4 personnes</div></div></div>
+            <p class="small flex-grow-1">Un grand lit et deux lits simples, au calme.</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-3">
+              <span><strong class="font-display fs-5">240 000 Ar</strong> <span class="small text-body-secondary">la nuit</span></span>
+              <div class="row-actions">
+                <a href="chambre-form.html" class="btn btn-sm btn-ghost btn-icon" aria-label="Modifier Chambre Andasibe" data-roles="gestionnaire admin"><i class="bi bi-pencil"></i></a>
+                <button class="btn btn-sm btn-ghost btn-icon text-danger" data-confirm-delete data-type="chambre" data-name="Chambre Andasibe" data-linked="Les réservations passées de cette chambre sont conservées. Les réservations à venir doivent d'abord être déplacées." aria-label="Supprimer Chambre Andasibe" data-roles="gestionnaire admin"><i class="bi bi-trash3"></i></button>
+                <a href="chambre-detail.html" class="btn btn-light btn-sm">Voir</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 small text-body-secondary">
+      <span>Affichage de <strong>1</strong> à <strong>10</strong> sur <strong>12</strong> chambres</span>
+      <nav aria-label="Pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item disabled"><a class="page-link" href="#" aria-label="Page précédente"><i class="bi bi-chevron-left"></i></a></li>
+          <li class="page-item active"><a class="page-link" href="#" aria-current="page">1</a></li>
+          <li class="page-item"><a class="page-link" href="#">2</a></li>
+          <li class="page-item"><a class="page-link" href="#" aria-label="Page suivante"><i class="bi bi-chevron-right"></i></a></li>
+        </ul>
+      </nav>
     </div>
   </main>
   <footer class="app-footer">
