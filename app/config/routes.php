@@ -42,8 +42,10 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/reservations/@id:[0-9]+', [$reservation,'detail']);
 
 		$client = new ClientController($app);
+		$router->get('/clients', [$client,'lister']);
 		$router->get('/clients/ajouter', [$client,'afficherajout']);
 		$router->post('/clients', [$client,'ajouter']);
+		$router->get('/clients/@id:[0-9]+', [$client,'detail']);
 
 		$router->group('', function(Router $router) use ($app) {
 			$chambre = new ChambreController($app);

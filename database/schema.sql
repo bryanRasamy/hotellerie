@@ -191,3 +191,15 @@ SELECT r.id, r.reference, r.id_client, r.id_utilisateur, r.date_reservation, r.d
 FROM reservation r
 JOIN client cl ON cl.id = r.id_client
 JOIN utilisateur u ON u.id = r.id_utilisateur;
+
+CREATE VIEW v_client_resume AS
+SELECT cl.id, cl.civilite, cl.nom, cl.prenom, cl.email, cl.telephone, cl.date_naissance, cl.nationalite,
+       cl.type_piece, cl.numero_piece, cl.adresse, cl.ville, cl.pays, cl.notes,
+       cl.cree_le, cl.cree_par, cl.modifie_le, cl.supprime_le,
+       COUNT(vr.id) AS nbr_sejours,
+       COALESCE(SUM(vr.nuits), 0) AS nuits,
+       COALESCE(SUM(vr.montant), 0) AS total_depense,
+       MAX(vr.date_arrivee) AS dernier_sejour
+FROM client cl
+LEFT JOIN v_reservation_complete vr ON vr.id_client = cl.id AND vr.supprime_le IS NULL AND vr.statut <> 'annulee'
+GROUP BY cl.id;

@@ -138,7 +138,7 @@ $actions = [
 
       <div class="col-xl-4">
         <div class="card mb-4">
-          <div class="card-header"><h2 class="card-title">Client</h2></div>
+          <div class="card-header"><h2 class="card-title">Client</h2><a href="<?= BASE_URL ?>/clients/<?= $r['id_client'] ?>" class="small">Voir la fiche</a></div>
           <div class="card-body">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="avatar bg-warning-subtle text-warning-emphasis"><?= htmlspecialchars($initialesclient) ?></span>

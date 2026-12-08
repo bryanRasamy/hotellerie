@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\ClientModel;
 use app\models\JournalModel;
+use app\models\ReservationModel;
 
 use Flight;
 use flight\Engine;
@@ -17,9 +18,28 @@ class ClientController {
 	const PAYS = ['Madagascar', 'France', 'Maurice', 'La Réunion', 'Comores', 'Seychelles', 'Autre'];
 	const AGE_MIN = 18;
 	const AGE_MAX = 120;
+	const FIDELITES = ['reguliers' => 'Clients réguliers (3 séjours et +)', 'nouveaux' => 'Nouveaux clients (30 jours)', 'sans' => 'Sans réservation'];
+	const TRIS = ['client', 'pays', 'sejours', 'dernier', 'total'];
+	const PAR_PAGE = [10, 25, 50];
+	const SEJOURS_REGULIER = 3;
 
 	public function __construct($app) {
 		$this->app = $app;
+	}
+
+	private function lireflash() {
+		$message=$_SESSION['succes'] ?? null;
+		unset($_SESSION['succes']);
+		return $message;
+	}
+
+	private function masquerpiece($numero) {
+		$longueur=mb_strlen($numero);
+		if ($longueur <= 8) {
+			return $numero;
+		}
+		$milieu=preg_replace('/[0-9A-Z]/', '•', mb_substr($numero, 5, $longueur - 8));
+		return mb_substr($numero, 0, 5) . $milieu . mb_substr($numero, -3);
 	}
 
 	private function datenaissancemax() {
@@ -34,6 +54,81 @@ class ClientController {
 			'naissancemax' => $this->datenaissancemax(),
 			'erreurs' => $erreurs,
 			'valeurs' => $valeurs
+		]);
+	}
+
+	public function lister() {
+		$requete=Flight::request()->query;
+		$clientmodel=new ClientModel($this->app->db());
+		$listepays=$clientmodel->getpays();
+
+		$pays=(string) $requete->pays;
+		$fidelite=(string) $requete->fidelite;
+		$tri=(string) $requete->tri;
+		$sens=(string) $requete->sens;
+		$par=(int) $requete->par;
+
+		$filtres=[
+			'q' => mb_substr(trim((string) $requete->q), 0, 100),
+			'pays' => in_array($pays, $listepays, true) ? $pays : '',
+			'fidelite' => array_key_exists($fidelite, self::FIDELITES) ? $fidelite : ''
+		];
+		$tri=in_array($tri, self::TRIS, true) ? $tri : 'client';
+		$sens=$sens === 'desc' ? 'desc' : 'asc';
+		$par=in_array($par, self::PAR_PAGE, true) ? $par : self::PAR_PAGE[0];
+
+		$total=$clientmodel->compter($filtres);
+		$pages=max(1, (int) ceil($total / $par));
+		$page=filter_var((string) $requete->page, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+		$page=min($page, $pages);
+
+		$parametres=array_filter($filtres + [
+			'tri' => $tri === 'client' ? '' : $tri,
+			'sens' => $sens === 'asc' ? '' : $sens,
+			'par' => $par === self::PAR_PAGE[0] ? '' : (string) $par,
+			'page' => $page === 1 ? '' : (string) $page
+		], function ($valeur) { return $valeur !== ''; });
+
+		Flight::render('clients',[
+			'clients' => $clientmodel->lister($filtres, $tri, $sens, $par, ($page - 1) * $par),
+			'resume' => $clientmodel->compterclients(),
+			'total' => $total,
+			'page' => $page,
+			'pages' => $pages,
+			'par' => $par,
+			'parpage' => self::PAR_PAGE,
+			'filtres' => $filtres,
+			'tri' => $tri,
+			'sens' => $sens,
+			'parametres' => $parametres,
+			'listepays' => $listepays,
+			'fidelites' => self::FIDELITES,
+			'succes' => $this->lireflash()
+		]);
+	}
+
+	public function detail($id) {
+		$clientmodel=new ClientModel($this->app->db());
+		$client=$clientmodel->getclient((int) $id);
+		if (!$client) {
+			Flight::notFound();
+			return;
+		}
+
+		$reservationmodel=new ReservationModel($this->app->db());
+		$journal=new JournalModel($this->app->db());
+		$admin=($_SESSION['utilisateur']['niveau'] ?? 0) >= 3;
+
+		Flight::render('client-detail',[
+			'client' => $client,
+			'piece' => $client['numero_piece'] === '' ? '' : ($admin ? $client['numero_piece'] : $this->masquerpiece($client['numero_piece'])),
+			'piecemasquee' => !$admin && mb_strlen($client['numero_piece']) > 8,
+			'libellepiece' => self::PIECES[$client['type_piece']] ?? '',
+			'regulier' => (int) $client['nbr_sejours'] >= self::SEJOURS_REGULIER,
+			'reservations' => $reservationmodel->getreservationsclient((int) $client['id']),
+			'historique' => $journal->gethistorique('client', (int) $client['id']),
+			'statuts' => ReservationController::STATUTS,
+			'succes' => $this->lireflash()
 		]);
 	}
 
@@ -139,6 +234,6 @@ class ClientController {
 			Flight::redirect('/reservations/ajouter?client=' . $id);
 			return;
 		}
-		Flight::redirect('/clients');
+		Flight::redirect('/clients/' . $id);
 	}
 }

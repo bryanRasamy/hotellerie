@@ -174,4 +174,16 @@
 
             return (int) $stmt->fetch()['total'];
         }
+
+        public function getreservationsclient($id_client){
+            $stmt=$this->db->prepare("
+                SELECT id, reference, date_arrivee, date_depart, nuits, montant, statut, chambres
+                FROM v_reservation_complete
+                WHERE id_client = ? AND supprime_le IS NULL
+                ORDER BY date_arrivee DESC, id DESC
+            ");
+            $stmt->execute([$id_client]);
+
+            return $stmt->fetchAll();
+        }
     }
