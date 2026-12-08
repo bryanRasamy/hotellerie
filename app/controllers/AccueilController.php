@@ -24,35 +24,32 @@ class AccueilController {
 	}
 
 	public function afficherchambres() {
+		$parPage=12;
 		$chambre=new ChambreModel($this->app->db());
-		$chambres=$chambre->gettoutesleschambres();
-		$statistiques=[
-			'ouvertes' => 0,
-			'fermees' => 0,
-			'maintenance' => 0,
-			'prix_moyen' => 0
-		];
+		$total=$chambre->comptertoutesleschambres();
+		$pageDemandee=$_GET['page'] ?? 1;
+		$page=is_scalar($pageDemandee)
+			? filter_var($pageDemandee, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+			: false;
+		$page=$page ?: 1;
+		$nombrePages=max(1, (int) ceil($total / $parPage));
+		$page=min($page, $nombrePages);
+		$decalage=($page - 1) * $parPage;
+		$chambres=$chambre->gettoutesleschambres($parPage, $decalage);
 		$types=[];
 
 		foreach ($chambres as $ch) {
-			if ($ch['maintenance']) {
-				$statistiques['maintenance']++;
-			} elseif ($ch['ouverte']) {
-				$statistiques['ouvertes']++;
-			} else {
-				$statistiques['fermees']++;
-			}
 			$types[$ch['type']]=$ch['type'];
-		}
-
-		if (!empty($chambres)) {
-			$statistiques['prix_moyen']=(int) round(array_sum(array_column($chambres, 'prix')) / count($chambres));
 		}
 
 		Flight::render('chambres',[
 			'chambres' => $chambres,
-			'statistiques' => $statistiques,
-			'types' => array_values($types)
+			'types' => array_values($types),
+			'total' => $total,
+			'page' => $page,
+			'nombrePages' => $nombrePages,
+			'parPage' => $parPage,
+			'decalage' => $decalage
 		]);
 	}
 }

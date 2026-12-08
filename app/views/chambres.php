@@ -31,15 +31,8 @@
       <div>
         <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Chambres</li></ol></nav>
         <h1>Chambres</h1>
-        <p><?= count($chambres) ?> chambres dans notre hôtel</p>
+        <p><?= $total ?> chambres dans notre hôtel</p>
       </div>
-    </div>
-
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary"><i class="bi bi-circle-fill text-success me-1 small"></i>Ouvertes</div><div class="h2 mb-0 mt-1"><?= $statistiques['ouvertes'] ?></div></div></div></div>
-      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary"><i class="bi bi-circle-fill text-secondary me-1 small"></i>Fermées</div><div class="h2 mb-0 mt-1"><?= $statistiques['fermees'] ?></div></div></div></div>
-      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary"><i class="bi bi-circle-fill text-warning me-1 small"></i>En maintenance</div><div class="h2 mb-0 mt-1"><?= $statistiques['maintenance'] ?></div></div></div></div>
-      <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="small text-body-secondary"><i class="bi bi-circle-fill text-info me-1 small"></i>Prix moyen / nuit</div><div class="h2 mb-0 mt-1"><?= number_format($statistiques['prix_moyen'], 0, ',', ' ') ?> Ar</div></div></div></div>
     </div>
 
     <div class="card mb-3">
@@ -118,7 +111,23 @@
     </div>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 small text-body-secondary">
-      <span>Affichage de <strong><?= empty($chambres) ? 0 : 1 ?></strong> à <strong><?= count($chambres) ?></strong> sur <strong><?= count($chambres) ?></strong> chambres</span>
+      <?php $premiereChambre = $total > 0 ? $decalage + 1 : 0; ?>
+      <span>Affichage de <strong><?= $premiereChambre ?></strong> à <strong><?= min($decalage + count($chambres), $total) ?></strong> sur <strong><?= $total ?></strong> chambres</span>
+      <nav aria-label="Pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+            <a class="page-link" href="<?= BASE_URL ?>/chambres?page=<?= max(1, $page - 1) ?>" aria-label="Page précédente" <?= $page <= 1 ? 'aria-disabled="true"' : '' ?>><i class="bi bi-chevron-left"></i></a>
+          </li>
+          <?php for ($numeroPage = 1; $numeroPage <= $nombrePages; $numeroPage++) { ?>
+          <li class="page-item <?= $numeroPage === $page ? 'active' : '' ?>">
+            <a class="page-link" href="<?= BASE_URL ?>/chambres?page=<?= $numeroPage ?>" <?= $numeroPage === $page ? 'aria-current="page"' : '' ?>><?= $numeroPage ?></a>
+          </li>
+          <?php } ?>
+          <li class="page-item <?= $page >= $nombrePages ? 'disabled' : '' ?>">
+            <a class="page-link" href="<?= BASE_URL ?>/chambres?page=<?= min($nombrePages, $page + 1) ?>" aria-label="Page suivante" <?= $page >= $nombrePages ? 'aria-disabled="true"' : '' ?>><i class="bi bi-chevron-right"></i></a>
+          </li>
+        </ul>
+      </nav>
     </div>
   </main>
   <footer class="app-footer">

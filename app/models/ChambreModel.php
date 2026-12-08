@@ -24,8 +24,8 @@
             return $stmt->fetchAll();
         }
 
-        public function gettoutesleschambres(){
-            $stmt=$this->db->query("
+        public function gettoutesleschambres($limite, $decalage){
+            $stmt=$this->db->prepare("
                 SELECT c.numero, c.nom, c.prix, c.image, c.ouverte, c.maintenance,
                        t.nom AS type, d.nbr_personne, d.nbr_lit, d.superficie, d.etage, d.description
                 FROM chambre c
@@ -33,9 +33,25 @@
                 JOIN type t ON t.id = d.id_type
                 WHERE c.supprime_le IS NULL
                 ORDER BY c.numero ASC
+                LIMIT ? OFFSET ?
             ");
+            $stmt->bindValue(1, (int) $limite, \PDO::PARAM_INT);
+            $stmt->bindValue(2, (int) $decalage, \PDO::PARAM_INT);
+            $stmt->execute();
 
             return $stmt->fetchAll();
+        }
+
+        public function comptertoutesleschambres(){
+            $stmt=$this->db->query("
+                SELECT COUNT(*) AS total
+                FROM chambre c
+                JOIN detail_chambre d ON d.id_chambre = c.id
+                JOIN type t ON t.id = d.id_type
+                WHERE c.supprime_le IS NULL
+            ");
+
+            return (int) $stmt->fetch()['total'];
         }
 
         public function compterchambresouvertes(){
