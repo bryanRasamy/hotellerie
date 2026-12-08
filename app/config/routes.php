@@ -2,6 +2,7 @@
 
 use app\controllers\AccueilController;
 use app\controllers\AuthController;
+use app\controllers\ErreurController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -42,3 +43,6 @@ $router->group('', function(Router $router) use ($app) {
 	}, [ AuthMiddleware::class ]);
 
 }, [ SecurityHeadersMiddleware::class ]);
+
+$erreur = new ErreurController($app);
+$app->map('notFound', [$erreur,'pageintrouvable']);
