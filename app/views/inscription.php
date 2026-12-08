@@ -28,7 +28,7 @@
       <div class="col-12 col-sm-8 col-lg-10 col-xl-8">
         <a class="logo d-lg-none mb-4" href="<?= BASE_URL ?>/"><span class="logo-fob">R</span><span class="logo-name">Ravinala<small>Hôtel à Antananarivo</small></span></a>
         <h1>Créer un compte.</h1>
-        <p class="text-body-secondary mb-4">Le compte est créé avec le rôle <strong>Utilisateur</strong>. Un administrateur peut ensuite modifier vos droits.</p>
+        <p class="text-body-secondary mb-4">Réservé au personnel de l'hôtel. Le compte est créé avec le rôle <strong>Utilisateur</strong> et doit être activé par un administrateur avant la première connexion.</p>
         <form method="post" action="<?= BASE_URL ?>/inscription" novalidate>
           <?php if (!empty($erreurs)) { ?>
           <div class="alert alert-danger" role="alert">
