@@ -44,8 +44,8 @@
 
         public function inserer($nom, $prenom, $email, $motdepasse){
             $stmt=$this->db->prepare("
-                INSERT INTO utilisateur (id_role, nom, prenom, email, mot_de_passe, mot_de_passe_modifie_le)
-                VALUES ((SELECT id FROM role WHERE code = 'utilisateur'), ?, ?, ?, ?, datetime('now'))
+                INSERT INTO utilisateur (id_role, nom, prenom, email, mot_de_passe, actif, mot_de_passe_modifie_le)
+                VALUES ((SELECT id FROM role WHERE code = 'utilisateur'), ?, ?, ?, ?, 0, datetime('now'))
             ");
             $stmt->execute([$nom, $prenom, $email, password_hash($motdepasse, PASSWORD_DEFAULT)]);
 

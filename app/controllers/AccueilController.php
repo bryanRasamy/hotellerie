@@ -20,6 +20,11 @@ class AccueilController {
 		$chambres=$chambre->getchambresvitrine();
 		$total=$chambre->compterchambresouvertes();
 
-		Flight::render('accueil',['chambres' => $chambres, 'total' => $total]);
+		Flight::render('accueil',[
+			'chambres' => $chambres,
+			'total' => $total,
+			'arrivee' => date('Y-m-d'),
+			'depart' => date('Y-m-d', strtotime('+1 day'))
+		]);
 	}
 }

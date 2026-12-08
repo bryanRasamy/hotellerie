@@ -2,6 +2,10 @@
 
 use app\controllers\AccueilController;
 use app\controllers\AuthController;
+use app\controllers\ChambreController;
+use app\controllers\ClientController;
+use app\controllers\ErreurController;
+use app\controllers\ReservationController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -18,6 +22,10 @@ $router->group('', function(Router $router) use ($app) {
 	$accueil = new AccueilController($app);
 	$router->get('/', [$accueil,'accueil']);
 
+	$chambre = new ChambreController($app);
+	$router->get('/chambres', [$chambre,'lister']);
+	$router->get('/chambres/@id:[0-9]+', [$chambre,'detail']);
+
 	$auth = new AuthController($app);
 	$router->get('/connexion', [$auth,'afficherconnexion']);
 	$router->post('/connexion', [$auth,'connexion']);
@@ -28,11 +36,27 @@ $router->group('', function(Router $router) use ($app) {
 	$router->get('/reinitialiser/@jeton', [$auth,'afficherreinitialisation']);
 	$router->post('/reinitialiser/@jeton', [$auth,'reinitialisation']);
 
-	$router->group('', function(Router $router) use ($app, $auth) {
+	$router->group('', function(Router $router) use ($app, $auth, $chambre) {
 		$router->post('/deconnexion', [$auth,'deconnexion']);
 
-		$router->group('', function(Router $router) use ($app) {
+		$reservation = new ReservationController($app);
+		$router->get('/reservations', [$reservation,'lister']);
+		$router->get('/reservations/ajouter', [$reservation,'afficherajout']);
+		$router->post('/reservations', [$reservation,'ajouter']);
+		$router->get('/reservations/@id:[0-9]+', [$reservation,'detail']);
 
+		$client = new ClientController($app);
+		$router->get('/clients', [$client,'lister']);
+		$router->get('/clients/ajouter', [$client,'afficherajout']);
+		$router->post('/clients', [$client,'ajouter']);
+		$router->get('/clients/@id:[0-9]+', [$client,'detail']);
+
+		$router->group('', function(Router $router) use ($chambre) {
+			$router->get('/chambres/ajouter', [$chambre,'afficherajout']);
+			$router->post('/chambres', [$chambre,'ajouter']);
+			$router->get('/chambres/@id:[0-9]+/modifier', [$chambre,'affichermodification']);
+			$router->put('/chambres/@id:[0-9]+', [$chambre,'modifier']);
+			$router->delete('/chambres/@id:[0-9]+', [$chambre,'supprimer']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE) ]);
 
 		$router->group('', function(Router $router) use ($app) {
@@ -42,3 +66,7 @@ $router->group('', function(Router $router) use ($app) {
 	}, [ AuthMiddleware::class ]);
 
 }, [ SecurityHeadersMiddleware::class ]);
+
+$erreur = new ErreurController($app);
+$app->map('notFound', [$erreur,'pageintrouvable']);
+$app->map('methodNotFound', [$erreur,'pageintrouvable']);

@@ -86,15 +86,17 @@
       current = btn;
       const definitive = btn.hasAttribute('data-definitive');
       const type = btn.getAttribute('data-type') || 'élément';
+      const blocked = btn.hasAttribute('data-blocked');
       modalEl.querySelector('[data-cd-name]').textContent = btn.getAttribute('data-name') || 'cet élément';
-      modalEl.querySelector('[data-cd-text]').textContent = definitive
-        ? 'Cette suppression est définitive : l\'' + type + ' ne pourra plus être restauré(e).'
-        : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Vous pourrez le/la restaurer pendant 30 jours.';
+      modalEl.querySelector('[data-cd-text]').textContent = blocked
+        ? 'Ce(tte) ' + type + ' ne peut pas être supprimé(e) pour le moment.'
+        : definitive
+          ? 'Cette suppression est définitive : l\'' + type + ' ne pourra plus être restauré(e).'
+          : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Vous pourrez le/la restaurer pendant 30 jours.';
       const linked = modalEl.querySelector('[data-cd-linked]');
       const linkedText = btn.getAttribute('data-linked');
       linked.hidden = !linkedText;
       if (linkedText) linked.querySelector('span').textContent = linkedText;
-      const blocked = btn.hasAttribute('data-blocked');
       ok.hidden = blocked;
       modal.show();
     });
@@ -105,6 +107,11 @@
         modal.hide();
         ok.disabled = false;
         ok.innerHTML = okHtml;
+        const form = current.closest('form');
+        if (form) {
+          form.requestSubmit();
+          return;
+        }
         const name = current.getAttribute('data-name');
         const row = current.closest('tr, [data-row]');
         if (row && !current.getAttribute('data-redirect')) row.remove();
@@ -124,7 +131,7 @@
         const summary = form.querySelector('[data-error-summary]');
         if (!form.checkValidity()) {
           form.classList.add('was-validated');
-          const invalid = form.querySelectorAll(':invalid');
+          const invalid = form.querySelectorAll('input:invalid, select:invalid, textarea:invalid');
           if (summary) {
             summary.hidden = false;
             const count = summary.querySelector('[data-error-count]');
@@ -151,6 +158,47 @@
           btn.innerHTML = original;
           toast('success', msg[0], msg[1]);
         }, 1100);
+      });
+    });
+  }
+
+  function initValidation() {
+    document.querySelectorAll('form[data-validate]').forEach(function (form) {
+      const summary = form.querySelector('[data-error-summary]');
+      form.querySelectorAll('.is-invalid').forEach(function (field) {
+        field.addEventListener('input', function () { field.classList.remove('is-invalid'); }, { once: true });
+        field.addEventListener('change', function () { field.classList.remove('is-invalid'); }, { once: true });
+      });
+      const first = form.querySelector('.is-invalid');
+      if (first) first.focus();
+      form.addEventListener('submit', function (e) {
+        if (!form.checkValidity()) {
+          e.preventDefault();
+          form.classList.add('was-validated');
+          const invalid = form.querySelectorAll('input:invalid, select:invalid, textarea:invalid');
+          if (summary) {
+            summary.hidden = false;
+            const count = summary.querySelector('[data-error-count]');
+            if (count) count.textContent = invalid.length;
+          }
+          if (invalid[0]) invalid[0].focus();
+          return;
+        }
+        const btn = form.querySelector('[type=submit]');
+        if (btn.disabled) {
+          e.preventDefault();
+          return;
+        }
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' + (btn.getAttribute('data-loading') || 'Enregistrement…');
+      });
+    });
+  }
+
+  function initAutoSubmit() {
+    document.querySelectorAll('[data-auto-submit]').forEach(function (champ) {
+      champ.addEventListener('change', function () {
+        if (champ.form) champ.form.submit();
       });
     });
   }
@@ -262,6 +310,8 @@
     applyRole();
     initConfirmDelete();
     initForms();
+    initValidation();
+    initAutoSubmit();
     initFlash();
     initInteractions();
   });

@@ -10,24 +10,7 @@
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/components.css">
 </head>
 <body class="bg-white">
-  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-accent" href="#contenu">Aller au contenu</a>
-  <nav class="navbar navbar-expand-md app-nav sticky-top" aria-label="Navigation principale">
-    <div class="container">
-      <a class="navbar-brand logo" href="<?= BASE_URL ?>/"><span class="logo-fob">R</span><span class="logo-name">Ravinala<small>Hôtel à Antananarivo</small></span></a>
-      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><i class="bi bi-list fs-2"></i></button>
-      <div class="collapse navbar-collapse" id="menu">
-        <ul class="navbar-nav mx-auto">
-          <li class="nav-item"><a class="nav-link" href="#chambres">Chambres</a></li>
-          <li class="nav-item"><a class="nav-link" href="#hotel">L'hôtel</a></li>
-          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
-        </ul>
-        <div class="d-flex gap-2 py-2 py-md-0">
-          <a href="<?= BASE_URL ?>/connexion" class="btn btn-ghost">Espace personnel</a>
-          <a href="#reserver" class="btn btn-primary">Réserver</a>
-        </div>
-      </div>
-    </div>
-  </nav>
+  <?php include __DIR__ . '/inc/navigation-visiteur.php'; ?>
 
   <main id="contenu">
     <section class="container py-5">
@@ -35,13 +18,13 @@
         <div class="col-lg-6">
           <h1 class="display-4 fw-bold mb-3"><?= $total ?> chambres sous les jacarandas de Tana.</h1>
           <p class="lead text-body-secondary mb-4">Un hôtel familial à Faravohitra, à deux pas du lac Anosy. Petit-déjeuner malgache, jardin et navette vers Ivato, avec un accueil jour et nuit.</p>
-          <form class="card bg-body-tertiary" id="reserver" action="<?= BASE_URL ?>/connexion">
+          <form class="card bg-body-tertiary" id="reserver" method="get" action="<?= BASE_URL ?>/chambres">
             <div class="card-body">
               <h2 class="h3 mb-3">Vérifier les disponibilités</h2>
               <div class="row g-3">
-                <div class="col-sm-4"><label class="form-label" for="arrivee">Arrivée</label><input class="form-control" type="date" id="arrivee" value="2026-12-18"></div>
-                <div class="col-sm-4"><label class="form-label" for="depart">Départ</label><input class="form-control" type="date" id="depart" value="2026-12-21"></div>
-                <div class="col-sm-4"><label class="form-label" for="personnes">Voyageurs</label><select class="form-select" id="personnes"><option>1 personne</option><option selected>2 personnes</option><option>3 personnes</option><option>4 personnes</option></select></div>
+                <div class="col-sm-4"><label class="form-label" for="arrivee">Arrivée</label><input class="form-control" type="date" id="arrivee" name="arrivee" min="<?= $arrivee ?>" value="<?= $arrivee ?>" required></div>
+                <div class="col-sm-4"><label class="form-label" for="depart">Départ</label><input class="form-control" type="date" id="depart" name="depart" min="<?= $depart ?>" value="<?= $depart ?>" required></div>
+                <div class="col-sm-4"><label class="form-label" for="personnes">Voyageurs</label><select class="form-select" id="personnes" name="personnes"><option value="1">1 personne</option><option value="2" selected>2 personnes</option><option value="3">3 personnes</option><option value="4">4 personnes</option></select></div>
               </div>
               <button class="btn btn-accent btn-lg w-100 mt-3" type="submit">Voir les chambres libres</button>
             </div>
@@ -64,7 +47,7 @@
           <h2 class="display-6 fw-bold">Choisissez votre chambre</h2>
           <p class="text-body-secondary mb-0">Chaque chambre porte le nom d'un lieu de Madagascar. Le petit-déjeuner et le Wi-Fi sont inclus.</p>
         </div>
-        <a href="<?= BASE_URL ?>/connexion" class="btn btn-light">Voir les <?= $total ?> chambres</a>
+        <a href="<?= BASE_URL ?>/chambres" class="btn btn-light">Voir les <?= $total ?> chambres</a>
       </div>
       <div class="row g-4">
         <?php foreach ($chambres as $c) { ?>
@@ -74,7 +57,7 @@
             <div class="card-body d-flex flex-column">
               <div class="d-flex align-items-center gap-2 mb-2"><span class="fob"><?= htmlspecialchars($c['numero']) ?></span><div><h3 class="mb-0"><?= htmlspecialchars($c['nom']) ?></h3><div class="small text-body-secondary"><?= htmlspecialchars($c['type']) ?><?= $c['superficie'] ? ', ' . $c['superficie'] . ' m²' : '' ?>, <?= $c['nbr_personne'] ?> personne<?= $c['nbr_personne'] > 1 ? 's' : '' ?></div></div></div>
               <p class="small flex-grow-1"><?= htmlspecialchars($c['description']) ?></p>
-              <div class="d-flex justify-content-between align-items-center border-top pt-3"><span><strong class="font-display fs-5"><?= number_format($c['prix'], 0, ',', ' ') ?> Ar</strong> <span class="small text-body-secondary">la nuit</span></span><a href="<?= BASE_URL ?>/connexion" class="btn btn-light btn-sm">Réserver</a></div>
+              <div class="d-flex justify-content-between align-items-center border-top pt-3"><span><strong class="font-display fs-5"><?= number_format($c['prix'], 0, ',', ' ') ?> Ar</strong> <span class="small text-body-secondary">la nuit</span></span><a href="<?= BASE_URL ?>/reservations/ajouter?chambre=<?= (int) $c['id'] ?>" class="btn btn-light btn-sm">Réserver</a></div>
             </div>
           </article>
         </div>
@@ -106,7 +89,7 @@
       <div class="row g-4">
         <div class="col-md-6"><a class="logo" href="<?= BASE_URL ?>/"><span class="logo-fob">R</span><span class="logo-name">Ravinala<small>Hôtel à Antananarivo</small></span></a><p class="small text-body-secondary mt-3 mb-0">Rue Rainandriamampandry, Faravohitra<br>101 Antananarivo, Madagascar</p></div>
         <div class="col-6 col-md-3"><h2 class="h3">Contact</h2><ul class="list-unstyled small mb-0"><li>+261 20 22 000 00</li><li>contact@hotel-ravinala.mg</li></ul></div>
-        <div class="col-6 col-md-3"><h2 class="h3">Espace personnel</h2><ul class="list-unstyled small mb-0"><li><a href="<?= BASE_URL ?>/connexion">Se connecter</a></li><li><a href="<?= BASE_URL ?>/inscription">Créer un compte</a></li></ul></div>
+        <div class="col-6 col-md-3"><h2 class="h3">Espace personnel</h2><ul class="list-unstyled small mb-0"><li><a href="<?= BASE_URL ?>/connexion">Se connecter</a></li><li><a href="<?= BASE_URL ?>/inscription">Compte du personnel</a></li></ul></div>
       </div>
       <p class="small text-body-secondary border-top pt-3 mt-4 mb-0">© 2026 Hôtel Ravinala. Tous droits réservés.</p>
     </div>
