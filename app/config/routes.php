@@ -2,6 +2,7 @@
 
 use app\controllers\AccueilController;
 use app\controllers\AuthController;
+use app\controllers\ChambreController;
 use app\controllers\ErreurController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
@@ -33,7 +34,9 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/deconnexion', [$auth,'deconnexion']);
 
 		$router->group('', function(Router $router) use ($app) {
-
+			$chambre = new ChambreController($app);
+			$router->get('/chambres/ajouter', [$chambre,'afficherajout']);
+			$router->post('/chambres', [$chambre,'ajouter']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE) ]);
 
 		$router->group('', function(Router $router) use ($app) {

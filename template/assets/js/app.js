@@ -155,6 +155,39 @@
     });
   }
 
+  function initValidation() {
+    document.querySelectorAll('form[data-validate]').forEach(function (form) {
+      const summary = form.querySelector('[data-error-summary]');
+      form.querySelectorAll('.is-invalid').forEach(function (field) {
+        field.addEventListener('input', function () { field.classList.remove('is-invalid'); }, { once: true });
+        field.addEventListener('change', function () { field.classList.remove('is-invalid'); }, { once: true });
+      });
+      const first = form.querySelector('.is-invalid');
+      if (first) first.focus();
+      form.addEventListener('submit', function (e) {
+        if (!form.checkValidity()) {
+          e.preventDefault();
+          form.classList.add('was-validated');
+          const invalid = form.querySelectorAll(':invalid');
+          if (summary) {
+            summary.hidden = false;
+            const count = summary.querySelector('[data-error-count]');
+            if (count) count.textContent = invalid.length;
+          }
+          if (invalid[0]) invalid[0].focus();
+          return;
+        }
+        const btn = form.querySelector('[type=submit]');
+        if (btn.disabled) {
+          e.preventDefault();
+          return;
+        }
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' + (btn.getAttribute('data-loading') || 'Enregistrement…');
+      });
+    });
+  }
+
   function initFlash() {
     try {
       const f = sessionStorage.getItem('h-flash');
@@ -262,6 +295,7 @@
     applyRole();
     initConfirmDelete();
     initForms();
+    initValidation();
     initFlash();
     initInteractions();
   });
