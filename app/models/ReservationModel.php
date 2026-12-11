@@ -149,6 +149,17 @@
             return (int) $stmt->fetch()['total'];
         }
 
+        public function getreservationsdujour(){
+            $stmt=$this->db->query("
+                SELECT id, reference, date_reservation, statut, client_nom, client_prenom, montant
+                FROM v_reservation_complete
+                WHERE supprime_le IS NULL AND date(date_reservation) = date('now')
+                ORDER BY date_reservation DESC, id DESC
+            ");
+
+            return $stmt->fetchAll();
+        }
+
         public function getreservation($id){
             $stmt=$this->db->prepare("SELECT * FROM v_reservation_complete WHERE id = ? AND supprime_le IS NULL");
             $stmt->execute([$id]);

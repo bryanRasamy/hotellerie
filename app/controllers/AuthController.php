@@ -23,10 +23,7 @@ class AuthController {
 	}
 
 	private function pagedaccueil($role) {
-		if ($role === 'utilisateur') {
-			return '/reservations';
-		}
-		return '/tableau-de-bord';
+		return $role === 'admin' ? '/tableau-de-bord' : '/reservations';
 	}
 
 	private function lireflash() {

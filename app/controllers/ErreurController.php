@@ -16,7 +16,7 @@ class ErreurController {
 		$utilisateur = $_SESSION['utilisateur'] ?? null;
 		$accueil = '/';
 		if ($utilisateur !== null) {
-			$accueil = $utilisateur['role'] === 'utilisateur' ? '/reservations' : '/tableau-de-bord';
+			$accueil = ($utilisateur['niveau'] ?? 0) >= 3 ? '/tableau-de-bord' : '/reservations';
 		}
 
 		$page = $this->app->view()->fetch('404', [

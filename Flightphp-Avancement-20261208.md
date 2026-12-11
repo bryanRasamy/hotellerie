@@ -141,7 +141,7 @@ Connecté avec reception@ (rôle utilisateur) : `GET /reservations/22/modifier` 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
+| Commandes du jour | [x] | 2026-11-12 | ETU 2 |
 | Chiffre d'affaires | [ ] | … | … |
 | Commandes en attente | [ ] | … | … |
 | Choix de la période | [ ] | … | … |

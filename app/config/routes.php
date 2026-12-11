@@ -7,6 +7,7 @@ use app\controllers\ClientController;
 use app\controllers\ErreurController;
 use app\controllers\ProfilController;
 use app\controllers\ReservationController;
+use app\controllers\TableauDeBordController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -67,7 +68,8 @@ $router->group('', function(Router $router) use ($app) {
 		}, [ new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE) ]);
 
 		$router->group('', function(Router $router) use ($app) {
-
+			$tableaudebord = new TableauDeBordController($app);
+			$router->get('/tableau-de-bord', [$tableaudebord,'afficher']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::ADMIN) ]);
 
 	}, [ AuthMiddleware::class ]);
