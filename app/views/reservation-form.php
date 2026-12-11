@@ -35,6 +35,8 @@ $retour = $modification ? '/reservations/' . (int) $reservation['id'] : '/reserv
       <?php if ($modification) { ?>
       <input type="hidden" name="_method" value="PUT">
       <input type="hidden" name="jeton" value="<?= htmlspecialchars($jeton) ?>">
+      <?php } else { ?>
+      <input type="hidden" name="jeton_formulaire" value="<?= htmlspecialchars($jetonformulaire) ?>">
       <?php } ?>
       <?php if (isset($erreurs['jeton'])) { ?>
       <div class="alert alert-warning" role="alert"><i class="bi bi-clock-history"></i><div><?= htmlspecialchars($erreurs['jeton']) ?></div></div>

@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\middlewares\RoleMiddleware;
 use app\models\ChambreModel;
 use app\models\JournalModel;
+use app\utils\JetonFormulaire;
 
 use Flight;
 use flight\Engine;
@@ -294,10 +295,11 @@ class ChambreController {
 		}
 	}
 
-	private function afficherformulaire($erreurs, $valeurs, $chambre = null) {
+	private function afficherformulaire($erreurs, $valeurs, $chambre = null, $jetonformulaire = null) {
 		$chambremodel=new ChambreModel($this->app->db());
 
 		Flight::render('chambre-form',[
+			'jetonformulaire' => $chambre ? '' : ($jetonformulaire ?? JetonFormulaire::creer()),
 			'types' => $chambremodel->gettypes(),
 			'erreurs' => $erreurs,
 			'valeurs' => $valeurs,
@@ -399,7 +401,18 @@ class ChambreController {
 	}
 
 	public function ajouter() {
+		$jetonformulaire=(string) Flight::request()->data->jeton_formulaire;
+		$etatjeton=JetonFormulaire::etat($jetonformulaire);
+		if ($etatjeton === 'utilise') {
+			$_SESSION['succes']='Ce formulaire avait déjà été envoyé : rien n\'a été créé en double.';
+			Flight::redirect(JetonFormulaire::destination($jetonformulaire));
+			return;
+		}
 		$valeurs=$this->lireformulaire();
+		if ($etatjeton === 'inconnu') {
+			$this->afficherformulaire(['jeton' => 'Le formulaire a expiré. Vérifiez vos saisies puis enregistrez à nouveau.'], $valeurs);
+			return;
+		}
 		$photo=$_FILES['photo'] ?? null;
 
 		$erreurs=$this->valider($valeurs, $photo);
@@ -412,7 +425,7 @@ class ChambreController {
 		}
 
 		if (!empty($erreurs)) {
-			$this->afficherformulaire($erreurs, $valeurs);
+			$this->afficherformulaire($erreurs, $valeurs, null, $jetonformulaire);
 			return;
 		}
 
@@ -435,6 +448,7 @@ class ChambreController {
 		$journal=new JournalModel($this->app->db());
 		$journal->ajouter($_SESSION['utilisateur']['id'], 'creation', 'chambre', $id, $valeurs['numero'] . ' ' . $valeurs['nom']);
 
+		JetonFormulaire::utiliser($jetonformulaire, '/chambres');
 		$_SESSION['succes']='La chambre ' . $valeurs['numero'] . ' « ' . $valeurs['nom'] . ' » a été ajoutée.';
 		Flight::redirect('/chambres');
 	}

@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\ClientModel;
 use app\models\JournalModel;
 use app\models\ReservationModel;
+use app\utils\JetonFormulaire;
 
 use Flight;
 use flight\Engine;
@@ -46,8 +47,9 @@ class ClientController {
 		return date('Y-m-d', strtotime('-' . self::AGE_MIN . ' years'));
 	}
 
-	private function afficherformulaire($erreurs, $valeurs) {
+	private function afficherformulaire($erreurs, $valeurs, $jetonformulaire = null) {
 		Flight::render('client-form',[
+			'jetonformulaire' => $jetonformulaire ?? JetonFormulaire::creer(),
 			'civilites' => self::CIVILITES,
 			'pieces' => self::PIECES,
 			'pays' => self::PAYS,
@@ -141,6 +143,13 @@ class ClientController {
 	}
 
 	public function ajouter() {
+		$jetonformulaire=(string) Flight::request()->data->jeton_formulaire;
+		$etatjeton=JetonFormulaire::etat($jetonformulaire);
+		if ($etatjeton === 'utilise') {
+			$_SESSION['succes']='Ce formulaire avait déjà été envoyé : rien n\'a été créé en double.';
+			Flight::redirect(JetonFormulaire::destination($jetonformulaire));
+			return;
+		}
 		$donnees=Flight::request()->data;
 		$client=[
 			'civilite' => (string) $donnees->civilite,
@@ -158,6 +167,11 @@ class ClientController {
 			'notes' => trim((string) $donnees->notes)
 		];
 		$retour=$donnees->retour === 'reservation' ? 'reservation' : '';
+
+		if ($etatjeton === 'inconnu') {
+			$this->afficherformulaire(['jeton' => 'Le formulaire a expiré. Vérifiez vos saisies puis enregistrez à nouveau.'], $client + ['retour' => $retour]);
+			return;
+		}
 
 		$clientmodel=new ClientModel($this->app->db());
 
@@ -218,7 +232,7 @@ class ClientController {
 		}
 
 		if (!empty($erreurs)) {
-			$this->afficherformulaire($erreurs, $client + ['retour' => $retour]);
+			$this->afficherformulaire($erreurs, $client + ['retour' => $retour], $jetonformulaire);
 			return;
 		}
 
@@ -229,6 +243,7 @@ class ClientController {
 		$journal=new JournalModel($this->app->db());
 		$journal->ajouter($utilisateur['id'], 'creation', 'client', $id, $nomcomplet);
 
+		JetonFormulaire::utiliser($jetonformulaire, $retour === 'reservation' ? '/reservations/ajouter?client=' . $id : '/clients/' . $id);
 		$_SESSION['succes']='Le client ' . $nomcomplet . ' a été ajouté.';
 		if ($retour === 'reservation') {
 			Flight::redirect('/reservations/ajouter?client=' . $id);

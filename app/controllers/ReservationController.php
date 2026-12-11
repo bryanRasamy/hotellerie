@@ -7,6 +7,7 @@ use app\models\ClientModel;
 use app\models\JournalModel;
 use app\models\ReservationModel;
 use app\middlewares\RoleMiddleware;
+use app\utils\JetonFormulaire;
 
 use Flight;
 use flight\Engine;
@@ -109,7 +110,7 @@ class ReservationController {
 		$this->app->halt(403, $page);
 	}
 
-	private function afficherformulaire($erreurs, $valeurs, $succes = null, $reservation = null) {
+	private function afficherformulaire($erreurs, $valeurs, $succes = null, $reservation = null, $jetonformulaire = null) {
 		$client=new ClientModel($this->app->db());
 		$chambre=new ChambreModel($this->app->db());
 		$reservationmodel=new ReservationModel($this->app->db());
@@ -126,6 +127,7 @@ class ReservationController {
 			'aujourdhui' => $aujourdhui,
 			'arriveemin' => $reservation && $reservation['date_arrivee'] < $aujourdhui ? $reservation['date_arrivee'] : $aujourdhui,
 			'jeton' => $this->jetoncsrf(),
+			'jetonformulaire' => $reservation ? '' : ($jetonformulaire ?? JetonFormulaire::creer()),
 			'erreurs' => $erreurs,
 			'valeurs' => $valeurs,
 			'succes' => $succes
@@ -364,11 +366,22 @@ class ReservationController {
 	}
 
 	public function ajouter() {
+		$jetonformulaire=(string) Flight::request()->data->jeton_formulaire;
+		$etatjeton=JetonFormulaire::etat($jetonformulaire);
+		if ($etatjeton === 'utilise') {
+			$_SESSION['succes']='Ce formulaire avait déjà été envoyé : rien n\'a été créé en double.';
+			Flight::redirect(JetonFormulaire::destination($jetonformulaire));
+			return;
+		}
 		$valeurs=$this->lireformulaire();
-		[$erreurs, $chambres, $total, $acompte]=$this->valider($valeurs);
+		if ($etatjeton === 'inconnu') {
+			$this->afficherformulaire(['jeton' => 'Le formulaire a expiré. Vérifiez vos saisies puis enregistrez à nouveau.'], $valeurs);
+			return;
+		}
 
+		[$erreurs, $chambres, $total, $acompte]=$this->valider($valeurs);
 		if (!empty($erreurs)) {
-			$this->afficherformulaire($erreurs, $valeurs);
+			$this->afficherformulaire($erreurs, $valeurs, null, null, $jetonformulaire);
 			return;
 		}
 
@@ -392,6 +405,7 @@ class ReservationController {
 		$journal=new JournalModel($this->app->db());
 		$journal->ajouter($utilisateur['id'], 'creation', 'reservation', $resultat['id'], $resultat['reference'], $valeurs['arrivee'] . ' → ' . $valeurs['depart'] . ', ' . count($chambres) . ' chambre(s)');
 
+		JetonFormulaire::utiliser($jetonformulaire, '/reservations/' . $resultat['id']);
 		$_SESSION['succes']='La réservation ' . $resultat['reference'] . ' a été enregistrée' . ($statut === 'confirmee' ? ' et confirmée.' : '. Elle sera confirmée à réception d\'un acompte de 30 %.');
 		Flight::redirect('/reservations/' . $resultat['id']);
 	}
@@ -508,6 +522,12 @@ class ReservationController {
 
 		$nouveau=(string) Flight::request()->data->statut;
 		$ancien=$reservation['statut'];
+
+		if ($nouveau === $ancien) {
+			$_SESSION['succes']='La réservation ' . $reservation['reference'] . ' est déjà « ' . self::STATUTS[$ancien]['libelle'] . ' » : rien à changer.';
+			Flight::redirect('/reservations/' . $reservation['id']);
+			return;
+		}
 
 		if (!$this->jetonvalide(Flight::request()->data->jeton)) {
 			$_SESSION['erreur']='La page a expiré. Recommencez l\'action.';

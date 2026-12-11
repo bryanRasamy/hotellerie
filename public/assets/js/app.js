@@ -184,13 +184,39 @@
           if (invalid[0]) invalid[0].focus();
           return;
         }
+        bloquerEnvoi(form, e);
+      });
+    });
+  }
+
+  function bloquerEnvoi(form, e) {
+    if (form.dataset.envoye) {
+      e.preventDefault();
+      return;
+    }
+    form.dataset.envoye = '1';
+    const btn = form.querySelector('[type=submit]');
+    if (!btn) return;
+    btn.htmlOrigine = btn.innerHTML;
+    btn.disabled = true;
+    if (btn.hasAttribute('data-loading') || form.hasAttribute('data-validate')) {
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' + (btn.getAttribute('data-loading') || 'Enregistrement…');
+    }
+  }
+
+  function initDoubleEnvoi() {
+    document.querySelectorAll('form[method="post"]:not([data-validate])').forEach(function (form) {
+      form.addEventListener('submit', function (e) { bloquerEnvoi(form, e); });
+    });
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      document.querySelectorAll('form[data-envoye]').forEach(function (form) {
+        delete form.dataset.envoye;
         const btn = form.querySelector('[type=submit]');
-        if (btn.disabled) {
-          e.preventDefault();
-          return;
+        if (btn && btn.htmlOrigine !== undefined) {
+          btn.disabled = false;
+          btn.innerHTML = btn.htmlOrigine;
         }
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' + (btn.getAttribute('data-loading') || 'Enregistrement…');
       });
     });
   }
@@ -319,6 +345,7 @@
     initConfirmDelete();
     initForms();
     initValidation();
+    initDoubleEnvoi();
     initAutoSubmit();
     initFlash();
     initInteractions();
