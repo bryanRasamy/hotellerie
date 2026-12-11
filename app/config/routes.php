@@ -5,6 +5,7 @@ use app\controllers\AuthController;
 use app\controllers\ChambreController;
 use app\controllers\ClientController;
 use app\controllers\ErreurController;
+use app\controllers\ProfilController;
 use app\controllers\ReservationController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
@@ -38,6 +39,12 @@ $router->group('', function(Router $router) use ($app) {
 
 	$router->group('', function(Router $router) use ($app, $auth, $chambre) {
 		$router->post('/deconnexion', [$auth,'deconnexion']);
+
+		$profil = new ProfilController($app);
+		$router->get('/profil', [$profil,'afficher']);
+		$router->post('/profil', [$profil,'modifier']);
+		$router->post('/profil/email', [$profil,'modifieremail']);
+		$router->post('/profil/mot-de-passe', [$profil,'changermotdepasse']);
 
 		$reservation = new ReservationController($app);
 		$router->get('/reservations', [$reservation,'lister']);
