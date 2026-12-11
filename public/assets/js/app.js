@@ -201,6 +201,28 @@
         if (champ.form) champ.form.submit();
       });
     });
+    document.querySelectorAll('[data-search-delay]').forEach(function (champ) {
+      const initiale = champ.value.trim();
+      let minuteur = null;
+      champ.addEventListener('input', function () {
+        clearTimeout(minuteur);
+        minuteur = setTimeout(function () {
+          const valeur = champ.value.trim();
+          if (valeur === initiale || valeur.length === 1 || !champ.form) return;
+          try { sessionStorage.setItem('h-recherche', champ.id); } catch (err) {}
+          champ.form.submit();
+        }, 500);
+      });
+    });
+    try {
+      const id = sessionStorage.getItem('h-recherche');
+      sessionStorage.removeItem('h-recherche');
+      const champ = id ? document.getElementById(id) : null;
+      if (champ) {
+        champ.focus();
+        champ.setSelectionRange(champ.value.length, champ.value.length);
+      }
+    } catch (err) {}
   }
 
   function initFlash() {

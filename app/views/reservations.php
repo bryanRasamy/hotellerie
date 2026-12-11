@@ -81,7 +81,7 @@ $derniere = min($pages, $premiere + 4);
         <?php } ?>
         <div class="input-group w-auto flex-grow-1">
           <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-          <input class="form-control" type="search" name="q" placeholder="Référence ou nom du client" aria-label="Rechercher une réservation" value="<?= htmlspecialchars($filtres['q']) ?>" maxlength="100">
+          <input class="form-control" type="search" name="q" placeholder="Référence ou nom du client" aria-label="Rechercher une réservation" value="<?= htmlspecialchars($filtres['q']) ?>" maxlength="100" id="fRecherche" data-search-delay>
         </div>
         <label class="visually-hidden" for="fArrivee">Mois d'arrivée</label>
         <input class="form-control w-auto" type="month" id="fArrivee" name="mois" value="<?= htmlspecialchars($filtres['mois']) ?>" data-auto-submit>

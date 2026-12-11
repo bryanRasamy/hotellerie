@@ -148,6 +148,24 @@
                 $where[]='nbr_personne >= ?';
                 $params[]=(int) $filtres['personnes'];
             }
+            if ($filtres['q'] !== '') {
+                $where[]='(nom LIKE ? OR numero LIKE ?)';
+                $params[]='%' . $filtres['q'] . '%';
+                $params[]=$filtres['q'] . '%';
+            }
+            if ($filtres['type'] !== '') {
+                $where[]='id_type = ?';
+                $params[]=(int) $filtres['type'];
+            }
+            $statuts=[
+                'libre' => 'ouverte = 1 AND maintenance = 0 AND occupee = 0',
+                'occupee' => 'ouverte = 1 AND maintenance = 0 AND occupee = 1',
+                'maintenance' => 'maintenance = 1',
+                'fermee' => 'ouverte = 0 AND maintenance = 0'
+            ];
+            if (isset($statuts[$filtres['statut']])) {
+                $where[]=$statuts[$filtres['statut']];
+            }
 
             return [implode(' AND ', $where), $params];
         }

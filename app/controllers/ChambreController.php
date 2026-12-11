@@ -18,6 +18,12 @@ class ChambreController {
 	const TAILLE_MAX_PHOTO = 2 * 1024 * 1024;
 	const DOSSIER_PHOTOS = 'chambres';
 	const PAR_PAGE = 12;
+	const STATUTS = [
+		'libre' => 'Libre ce soir',
+		'occupee' => 'Occupée ce soir',
+		'maintenance' => 'En maintenance',
+		'fermee' => 'Fermée'
+	];
 	const TRIS = [
 		'numero' => 'Trier par numéro',
 		'prix_asc' => 'Prix croissant',
@@ -82,9 +88,18 @@ class ChambreController {
 		return ['jours' => $jours, 'taux' => (int) round(count($nuits) / (int) $debut->format('t') * 100)];
 	}
 
-	private function lirefiltres($requete) {
+	private function lirefiltres($requete, $types) {
 		$texte=function ($valeur) { return is_string($valeur) ? $valeur : ''; };
-		$filtres=['arrivee' => '', 'depart' => '', 'personnes' => '', 'tri' => ''];
+		$filtres=['q' => '', 'type' => '', 'statut' => '', 'arrivee' => '', 'depart' => '', 'personnes' => '', 'tri' => ''];
+		$filtres['q']=mb_substr(trim($texte($requete->q)), 0, 60);
+		$type=$texte($requete->type);
+		if (ctype_digit($type) && isset($types[(int) $type])) {
+			$filtres['type']=(string) (int) $type;
+		}
+		$statut=$texte($requete->statut);
+		if (array_key_exists($statut, self::STATUTS)) {
+			$filtres['statut']=$statut;
+		}
 		$tri=$texte($requete->tri);
 		if (array_key_exists($tri, self::TRIS) && $tri !== 'numero') {
 			$filtres['tri']=$tri;
@@ -122,9 +137,10 @@ class ChambreController {
 
 	public function lister() {
 		$requete=Flight::request()->query;
-		[$filtres, $erreurdates]=$this->lirefiltres($requete);
-
 		$chambremodel=new ChambreModel($this->app->db());
+		$types=array_column($chambremodel->gettypes(), 'nom', 'id');
+		[$filtres, $erreurdates]=$this->lirefiltres($requete, $types);
+
 		$total=$chambremodel->compter($filtres);
 		$pages=max(1, (int) ceil($total / self::PAR_PAGE));
 		$page=filter_var(is_string($requete->page) ? $requete->page : '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
@@ -132,7 +148,8 @@ class ChambreController {
 
 		Flight::render('chambres',[
 			'chambres' => $chambremodel->lister($filtres, self::PAR_PAGE, ($page - 1) * self::PAR_PAGE),
-			'types' => $chambremodel->gettypes(),
+			'types' => $types,
+			'statuts' => self::STATUTS,
 			'tris' => self::TRIS,
 			'resume' => $chambremodel->compterchambres(),
 			'total' => $total,
