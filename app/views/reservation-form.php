@@ -1,7 +1,7 @@
 <?php
 $modification = !empty($reservation);
 $titre = $modification ? 'Modifier ' . $reservation['reference'] : 'Nouvelle réservation';
-$retour = $modification ? '/reservations/' . (int) $reservation['id'] : '/reservations';
+$retour = $modification ? '/reservations/' . (int) $reservation['id'] : \app\utils\Navigation::liste('reservations');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -19,7 +19,7 @@ $retour = $modification ? '/reservations/' . (int) $reservation['id'] : '/reserv
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/reservations">Réservations</a></li><?php if ($modification) { ?><li class="breadcrumb-item"><a href="<?= BASE_URL . $retour ?>"><?= htmlspecialchars($reservation['reference']) ?></a></li><?php } ?><li class="breadcrumb-item active" aria-current="page"><?= $modification ? 'Modifier' : 'Nouvelle réservation' ?></li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL . htmlspecialchars(\app\utils\Navigation::liste('reservations')) ?>">Réservations</a></li><?php if ($modification) { ?><li class="breadcrumb-item"><a href="<?= BASE_URL . $retour ?>"><?= htmlspecialchars($reservation['reference']) ?></a></li><?php } ?><li class="breadcrumb-item active" aria-current="page"><?= $modification ? 'Modifier' : 'Nouvelle réservation' ?></li></ol></nav>
         <h1><?= htmlspecialchars($titre) ?></h1>
         <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
       </div>
@@ -115,7 +115,7 @@ $retour = $modification ? '/reservations/' . (int) $reservation['id'] : '/reserv
                   <?php } ?>
                 </div>
               </fieldset>
-              <div class="text-danger small mt-2" id="chambresErreur" role="alert"<?= isset($erreurs['chambres']) ? '' : ' hidden' ?>><?= htmlspecialchars($erreurs['chambres'] ?? '') ?></div>
+              <div class="text-danger small mt-2 message-erreur" id="chambresErreur" role="alert"<?= isset($erreurs['chambres']) ? '' : ' hidden' ?>><?= htmlspecialchars($erreurs['chambres'] ?? '') ?></div>
             </div>
           </div>
 
@@ -162,7 +162,7 @@ $retour = $modification ? '/reservations/' . (int) $reservation['id'] : '/reserv
             </div>
             <div class="card-footer d-grid gap-2">
               <button class="btn btn-primary btn-lg" type="submit" data-loading="Enregistrement…"><i class="bi bi-check2"></i><?= $modification ? 'Enregistrer les modifications' : 'Enregistrer la réservation' ?></button>
-              <a href="<?= BASE_URL . $retour ?>" class="btn btn-light"><?= $modification ? 'Revenir sans modifier' : 'Annuler' ?></a>
+              <a href="<?= BASE_URL . htmlspecialchars($retour) ?>" class="btn btn-light"><?= $modification ? 'Revenir sans modifier' : 'Annuler' ?></a>
             </div>
           </div>
         </div>

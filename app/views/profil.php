@@ -20,7 +20,7 @@ $dateMotDePasse = $profil['mot_de_passe_modifie_le']
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/reservations">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Mon profil</li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Mon profil</li></ol></nav>
         <h1>Mon profil</h1>
         <p>Vos informations personnelles et votre mot de passe.</p>
       </div>

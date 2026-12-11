@@ -61,16 +61,17 @@ use Tracy\Debugger;
  *
  * For more options, see https://tracy.nette.org/en/configuration
  **********************************************/
-Debugger::enable(); // Auto-detects environment
-// Debugger::enable(Debugger::Development); // Explicitly set environment
-// Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
-Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory
-Debugger::$strictMode = true; // Show all errors (set to E_ALL & ~E_DEPRECATED for less noise)
+$debug = ($config['debug'] ?? false) === true;
+Debugger::enable($debug ? Debugger::Development : Debugger::Production, __DIR__ . $ds . '..' . $ds . 'log');
+Debugger::$strictMode = true;
+Debugger::$errorTemplate = __DIR__ . $ds . '..' . $ds . 'views' . $ds . '500.php';
+$app->set('flight.handle_errors', !$debug);
+$app->set('demo', ($config['demo'] ?? false) === true);
 // Debugger::$maxLen = 1000; // Max length of dumped variables (default: 150)
 // Debugger::$maxDepth = 5; // Max depth of dumped structures (default: 3)
 // Debugger::$editor = 'vscode'; // Enable clickable file links in debug bar
 // Debugger::$email = 'your@email.com'; // Send error notifications
-if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
+if ($debug && php_sapi_name() !== 'cli') {
 	(new TracyExtensionLoader($app)); // Load FlightPHP Tracy extensions
 }
 
@@ -90,7 +91,7 @@ $dsn = 'sqlite:' . $config['database']['file_path'];
 
 // Register Flight::db() service
 // In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
-$pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
+$pdoClass = $debug ? PdoQueryCapture::class : PdoWrapper::class;
 $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ], function ($db) {
 	$db->exec('PRAGMA foreign_keys = ON');
 });

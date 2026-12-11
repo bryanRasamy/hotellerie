@@ -90,3 +90,4 @@ $router->group('', function(Router $router) use ($app) {
 $erreur = new ErreurController($app);
 $app->map('notFound', [$erreur,'pageintrouvable']);
 $app->map('methodNotFound', [$erreur,'pageintrouvable']);
+$app->map('error', [$erreur,'erreurserveur']);

@@ -8,6 +8,7 @@ use app\models\CorbeilleModel;
 use app\models\JournalModel;
 use app\models\ReservationModel;
 use app\middlewares\RoleMiddleware;
+use app\utils\Navigation;
 
 use Flight;
 use flight\Engine;
@@ -45,7 +46,7 @@ class CorbeilleController {
 
 	private function retour($message, $cle = 'succes') {
 		$_SESSION[$cle]=$message;
-		Flight::redirect('/corbeille');
+		Flight::redirect(Navigation::liste('corbeille'));
 	}
 
 	private function element($entite, $id) {
@@ -84,6 +85,8 @@ class CorbeilleController {
 
 		$corbeillemodel=new CorbeilleModel($this->app->db());
 		$comptes=$corbeillemodel->compterparentite($filtres);
+		$parametres=array_filter(['q' => $filtres['q'], 'type' => $filtres['entite']], function ($valeur) { return $valeur !== ''; });
+		Navigation::memoriser('corbeille', $parametres + ['sens' => $sens === 'asc' ? 'asc' : '']);
 
 		Flight::render('corbeille',[
 			'utilisateur' => $_SESSION['utilisateur'],
@@ -92,7 +95,7 @@ class CorbeilleController {
 			'total' => array_sum($comptes),
 			'filtres' => $filtres,
 			'sens' => $sens,
-			'parametres' => array_filter($filtres, function ($valeur) { return $valeur !== ''; }),
+			'parametres' => $parametres,
 			'entites' => self::ENTITES,
 			'admin' => ($_SESSION['utilisateur']['niveau'] ?? 0) >= RoleMiddleware::ADMIN,
 			'jeton' => $this->jetoncsrf(),
