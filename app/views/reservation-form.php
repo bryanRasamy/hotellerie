@@ -1,9 +1,14 @@
+<?php
+$modification = !empty($reservation);
+$titre = $modification ? 'Modifier ' . $reservation['reference'] : 'Nouvelle réservation';
+$retour = $modification ? '/reservations/' . (int) $reservation['id'] : '/reservations';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nouvelle réservation – Hôtel Ravinala</title>
+  <title><?= htmlspecialchars($titre) ?> – Hôtel Ravinala</title>
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/base.css">
@@ -14,8 +19,8 @@
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/tableau-de-bord">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/reservations">Réservations</a></li><li class="breadcrumb-item active" aria-current="page">Nouvelle réservation</li></ol></nav>
-        <h1>Nouvelle réservation</h1>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/tableau-de-bord">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/reservations">Réservations</a></li><?php if ($modification) { ?><li class="breadcrumb-item"><a href="<?= BASE_URL . $retour ?>"><?= htmlspecialchars($reservation['reference']) ?></a></li><?php } ?><li class="breadcrumb-item active" aria-current="page"><?= $modification ? 'Modifier' : 'Nouvelle réservation' ?></li></ol></nav>
+        <h1><?= htmlspecialchars($titre) ?></h1>
         <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
       </div>
     </div>
@@ -26,10 +31,19 @@
       <div><?= htmlspecialchars($succes) ?></div>
     </div>
     <?php } ?>
-    <form method="post" action="<?= BASE_URL ?>/reservations" novalidate data-validate id="resaForm">
-      <div class="alert alert-danger" role="alert" data-error-summary tabindex="-1"<?= empty($erreurs) ? ' hidden' : '' ?>>
+    <form method="post" action="<?= BASE_URL . ($modification ? $retour : '/reservations') ?>" novalidate data-validate id="resaForm">
+      <?php if ($modification) { ?>
+      <input type="hidden" name="_method" value="PUT">
+      <input type="hidden" name="jeton" value="<?= htmlspecialchars($jeton) ?>">
+      <?php } else { ?>
+      <input type="hidden" name="jeton_formulaire" value="<?= htmlspecialchars($jetonformulaire) ?>">
+      <?php } ?>
+      <?php if (isset($erreurs['jeton'])) { ?>
+      <div class="alert alert-warning" role="alert"><i class="bi bi-clock-history"></i><div><?= htmlspecialchars($erreurs['jeton']) ?></div></div>
+      <?php } ?>
+      <div class="alert alert-danger" role="alert" data-error-summary tabindex="-1"<?= empty(array_diff_key($erreurs, ['jeton' => 1])) ? ' hidden' : '' ?>>
         <i class="bi bi-exclamation-octagon"></i>
-        <div><span class="d-block fw-bold">La réservation n'a pas été enregistrée</span><span data-error-count><?= count($erreurs) ?></span> champ(s) à corriger. Vos saisies ont été conservées.</div>
+        <div><span class="d-block fw-bold">La réservation n'a pas été enregistrée</span><span data-error-count><?= count(array_diff_key($erreurs, ['jeton' => 1])) ?></span> champ(s) à corriger. Vos saisies ont été conservées.</div>
       </div>
       <div class="row g-4">
         <div class="col-xl-8">
@@ -49,7 +63,7 @@
                 </div>
                 <div class="col-md-4">
                   <span class="form-label d-none d-md-block">&nbsp;</span>
-                  <a href="<?= BASE_URL ?>/clients/ajouter?retour=reservation" class="btn btn-light w-100"><i class="bi bi-person-plus"></i>Nouveau client</a>
+                  <a href="<?= BASE_URL ?>/clients/ajouter?retour=reservation" class="btn btn-light w-100"<?= $modification ? ' target="_blank" rel="noopener"' : '' ?>><i class="bi bi-person-plus"></i>Nouveau client</a>
                 </div>
               </div>
             </div>
@@ -61,7 +75,7 @@
               <div class="row g-3">
                 <div class="col-md-4">
                   <label class="form-label required" for="arrivee">Arrivée</label>
-                  <input class="form-control<?= isset($erreurs['arrivee']) ? ' is-invalid' : '' ?>" type="date" id="arrivee" name="arrivee" value="<?= htmlspecialchars($valeurs['arrivee'] ?? '') ?>" min="<?= $aujourdhui ?>" required>
+                  <input class="form-control<?= isset($erreurs['arrivee']) ? ' is-invalid' : '' ?>" type="date" id="arrivee" name="arrivee" value="<?= htmlspecialchars($valeurs['arrivee'] ?? '') ?>" min="<?= $arriveemin ?>" required>
                   <div class="invalid-feedback"><?= htmlspecialchars($erreurs['arrivee'] ?? 'Date d\'arrivée obligatoire, à partir d\'aujourd\'hui.') ?></div>
                 </div>
                 <div class="col-md-4">
@@ -88,14 +102,15 @@
                 <legend class="visually-hidden">Choisir une ou plusieurs chambres</legend>
                 <div class="list-group">
                   <?php foreach ($chambres as $c) { ?>
+                  <?php $prix = $prixconserves[$c['id']] ?? $c['prix']; ?>
                   <label class="list-group-item d-flex align-items-center gap-3 py-3">
-                    <input class="form-check-input" type="checkbox" name="chambres[]" value="<?= $c['id'] ?>" data-prix="<?= $c['prix'] ?>" data-capacite="<?= $c['nbr_personne'] ?>" data-nom="<?= htmlspecialchars($c['nom']) ?>" data-occupe="<?= htmlspecialchars(implode(';', $periodes[$c['id']] ?? [])) ?>"<?= in_array((string) $c['id'], $valeurs['chambres'] ?? [], true) ? ' checked' : '' ?>>
+                    <input class="form-check-input" type="checkbox" name="chambres[]" value="<?= $c['id'] ?>" data-prix="<?= $prix ?>" data-capacite="<?= $c['nbr_personne'] ?>" data-nom="<?= htmlspecialchars($c['nom']) ?>" data-occupe="<?= htmlspecialchars(implode(';', $periodes[$c['id']] ?? [])) ?>"<?= in_array((string) $c['id'], $valeurs['chambres'] ?? [], true) ? ' checked' : '' ?>>
                     <img src="<?= BASE_URL ?>/assets/img/<?= htmlspecialchars($c['image']) ?>" alt="" width="56" height="42" class="rounded object-fit-cover">
                     <span class="flex-grow-1">
                       <strong class="d-block"><?= htmlspecialchars($c['nom']) ?> <span class="fw-normal small text-body-secondary">n° <?= htmlspecialchars($c['numero']) ?></span></strong>
                       <span class="small text-body-secondary" data-detail><?= htmlspecialchars($c['type']) ?>, <?= $c['nbr_personne'] ?> pers.<?= $c['superficie'] ? ', ' . $c['superficie'] . ' m²' : '' ?></span>
                     </span>
-                    <span class="fw-semibold tabular text-nowrap" data-prix-affiche><?= number_format($c['prix'], 0, ',', ' ') ?> Ar</span>
+                    <span class="fw-semibold tabular text-nowrap" data-prix-affiche><?= number_format($prix, 0, ',', ' ') ?> Ar<?php if ((int) $prix !== (int) $c['prix']) { ?><span class="d-block small fw-normal text-body-secondary">prix réservé</span><?php } ?></span>
                   </label>
                   <?php } ?>
                 </div>
@@ -121,7 +136,7 @@
                   <label class="form-label" for="acompte">Acompte reçu (Ar)</label>
                   <input class="form-control<?= isset($erreurs['acompte']) ? ' is-invalid' : '' ?>" type="number" id="acompte" name="acompte" value="<?= htmlspecialchars($valeurs['acompte'] ?? '') ?>" min="0" step="1" placeholder="0" aria-describedby="acompteAide">
                   <div class="invalid-feedback"><?= htmlspecialchars($erreurs['acompte'] ?? 'L\'acompte ne peut pas dépasser le total du séjour.') ?></div>
-                  <div class="form-text" id="acompteAide">À partir de 30 % du total, la réservation est enregistrée comme confirmée.</div>
+                  <div class="form-text" id="acompteAide"><?= $modification && $reservation['statut'] === 'confirmee' ? 'La réservation est déjà confirmée : elle le reste.' : 'À partir de 30 % du total, la réservation est enregistrée comme confirmée.' ?></div>
                 </div>
                 <div class="col-12">
                   <label class="form-label" for="notes">Notes internes</label>
@@ -146,8 +161,8 @@
               <div class="alert alert-warning small mt-3 mb-0" id="sumWarn" hidden><i class="bi bi-exclamation-triangle"></i><div>La capacité des chambres choisies est inférieure au nombre de personnes.</div></div>
             </div>
             <div class="card-footer d-grid gap-2">
-              <button class="btn btn-primary btn-lg" type="submit" data-loading="Enregistrement…"><i class="bi bi-check2"></i>Enregistrer la réservation</button>
-              <a href="<?= BASE_URL ?>/reservations" class="btn btn-light">Annuler</a>
+              <button class="btn btn-primary btn-lg" type="submit" data-loading="Enregistrement…"><i class="bi bi-check2"></i><?= $modification ? 'Enregistrer les modifications' : 'Enregistrer la réservation' ?></button>
+              <a href="<?= BASE_URL . $retour ?>" class="btn btn-light"><?= $modification ? 'Revenir sans modifier' : 'Annuler' ?></a>
             </div>
           </div>
         </div>

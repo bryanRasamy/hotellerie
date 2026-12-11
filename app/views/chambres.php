@@ -4,6 +4,15 @@ $url = function (array $changements = []) use ($parametres) {
     return BASE_URL . '/chambres' . (empty($p) ? '' : '?' . http_build_query($p));
 };
 $filtresactifs = [];
+if ($filtres['q'] !== '') {
+    $filtresactifs[] = ['« ' . $filtres['q'] . ' »', ['q' => null]];
+}
+if ($filtres['type'] !== '') {
+    $filtresactifs[] = ['Type : ' . $types[(int) $filtres['type']], ['type' => null]];
+}
+if ($filtres['statut'] !== '') {
+    $filtresactifs[] = [$statuts[$filtres['statut']], ['statut' => null]];
+}
 if ($filtres['arrivee'] !== '') {
     $filtresactifs[] = ['Libres du ' . date('d/m/Y', strtotime($filtres['arrivee'])) . ' au ' . date('d/m/Y', strtotime($filtres['depart'])), ['arrivee' => null, 'depart' => null]];
 }
@@ -68,13 +77,13 @@ $disponibles = (int) $resume['disponibles'];
       <form class="d-flex flex-wrap gap-2 align-items-center p-3" role="search" method="get" action="<?= BASE_URL ?>/chambres">
         <div class="input-group w-auto flex-grow-1">
           <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-          <input class="form-control" type="search" placeholder="Nom de la chambre" aria-label="Rechercher une chambre">
+          <input class="form-control" type="search" id="fRecherche" name="q" placeholder="Nom ou numéro de la chambre" aria-label="Rechercher une chambre" value="<?= htmlspecialchars($filtres['q']) ?>" maxlength="60" data-search-delay>
         </div>
         <label class="visually-hidden" for="fType">Type</label>
-        <select class="form-select w-auto" id="fType">
-          <option>Tous les types</option>
-          <?php foreach ($types as $type) { ?>
-          <option><?= htmlspecialchars($type['nom']) ?></option>
+        <select class="form-select w-auto" id="fType" name="type" data-auto-submit>
+          <option value="">Tous les types</option>
+          <?php foreach ($types as $id => $nom) { ?>
+          <option value="<?= $id ?>"<?= $filtres['type'] === (string) $id ? ' selected' : '' ?>><?= htmlspecialchars($nom) ?></option>
           <?php } ?>
         </select>
         <label class="visually-hidden" for="fCap">Capacité</label>
@@ -85,9 +94,19 @@ $disponibles = (int) $resume['disponibles'];
           <?php } ?>
         </select>
         <label class="visually-hidden" for="fStatut">Statut</label>
-        <select class="form-select w-auto" id="fStatut"><option>Tous les statuts</option><option>Disponible</option><option>Occupée</option><option>Maintenance</option></select>
+        <select class="form-select w-auto" id="fStatut" name="statut" data-auto-submit>
+          <option value="">Tous les statuts</option>
+          <?php foreach ($statuts as $code => $libelle) { ?>
+          <option value="<?= $code ?>"<?= $filtres['statut'] === $code ? ' selected' : '' ?>><?= htmlspecialchars($libelle) ?></option>
+          <?php } ?>
+        </select>
         <label class="visually-hidden" for="fTri">Trier par</label>
-        <select class="form-select w-auto" id="fTri"><option>Trier par numéro</option><option>Prix croissant</option><option>Prix décroissant</option><option>Capacité</option></select>
+        <select class="form-select w-auto" id="fTri" name="tri" data-auto-submit>
+          <?php foreach ($tris as $code => $libelle) { ?>
+          <?php $valeur = $code === 'numero' ? '' : $code; ?>
+          <option value="<?= $valeur ?>"<?= $filtres['tri'] === $valeur ? ' selected' : '' ?>><?= htmlspecialchars($libelle) ?></option>
+          <?php } ?>
+        </select>
         <div class="ms-auto d-flex gap-2">
           <div class="input-group input-group-sm w-auto">
             <span class="input-group-text"><i class="bi bi-calendar-range"></i></span>

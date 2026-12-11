@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\JetonModel;
 use app\models\JournalModel;
 use app\models\UtilisateurModel;
+use app\utils\JetonFormulaire;
 
 use Flight;
 use flight\Engine;
@@ -123,10 +124,17 @@ class AuthController {
 	}
 
 	public function afficherinscription() {
-		Flight::render('inscription',['erreurs' => [], 'valeurs' => []]);
+		Flight::render('inscription',['erreurs' => [], 'valeurs' => [], 'jetonformulaire' => JetonFormulaire::creer()]);
 	}
 
 	public function inscription() {
+		$jetonformulaire=(string) Flight::request()->data->jeton_formulaire;
+		$etatjeton=JetonFormulaire::etat($jetonformulaire);
+		if ($etatjeton === 'utilise') {
+			$_SESSION['succes']='Votre demande de compte a déjà été envoyée. Un administrateur doit l\'activer avant votre première connexion.';
+			Flight::redirect(JetonFormulaire::destination($jetonformulaire));
+			return;
+		}
 		$prenom=trim((string) Flight::request()->data->prenom);
 		$nom=trim((string) Flight::request()->data->nom);
 		$email=strtolower(trim((string) Flight::request()->data->email));
@@ -137,6 +145,10 @@ class AuthController {
 		$utilisateur=new UtilisateurModel($this->app->db());
 
 		$erreurs=[];
+		if ($etatjeton === 'inconnu') {
+			$erreurs['jeton']='Le formulaire a expiré. Vérifiez vos saisies puis envoyez à nouveau.';
+			$jetonformulaire=JetonFormulaire::creer();
+		}
 		if ($prenom === '') {
 			$erreurs['prenom']='Le prénom est obligatoire.';
 		}
@@ -161,7 +173,8 @@ class AuthController {
 		if (!empty($erreurs)) {
 			Flight::render('inscription',[
 				'erreurs' => $erreurs,
-				'valeurs' => ['prenom' => $prenom, 'nom' => $nom, 'email' => $email]
+				'valeurs' => ['prenom' => $prenom, 'nom' => $nom, 'email' => $email],
+				'jetonformulaire' => $jetonformulaire
 			]);
 			return;
 		}
@@ -174,6 +187,7 @@ class AuthController {
 		$journal=new JournalModel($this->app->db());
 		$journal->ajouter($id, 'creation', 'utilisateur', $id, $email, 'Inscription, en attente d\'activation');
 
+		JetonFormulaire::utiliser($jetonformulaire, '/connexion');
 		$_SESSION['succes']='Votre demande de compte a été envoyée. Un administrateur doit l\'activer avant votre première connexion.';
 		Flight::redirect('/connexion');
 	}

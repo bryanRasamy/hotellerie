@@ -27,8 +27,13 @@ $titre = $modification ? 'Modifier la chambre ' . $chambre['numero'] : 'Ajouter 
     <form method="post" action="<?= BASE_URL ?>/chambres<?= $modification ? '/' . $chambre['id'] : '' ?>" enctype="multipart/form-data" novalidate data-validate>
       <?php if ($modification) { ?>
       <input type="hidden" name="_method" value="PUT">
+      <?php } else { ?>
+      <input type="hidden" name="jeton_formulaire" value="<?= htmlspecialchars($jetonformulaire) ?>">
       <?php } ?>
-      <div class="alert alert-danger" role="alert" data-error-summary<?= empty($erreurs) ? ' hidden' : '' ?>>
+      <?php if (isset($erreurs['jeton'])) { ?>
+      <div class="alert alert-warning" role="alert"><i class="bi bi-clock-history"></i><div><?= htmlspecialchars($erreurs['jeton']) ?></div></div>
+      <?php } ?>
+      <div class="alert alert-danger" role="alert" data-error-summary<?= empty(array_diff_key($erreurs, ['jeton' => 1])) ? ' hidden' : '' ?>>
         <i class="bi bi-exclamation-octagon"></i>
         <div><span class="d-block fw-bold">Le formulaire contient <span data-error-count><?= count($erreurs) ?></span> erreur(s)</span>Corrigez les champs signalés en rouge.</div>
       </div>
