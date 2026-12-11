@@ -100,6 +100,7 @@ $libelleperiode = $moisfr[substr($periode, 5, 2)] . ' ' . substr($periode, 0, 4)
             <div>
               <h2 class="card-title" id="commandesDuJour">Commandes de la période</h2>
               <p class="small text-body-secondary mb-0"><?= count($reservations) ?> réservation<?= count($reservations) === 1 ? '' : 's' ?> enregistrée<?= count($reservations) === 1 ? '' : 's' ?></p>
+              <p class="small mb-0"><a href="<?= BASE_URL ?>/reservations?mois=<?= rawurlencode($periode) ?>">Réservations avec arrivée en <?= htmlspecialchars($libelleperiode) ?> : <?= (int) $totalarriveesperiode ?></a></p>
             </div>
           </div>
           <?php if (empty($reservations)) { ?>

@@ -146,16 +146,68 @@ Connecté avec reception@ (rôle utilisateur) : `GET /reservations/22/modifier` 
 | Commandes en attente | [x] | 2026-11-12 | ETU 2 |
 | Choix de la période | [x] | 2026-11-12 | ETU 2 |
 | Graphique d'évolution adapté à la donnée | [x] | 2026-11-12 | ETU 2 |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Totaux identiques à ceux des listes | [x] | 2026-11-12 | ETU 2 |
 
-**Calcul du bénéfice net estimé :** acomptes enregistrés sur les réservations créées aujourd'hui moins les charges enregistrées aujourd'hui. Les paiements ultérieurs ne sont pas suivis.
+**Calcul du bénéfice net estimé :** acomptes des réservations créées pendant le mois sélectionné moins les charges enregistrées pendant ce mois. Les paiements ultérieurs ne sont pas suivis.
 
-**Type de graphique choisi et justification :** …
+**Rapprochement des totaux :** le nombre de séjours avec arrivée pendant le mois reprend le filtre de la liste des réservations. Les commandes et acomptes restent calculés selon leur date d'enregistrement; les réservations en attente sont comptées globalement.
 
-**Requête SQL principale du tableau de bord (à coller) :**
+**Type de graphique choisi et justification :** graphique en barres des acomptes ou des charges par jour du mois sélectionné, selon la mesure choisie.
+
+**Requête SQL de synthèse des principaux totaux** (`:mois` au format `AAAA-MM`) :
 
 ```sql
-…
+WITH
+periode AS (
+    SELECT date(:mois || '-01') AS debut,
+           date(:mois || '-01', '+1 month') AS fin
+),
+commandes AS (
+    SELECT COUNT(*) AS total
+    FROM v_reservation_complete r
+    CROSS JOIN periode p
+    WHERE r.supprime_le IS NULL
+      AND r.date_reservation >= p.debut
+      AND r.date_reservation < p.fin
+),
+encaissements AS (
+    SELECT COALESCE(SUM(r.acompte), 0) AS total
+    FROM reservation r
+    CROSS JOIN periode p
+    WHERE r.supprime_le IS NULL
+      AND r.date_reservation >= p.debut
+      AND r.date_reservation < p.fin
+),
+charges AS (
+    SELECT COALESCE(SUM(c.montant), 0) AS total
+    FROM charge c
+    CROSS JOIN periode p
+    WHERE c.date_charge >= p.debut
+      AND c.date_charge < p.fin
+),
+arrivees AS (
+    SELECT COUNT(*) AS total
+    FROM v_reservation_complete r
+    WHERE r.supprime_le IS NULL
+      AND strftime('%Y-%m', r.date_arrivee) = :mois
+),
+reservations_en_attente AS (
+    SELECT COUNT(*) AS total
+    FROM v_reservation_complete r
+    WHERE r.supprime_le IS NULL
+      AND r.statut = 'en_attente'
+)
+SELECT commandes.total AS commandes_enregistrees,
+       encaissements.total AS acomptes,
+       charges.total AS charges,
+       encaissements.total - charges.total AS benefice_net_estime,
+       arrivees.total AS arrivees_du_mois,
+       reservations_en_attente.total AS reservations_en_attente
+FROM commandes
+CROSS JOIN encaissements
+CROSS JOIN charges
+CROSS JOIN arrivees
+CROSS JOIN reservations_en_attente;
 ```
 
 ---

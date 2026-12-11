@@ -100,7 +100,9 @@ class TableauDeBordController {
 		$charge=new ChargeModel($this->app->db());
 		$reservations=$reservation->getreservationsdumois($mois);
 		$filtresattente=['statut' => 'en_attente', 'q' => '', 'mois' => '', 'type' => ''];
+		$filtresarriveesperiode=['statut' => '', 'q' => '', 'mois' => $mois, 'type' => ''];
 		$totalattente=$reservation->compter($filtresattente);
+		$totalarriveesperiode=$reservation->compter($filtresarriveesperiode);
 		$encaissements=$reservation->getencaissementsdumois($mois);
 		$charges=$charge->getchargesdumois($mois);
 		$totalcharges=$charge->totaldumois($mois);
@@ -121,6 +123,7 @@ class TableauDeBordController {
 			'reservations' => $reservations,
 			'reservationsattente' => $reservation->lister($filtresattente, 'sejour', 'asc', 5, 0),
 			'totalattente' => $totalattente,
+			'totalarriveesperiode' => $totalarriveesperiode,
 			'periode' => $mois,
 			'joursgraphique' => $joursgraphique,
 			'acomptesgraphique' => $acomptesgraphique,
