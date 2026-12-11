@@ -229,20 +229,6 @@
         pw.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
         pw.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
       }
-      const sort = e.target.closest('.th-sort');
-      if (sort) {
-        e.preventDefault();
-        const icon = sort.querySelector('i');
-        const asc = sort.classList.contains('active') && icon.classList.contains('bi-arrow-up');
-        sort.closest('tr').querySelectorAll('.th-sort').forEach(function (s) {
-          s.classList.remove('active');
-          s.querySelector('i').className = 'bi bi-arrow-down-up';
-          s.closest('th').removeAttribute('aria-sort');
-        });
-        sort.classList.add('active');
-        icon.className = 'bi ' + (asc ? 'bi-arrow-down' : 'bi-arrow-up');
-        sort.closest('th').setAttribute('aria-sort', asc ? 'descending' : 'ascending');
-      }
       const chipBtn = e.target.closest('.chip button');
       if (chipBtn) {
         const chips = chipBtn.closest('.filter-chips');

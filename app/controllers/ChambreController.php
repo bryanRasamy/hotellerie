@@ -18,6 +18,13 @@ class ChambreController {
 	const TAILLE_MAX_PHOTO = 2 * 1024 * 1024;
 	const DOSSIER_PHOTOS = 'chambres';
 	const PAR_PAGE = 12;
+	const TRIS = [
+		'numero' => 'Trier par numéro',
+		'prix_asc' => 'Prix croissant',
+		'prix_desc' => 'Prix décroissant',
+		'capacite' => 'Capacité (la plus grande d\'abord)',
+		'nom' => 'Nom (A à Z)'
+	];
 	const PROCHAINES = 4;
 	const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
@@ -77,7 +84,11 @@ class ChambreController {
 
 	private function lirefiltres($requete) {
 		$texte=function ($valeur) { return is_string($valeur) ? $valeur : ''; };
-		$filtres=['arrivee' => '', 'depart' => '', 'personnes' => ''];
+		$filtres=['arrivee' => '', 'depart' => '', 'personnes' => '', 'tri' => ''];
+		$tri=$texte($requete->tri);
+		if (array_key_exists($tri, self::TRIS) && $tri !== 'numero') {
+			$filtres['tri']=$tri;
+		}
 		$personnes=filter_var($texte($requete->personnes), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => ReservationController::MAX_PERSONNES]]);
 		if ($personnes !== false) {
 			$filtres['personnes']=(string) $personnes;
@@ -122,6 +133,7 @@ class ChambreController {
 		Flight::render('chambres',[
 			'chambres' => $chambremodel->lister($filtres, self::PAR_PAGE, ($page - 1) * self::PAR_PAGE),
 			'types' => $chambremodel->gettypes(),
+			'tris' => self::TRIS,
 			'resume' => $chambremodel->compterchambres(),
 			'total' => $total,
 			'page' => $page,

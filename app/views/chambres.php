@@ -87,7 +87,12 @@ $disponibles = (int) $resume['disponibles'];
         <label class="visually-hidden" for="fStatut">Statut</label>
         <select class="form-select w-auto" id="fStatut"><option>Tous les statuts</option><option>Disponible</option><option>Occupée</option><option>Maintenance</option></select>
         <label class="visually-hidden" for="fTri">Trier par</label>
-        <select class="form-select w-auto" id="fTri"><option>Trier par numéro</option><option>Prix croissant</option><option>Prix décroissant</option><option>Capacité</option></select>
+        <select class="form-select w-auto" id="fTri" name="tri" data-auto-submit>
+          <?php foreach ($tris as $code => $libelle) { ?>
+          <?php $valeur = $code === 'numero' ? '' : $code; ?>
+          <option value="<?= $valeur ?>"<?= $filtres['tri'] === $valeur ? ' selected' : '' ?>><?= htmlspecialchars($libelle) ?></option>
+          <?php } ?>
+        </select>
         <div class="ms-auto d-flex gap-2">
           <div class="input-group input-group-sm w-auto">
             <span class="input-group-text"><i class="bi bi-calendar-range"></i></span>

@@ -44,6 +44,9 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/reservations/ajouter', [$reservation,'afficherajout']);
 		$router->post('/reservations', [$reservation,'ajouter']);
 		$router->get('/reservations/@id:[0-9]+', [$reservation,'detail']);
+		$router->get('/reservations/@id:[0-9]+/modifier', [$reservation,'affichermodification']);
+		$router->put('/reservations/@id:[0-9]+', [$reservation,'modifier']);
+		$router->put('/reservations/@id:[0-9]+/statut', [$reservation,'changerstatut']);
 
 		$client = new ClientController($app);
 		$router->get('/clients', [$client,'lister']);

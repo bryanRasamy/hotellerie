@@ -161,13 +161,22 @@
         }
 
         public function lister($filtres, $limite, $decalage){
+            $ordres=[
+                'numero' => 'numero ASC',
+                'prix_asc' => 'prix ASC, numero ASC',
+                'prix_desc' => 'prix DESC, numero ASC',
+                'capacite' => 'nbr_personne DESC, prix ASC, numero ASC',
+                'nom' => 'nom COLLATE NOCASE ASC, numero ASC'
+            ];
+            $ordre=$ordres[$filtres['tri']] ?? $ordres['numero'];
+
             [$where, $params]=$this->conditions($filtres);
             $stmt=$this->db->prepare("
                 SELECT id, numero, nom, prix, image, ouverte, maintenance, type, nbr_personne, superficie, description,
                        occupee, reservations_actives
                 FROM v_chambre_etat
                 WHERE $where
-                ORDER BY numero ASC
+                ORDER BY $ordre
                 LIMIT ? OFFSET ?
             ");
             $stmt->execute(array_merge($params, [$limite, $decalage]));
