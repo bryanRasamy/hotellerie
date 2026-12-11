@@ -240,10 +240,12 @@ CROSS JOIN reservations_en_attente;
 ## Étape 9 : Design finalisé
 
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
 - [x] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+
+**Vérification des composants :** les boutons utilisent les niveaux petit, standard et grand; les champs s'appuient sur les styles communs `form-control` et `form-select`; les listes utilisent des tableaux responsives homogènes. Le calendrier et le tableau de détail de réservation gardent leurs variantes compactes adaptées à leur contenu.
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
