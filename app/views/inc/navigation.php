@@ -1,7 +1,7 @@
 <?php
 $navniveau = (int) ($utilisateur['niveau'] ?? 0);
 $navinitiales = mb_strtoupper(mb_substr($utilisateur['prenom'] ?? '', 0, 1) . mb_substr($utilisateur['nom'] ?? '', 0, 1));
-$navaccueil = $navniveau >= 3 ? '/tableau-de-bord' : '/reservations';
+$navaccueil = \app\utils\Navigation::accueil($utilisateur);
 $actif = $actif ?? '';
 ?>
   <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-accent" href="#contenu">Aller au contenu</a>

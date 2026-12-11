@@ -34,12 +34,12 @@ if ($chambre['maintenance']) {
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?><?= !$utilisateur ? '/' : $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/chambres">Chambres</a></li><li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($chambre['nom']) ?></li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?><?= !$utilisateur ? '/' : $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL . htmlspecialchars(\app\utils\Navigation::liste('chambres')) ?>">Chambres</a></li><li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($chambre['nom']) ?></li></ol></nav>
         <h1 class="d-flex align-items-center gap-3"><span class="fob fob-lg <?= $fob ?>"><?= htmlspecialchars($chambre['numero']) ?></span><?= htmlspecialchars($chambre['nom']) ?></h1>
         <p><?= htmlspecialchars($chambre['type']) ?>, <?= $personnes ?><?= $chambre['superficie'] !== null ? ', ' . (int) $chambre['superficie'] . ' m²' : '' ?>, <?= $etage ?></p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <a href="<?= BASE_URL ?>/chambres" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
+        <a href="<?= BASE_URL . htmlspecialchars(\app\utils\Navigation::liste('chambres')) ?>" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
         <?php if ($gestionnaire) { ?>
         <a href="<?= BASE_URL ?>/chambres/<?= (int) $chambre['id'] ?>/modifier" class="btn btn-light"><i class="bi bi-pencil"></i>Modifier</a>
         <?php } ?>
@@ -108,24 +108,29 @@ if ($chambre['maintenance']) {
                 <tr>
                   <?php foreach ($semaine as $jour) {
                     $classe = '';
+                    $etats = [];
                     if ($jour['dansmois'] && $chambre['maintenance']) {
-                        $classe = 'bg-danger-subtle text-danger-emphasis';
+                        $classe = 'bg-danger-subtle text-danger-emphasis jour-maintenance';
+                        $etats[] = 'maintenance';
                     } elseif ($jour['dansmois'] && $jour['reservee']) {
                         $classe = 'text-bg-primary';
+                        $etats[] = 'réservée';
                     } elseif ($jour['aujourdhui']) {
                         $classe = 'text-body';
                     }
                     if ($jour['aujourdhui']) {
                         $classe .= ' border border-2 border-warning';
+                        array_unshift($etats, 'aujourd\'hui');
                     }
+                    $libelleetat = implode(', ', $etats);
                   ?>
-                  <td<?= $jour['dansmois'] ? '' : ' class="text-body-tertiary"' ?>><?php if ($classe !== '') { ?><span class="badge <?= $classe ?> w-100 py-2"><?= $jour['numero'] ?></span><?php } else { ?><?= $jour['numero'] ?><?php } ?></td>
+                  <td<?= $jour['dansmois'] ? '' : ' class="text-body-tertiary"' ?>><?php if ($classe !== '') { ?><span class="badge <?= $classe ?> w-100 py-2" title="<?= htmlspecialchars(ucfirst($libelleetat)) ?>"><?= $jour['numero'] ?><span class="visually-hidden"> : <?= htmlspecialchars($libelleetat) ?></span></span><?php } else { ?><?= $jour['numero'] ?><?php } ?></td>
                   <?php } ?>
                 </tr>
                 <?php } ?>
               </tbody>
             </table>
-            <div class="d-flex gap-3 small text-body-secondary mt-2"><span><span class="badge text-bg-primary">&nbsp;</span> Réservée</span><span><span class="badge bg-danger-subtle">&nbsp;</span> Maintenance</span><span><span class="badge border border-warning border-2 text-body">&nbsp;</span> Aujourd'hui</span></div>
+            <div class="d-flex gap-3 small text-body-secondary mt-2"><span><span class="badge text-bg-primary" aria-hidden="true">12</span> Réservée (case pleine)</span><span><span class="badge bg-danger-subtle text-danger-emphasis jour-maintenance" aria-hidden="true">12</span> Maintenance (chiffre barré)</span><span><span class="badge border border-warning border-2 text-body" aria-hidden="true">12</span> Aujourd'hui (case encadrée)</span></div>
             <div class="d-flex justify-content-between small mt-3 pt-3 border-top"><span class="text-muted">Taux d'occupation en <?= mb_strtolower(strtok($libellemois, ' ')) ?></span><strong><?= $taux ?> %</strong></div>
           </div>
         </div>

@@ -36,7 +36,7 @@ $actions = [
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/clients">Clients</a></li><li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($nomclient) ?></li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL . htmlspecialchars(\app\utils\Navigation::liste('clients')) ?>">Clients</a></li><li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($nomclient) ?></li></ol></nav>
         <div class="d-flex align-items-center gap-3 flex-wrap">
           <span class="avatar avatar-lg"><?= htmlspecialchars($initialesclient) ?></span>
           <div>
@@ -46,7 +46,7 @@ $actions = [
         </div>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <a href="<?= BASE_URL ?>/clients" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
+        <a href="<?= BASE_URL . htmlspecialchars(\app\utils\Navigation::liste('clients')) ?>" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
         <?php if ($gestionnaire) { ?>
         <form method="post" action="<?= BASE_URL ?>/clients/<?= (int) $c['id'] ?>">
           <input type="hidden" name="_method" value="DELETE">

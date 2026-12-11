@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\middlewares;
 
+use app\utils\Navigation;
 use flight\Engine;
 
 class RoleMiddleware
@@ -27,7 +28,7 @@ class RoleMiddleware
 		if ($utilisateur === null || $utilisateur['niveau'] < $this->niveau) {
 			$page = $this->app->view()->fetch('403', [
 				'utilisateur' => $utilisateur,
-				'accueil' => ($utilisateur['niveau'] ?? 0) >= self::ADMIN ? '/tableau-de-bord' : '/reservations'
+				'accueil' => Navigation::accueil($utilisateur)
 			]);
 			$this->app->halt(403, $page);
 		}

@@ -8,6 +8,7 @@ use app\models\JournalModel;
 use app\models\ReservationModel;
 use app\middlewares\RoleMiddleware;
 use app\utils\JetonFormulaire;
+use app\utils\Navigation;
 
 use Flight;
 use flight\Engine;
@@ -105,7 +106,7 @@ class ReservationController {
 		$utilisateur=$_SESSION['utilisateur'] ?? null;
 		$page=$this->app->view()->fetch('403', [
 			'utilisateur' => $utilisateur,
-			'accueil' => ($utilisateur['role'] ?? '') === 'utilisateur' ? '/reservations' : '/tableau-de-bord'
+			'accueil' => Navigation::accueil($utilisateur)
 		]);
 		$this->app->halt(403, $page);
 	}
@@ -306,6 +307,7 @@ class ReservationController {
 			'par' => $par === self::PAR_PAGE[0] ? '' : (string) $par,
 			'page' => $page === 1 ? '' : (string) $page
 		], function ($valeur) { return $valeur !== ''; });
+		Navigation::memoriser('reservations', $parametres);
 
 		Flight::render('reservations',[
 			'reservations' => $reservationmodel->lister($filtres, $tri, $sens, $par, ($page - 1) * $par),
@@ -595,6 +597,6 @@ class ReservationController {
 		$journal->ajouter($_SESSION['utilisateur']['id'], 'suppression', 'reservation', (int) $reservation['id'], $reservation['reference'], 'Déplacée dans la corbeille');
 
 		$_SESSION['succes']='La réservation ' . $reservation['reference'] . ' a été déplacée dans la corbeille.';
-		Flight::redirect('/reservations');
+		Flight::redirect(Navigation::liste('reservations'));
 	}
 }

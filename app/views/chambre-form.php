@@ -18,7 +18,7 @@ $titre = $modification ? 'Modifier la chambre ' . $chambre['numero'] : 'Ajouter 
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/chambres">Chambres</a></li><li class="breadcrumb-item active" aria-current="page"><?= $modification ? 'Modifier' : 'Ajouter' ?></li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL . htmlspecialchars(\app\utils\Navigation::liste('chambres')) ?>">Chambres</a></li><li class="breadcrumb-item active" aria-current="page"><?= $modification ? 'Modifier' : 'Ajouter' ?></li></ol></nav>
         <h1><?= htmlspecialchars($titre) ?></h1>
         <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
       </div>
@@ -104,7 +104,7 @@ $titre = $modification ? 'Modifier la chambre ' . $chambre['numero'] : 'Ajouter 
               </div>
             </div>
             <div class="card-footer d-flex justify-content-end gap-2 py-3">
-              <a href="<?= BASE_URL ?>/chambres" class="btn btn-light">Annuler</a>
+              <a href="<?= BASE_URL . htmlspecialchars(\app\utils\Navigation::liste('chambres')) ?>" class="btn btn-light">Annuler</a>
               <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i><?= $modification ? 'Enregistrer les modifications' : 'Enregistrer la chambre' ?></button>
             </div>
           </div>

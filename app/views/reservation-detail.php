@@ -20,15 +20,15 @@ $acompte = (int) $r['acompte'];
 $reste = max($montant - $acompte, 0);
 $annulee = $r['statut'] === 'annulee';
 if ($annulee) {
-    $paiement = ['Annulée', 'bg-danger-subtle text-danger-emphasis'];
+    $paiement = ['Annulée', 'bg-danger-subtle text-danger-emphasis', 'bi-x-circle'];
 } elseif ($montant > 0 && $acompte >= $montant) {
-    $paiement = ['Payée', 'bg-success-subtle text-success-emphasis'];
+    $paiement = ['Payée', 'bg-success-subtle text-success-emphasis', 'bi-check-circle'];
 } elseif ($acompte >= $montant * $tauxacompte && $acompte > 0) {
-    $paiement = ['Acompte versé', 'bg-warning-subtle text-warning-emphasis'];
+    $paiement = ['Acompte versé', 'bg-warning-subtle text-warning-emphasis', 'bi-hourglass-split'];
 } elseif ($acompte > 0) {
-    $paiement = ['Acompte partiel', 'bg-warning-subtle text-warning-emphasis'];
+    $paiement = ['Acompte partiel', 'bg-warning-subtle text-warning-emphasis', 'bi-exclamation-circle'];
 } else {
-    $paiement = ['Aucun acompte', 'bg-secondary-subtle text-secondary-emphasis'];
+    $paiement = ['Aucun acompte', 'bg-secondary-subtle text-secondary-emphasis', 'bi-dash-circle'];
 }
 $actions = [
     'creation' => ['Réservation créée', ''],
@@ -54,7 +54,7 @@ $actions = [
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/reservations">Réservations</a></li><li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($r['reference']) ?></li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL . htmlspecialchars(\app\utils\Navigation::liste('reservations')) ?>">Réservations</a></li><li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($r['reference']) ?></li></ol></nav>
         <div class="d-flex align-items-center gap-3 flex-wrap">
           <h1><?= htmlspecialchars($r['reference']) ?></h1>
           <span class="badge <?= $statut['classe'] ?>"><i class="bi <?= $statut['icone'] ?>"></i><?= $statut['libelle'] ?></span>
@@ -62,7 +62,7 @@ $actions = [
         <p>Créée le <?= $dateheure($r['date_reservation']) ?> par <?= htmlspecialchars($employe) ?><?= $r['modifie_le'] ? ', modifiée le ' . $dateheure($r['modifie_le']) : '' ?></p>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <a href="<?= BASE_URL ?>/reservations" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour à la liste</a>
+        <a href="<?= BASE_URL . htmlspecialchars(\app\utils\Navigation::liste('reservations')) ?>" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour à la liste</a>
         <?php if ($modifiable) { ?>
         <a href="<?= BASE_URL ?>/reservations/<?= (int) $r['id'] ?>/modifier" class="btn btn-light"><i class="bi bi-pencil"></i>Modifier</a>
         <?php } ?>
@@ -181,7 +181,7 @@ $actions = [
           </div>
         </div>
         <div class="card mb-4">
-          <div class="card-header"><h2 class="card-title">Paiement</h2><span class="badge <?= $paiement[1] ?>"><?= $paiement[0] ?></span></div>
+          <div class="card-header"><h2 class="card-title">Paiement</h2><span class="badge <?= $paiement[1] ?>"><i class="bi <?= $paiement[2] ?>"></i><?= $paiement[0] ?></span></div>
           <div class="card-body">
             <div class="d-flex justify-content-between py-1"><span>Total du séjour</span><strong class="tabular"><?= $ar($montant) ?></strong></div>
             <div class="d-flex justify-content-between py-1"><span>Acompte reçu</span><span class="tabular<?= $acompte > 0 ? ' text-success' : '' ?>"><?= $acompte > 0 ? '− ' : '' ?><?= $ar($acompte) ?></span></div>

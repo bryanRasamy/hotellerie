@@ -11,11 +11,11 @@
 </head>
 <body>
   <?php $actif = 'clients'; include __DIR__ . '/inc/navigation.php'; ?>
-  <?php $annuler = ($valeurs['retour'] ?? '') === 'reservation' ? '/reservations/ajouter' : '/clients'; ?>
+  <?php $annuler = ($valeurs['retour'] ?? '') === 'reservation' ? '/reservations/ajouter' : \app\utils\Navigation::liste('clients'); ?>
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/clients">Clients</a></li><li class="breadcrumb-item active" aria-current="page">Nouveau client</li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL . htmlspecialchars(\app\utils\Navigation::liste('clients')) ?>">Clients</a></li><li class="breadcrumb-item active" aria-current="page">Nouveau client</li></ol></nav>
         <h1>Nouveau client</h1>
         <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
       </div>
@@ -141,7 +141,7 @@
         </div>
       </div>
       <div class="card-footer d-flex justify-content-end gap-2 py-3">
-        <a href="<?= BASE_URL . $annuler ?>" class="btn btn-light">Annuler</a>
+        <a href="<?= BASE_URL . htmlspecialchars($annuler) ?>" class="btn btn-light">Annuler</a>
         <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i>Enregistrer le client</button>
       </div>
     </form>

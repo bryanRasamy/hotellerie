@@ -7,6 +7,7 @@ use app\models\JournalModel;
 use app\models\ReservationModel;
 use app\middlewares\RoleMiddleware;
 use app\utils\JetonFormulaire;
+use app\utils\Navigation;
 
 use Flight;
 use flight\Engine;
@@ -106,6 +107,7 @@ class ClientController {
 			'par' => $par === self::PAR_PAGE[0] ? '' : (string) $par,
 			'page' => $page === 1 ? '' : (string) $page
 		], function ($valeur) { return $valeur !== ''; });
+		Navigation::memoriser('clients', $parametres);
 
 		Flight::render('clients',[
 			'clients' => $clientmodel->lister($filtres, $tri, $sens, $par, ($page - 1) * $par),
@@ -180,7 +182,7 @@ class ClientController {
 		$journal->ajouter($_SESSION['utilisateur']['id'], 'suppression', 'client', (int) $client['id'], $nomclient, 'Déplacé dans la corbeille');
 
 		$_SESSION['succes']=$nomclient . ' a été déplacé dans la corbeille. Ses réservations passées sont conservées.';
-		Flight::redirect('/clients');
+		Flight::redirect(Navigation::liste('clients'));
 	}
 
 	public function afficherajout() {

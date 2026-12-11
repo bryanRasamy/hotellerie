@@ -20,7 +20,9 @@
         <h1>La chambre 404 n'existe pas.</h1>
         <p class="text-body-secondary">L'adresse <code><?= htmlspecialchars($adresse) ?></code> ne correspond à aucune page. Elle a peut-être été déplacée ou supprimée.</p>
         <div class="d-flex flex-wrap gap-2 mt-4">
-          <a href="javascript:history.back()" class="btn btn-light"><i class="bi bi-arrow-left"></i>Page précédente</a>
+          <?php if ($precedente !== '') { ?>
+          <a href="<?= BASE_URL . htmlspecialchars($precedente) ?>" class="btn btn-light"><i class="bi bi-arrow-left"></i>Page précédente</a>
+          <?php } ?>
           <a href="<?= BASE_URL . $accueil ?>" class="btn btn-primary"><i class="bi bi-house"></i>Retour à l'accueil</a>
         </div>
         <?php if ($utilisateur !== null) { ?>

@@ -138,3 +138,5 @@ a.cell-main:hover { color: var(--h-violet-dark); text-decoration: underline; }
 .fob-xl { width: 180px; height: 240px; padding-bottom: 48px; border-radius: 32px 32px 64px 64px; font-size: 4.5rem; letter-spacing: -.04em; }
 .fob-xl::before { top: 24px; width: 30px; height: 30px; margin-left: -15px; background: var(--h-mist); }
 .table-responsive > .table { white-space: nowrap; }
+.invalid-feedback::before, .message-erreur::before { font-family: "bootstrap-icons"; content: "\f333"; margin-right: .3rem; vertical-align: -.125em; }
+.jour-maintenance { text-decoration: line-through; }

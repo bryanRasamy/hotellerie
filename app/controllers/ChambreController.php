@@ -6,6 +6,7 @@ use app\middlewares\RoleMiddleware;
 use app\models\ChambreModel;
 use app\models\JournalModel;
 use app\utils\JetonFormulaire;
+use app\utils\Navigation;
 
 use Flight;
 use flight\Engine;
@@ -146,6 +147,7 @@ class ChambreController {
 		$pages=max(1, (int) ceil($total / self::PAR_PAGE));
 		$page=filter_var(is_string($requete->page) ? $requete->page : '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
 		$page=min($page, $pages);
+		Navigation::memoriser('chambres', $filtres + ['page' => $page === 1 ? '' : (string) $page]);
 
 		Flight::render('chambres',[
 			'chambres' => $chambremodel->lister($filtres, self::PAR_PAGE, ($page - 1) * self::PAR_PAGE),
@@ -214,7 +216,7 @@ class ChambreController {
 	public function supprimer($id) {
 		if (!$this->jetonvalide(Flight::request()->data->jeton)) {
 			$_SESSION['erreur']='La demande a expiré. Réessayez la suppression.';
-			Flight::redirect('/chambres');
+			Flight::redirect(Navigation::liste('chambres'));
 			return;
 		}
 
@@ -227,7 +229,7 @@ class ChambreController {
 
 		if ((int) $chambre['reservations_actives'] > 0 || !$chambremodel->supprimer((int) $chambre['id'], $_SESSION['utilisateur']['id'])) {
 			$_SESSION['erreur']='La chambre ' . $chambre['numero'] . ' « ' . $chambre['nom'] . ' » ne peut pas être supprimée : des réservations en cours ou à venir l\'utilisent. Déplacez-les ou annulez-les d\'abord.';
-			Flight::redirect('/chambres');
+			Flight::redirect(Navigation::liste('chambres'));
 			return;
 		}
 
@@ -235,7 +237,7 @@ class ChambreController {
 		$journal->ajouter($_SESSION['utilisateur']['id'], 'suppression', 'chambre', (int) $chambre['id'], $chambre['numero'] . ' ' . $chambre['nom'], 'Déplacée dans la corbeille');
 
 		$_SESSION['succes']='La chambre ' . $chambre['numero'] . ' « ' . $chambre['nom'] . ' » a été déplacée dans la corbeille.';
-		Flight::redirect('/chambres');
+		Flight::redirect(Navigation::liste('chambres'));
 	}
 
 	private function entier($valeur, $min, $max) {
@@ -448,9 +450,9 @@ class ChambreController {
 		$journal=new JournalModel($this->app->db());
 		$journal->ajouter($_SESSION['utilisateur']['id'], 'creation', 'chambre', $id, $valeurs['numero'] . ' ' . $valeurs['nom']);
 
-		JetonFormulaire::utiliser($jetonformulaire, '/chambres');
+		JetonFormulaire::utiliser($jetonformulaire, Navigation::liste('chambres'));
 		$_SESSION['succes']='La chambre ' . $valeurs['numero'] . ' « ' . $valeurs['nom'] . ' » a été ajoutée.';
-		Flight::redirect('/chambres');
+		Flight::redirect(Navigation::liste('chambres'));
 	}
 
 	public function affichermodification($id) {
@@ -508,7 +510,7 @@ class ChambreController {
 
 		if (empty($champs)) {
 			$_SESSION['succes']='Aucune modification : la chambre ' . $valeurs['numero'] . ' est restée identique.';
-			Flight::redirect('/chambres');
+			Flight::redirect(Navigation::liste('chambres'));
 			return;
 		}
 
@@ -536,6 +538,6 @@ class ChambreController {
 		$journal->ajouter($_SESSION['utilisateur']['id'], 'modification', 'chambre', (int) $chambre['id'], $valeurs['numero'] . ' ' . $valeurs['nom'], implode(' ; ', $champs));
 
 		$_SESSION['succes']='La chambre ' . $valeurs['numero'] . ' « ' . $valeurs['nom'] . ' » a été modifiée.';
-		Flight::redirect('/chambres');
+		Flight::redirect(Navigation::liste('chambres'));
 	}
 }

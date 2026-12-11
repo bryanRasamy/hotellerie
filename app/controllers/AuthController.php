@@ -9,7 +9,6 @@ use app\utils\JetonFormulaire;
 
 use Flight;
 use flight\Engine;
-use Tracy\Debugger;
 
 class AuthController {
 
@@ -210,7 +209,7 @@ class AuthController {
 			$jeton->invaliderjetons($compte['id'], 'reinitialisation');
 			$valeur=$jeton->creer($compte['id'], 'reinitialisation', self::MINUTES_LIEN_REINITIALISATION, $email);
 
-			if (!Debugger::$productionMode) {
+			if ($this->app->get('demo')) {
 				$lien=BASE_URL . '/reinitialiser/' . $valeur;
 			}
 		}
