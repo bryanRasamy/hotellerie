@@ -1,5 +1,7 @@
 <?php
 $ar = function ($montant) { return number_format((int) $montant, 0, ',', ' ') . ' Ar'; };
+$moisfr = ['01' => 'janvier', '02' => 'février', '03' => 'mars', '04' => 'avril', '05' => 'mai', '06' => 'juin', '07' => 'juillet', '08' => 'août', '09' => 'septembre', '10' => 'octobre', '11' => 'novembre', '12' => 'décembre'];
+$libelleperiode = $moisfr[substr($periode, 5, 2)] . ' ' . substr($periode, 0, 4);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -18,10 +20,16 @@ $ar = function ($montant) { return number_format((int) $montant, 0, ',', ' ') . 
     <div class="page-header">
       <div>
         <h1>Tableau de bord</h1>
-        <p>Les commandes enregistrées aujourd'hui, le <?= htmlspecialchars($aujourdhui) ?>.</p>
+        <p>Indicateurs de la période : <?= htmlspecialchars($libelleperiode) ?>.</p>
       </div>
       <a href="<?= BASE_URL ?>/reservations" class="btn btn-light">Toutes les réservations</a>
     </div>
+
+    <form class="d-flex flex-wrap gap-2 align-items-center mb-4" method="get" action="<?= BASE_URL ?>/tableau-de-bord">
+      <label class="form-label mb-0" for="periode">Choisir une période</label>
+      <input class="form-control w-auto" type="month" id="periode" name="mois" value="<?= htmlspecialchars($periode) ?>" required>
+      <button class="btn btn-light" type="submit"><i class="bi bi-calendar3"></i>Afficher</button>
+    </form>
 
     <?php if ($succes) { ?>
     <div class="alert alert-success" role="status"><i class="bi bi-check-circle"></i><div><?= htmlspecialchars($succes) ?></div></div>
@@ -36,19 +44,19 @@ $ar = function ($montant) { return number_format((int) $montant, 0, ',', ' ') . 
     <div class="row g-3 mb-4">
       <div class="col-6 col-xl-3">
         <div class="card h-100"><div class="card-body">
-          <div class="small text-body-secondary">Acomptes enregistrés aujourd'hui</div>
+          <div class="small text-body-secondary">Acomptes de la période</div>
           <div class="h2 mb-0"><?= $ar($encaissements) ?></div>
         </div></div>
       </div>
       <div class="col-6 col-xl-3">
         <div class="card h-100"><div class="card-body">
-          <div class="small text-body-secondary">Charges du jour</div>
+          <div class="small text-body-secondary">Charges de la période</div>
           <div class="h2 mb-0"><?= $ar($totalcharges) ?></div>
         </div></div>
       </div>
       <div class="col-6 col-xl-3">
         <div class="card h-100"><div class="card-body">
-          <div class="small text-body-secondary">Bénéfice net estimé aujourd'hui</div>
+          <div class="small text-body-secondary">Bénéfice net estimé de la période</div>
           <div class="h2 mb-0<?= $benefice < 0 ? ' text-danger' : ' text-success' ?>"><?= $ar($benefice) ?></div>
         </div></div>
       </div>
@@ -60,22 +68,22 @@ $ar = function ($montant) { return number_format((int) $montant, 0, ',', ' ') . 
         </div></div>
       </div>
     </div>
-    <p class="small text-body-secondary">Calcul : acomptes enregistrés lors des réservations créées aujourd'hui, moins les charges saisies aujourd'hui. Les paiements ultérieurs ne sont pas suivis dans l'application.</p>
+    <p class="small text-body-secondary">Calcul : acomptes des réservations créées pendant cette période, moins les charges saisies pendant cette période. Les paiements ultérieurs ne sont pas suivis dans l'application. Le compteur des réservations en attente reste global.</p>
 
     <div class="row g-4">
       <div class="col-xl-8">
         <section class="card overflow-hidden" aria-labelledby="commandesDuJour">
           <div class="card-header">
             <div>
-              <h2 class="card-title" id="commandesDuJour">Commandes du jour</h2>
+              <h2 class="card-title" id="commandesDuJour">Commandes de la période</h2>
               <p class="small text-body-secondary mb-0"><?= count($reservations) ?> réservation<?= count($reservations) === 1 ? '' : 's' ?> enregistrée<?= count($reservations) === 1 ? '' : 's' ?></p>
             </div>
           </div>
           <?php if (empty($reservations)) { ?>
           <div class="empty-state">
             <span class="fob fob-lg fob-libre"><i class="bi bi-calendar-check"></i></span>
-            <h2 class="h3">Aucune commande aujourd'hui</h2>
-            <p>Aucune réservation n'a été enregistrée à cette date.</p>
+            <h2 class="h3">Aucune commande pour cette période</h2>
+            <p>Aucune réservation n'a été enregistrée pendant cette période.</p>
           </div>
           <?php } else { ?>
           <div class="table-responsive">
@@ -109,6 +117,7 @@ $ar = function ($montant) { return number_format((int) $montant, 0, ',', ' ') . 
       <div class="col-xl-4">
         <form class="card mb-4" method="post" action="<?= BASE_URL ?>/tableau-de-bord/charges" novalidate>
           <input type="hidden" name="jeton" value="<?= htmlspecialchars($jeton) ?>">
+          <input type="hidden" name="mois" value="<?= htmlspecialchars($periode) ?>">
           <div class="card-header"><h2 class="card-title">Enregistrer une charge</h2></div>
           <div class="card-body">
             <div class="mb-3">
@@ -126,9 +135,9 @@ $ar = function ($montant) { return number_format((int) $montant, 0, ',', ' ') . 
         </form>
 
         <section class="card" aria-labelledby="chargesDuJour">
-          <div class="card-header"><h2 class="card-title" id="chargesDuJour">Charges enregistrées aujourd'hui</h2></div>
+          <div class="card-header"><h2 class="card-title" id="chargesDuJour">Charges enregistrées pendant la période</h2></div>
           <?php if (empty($charges)) { ?>
-          <div class="card-body"><p class="small text-body-secondary mb-0">Aucune charge enregistrée aujourd'hui.</p></div>
+          <div class="card-body"><p class="small text-body-secondary mb-0">Aucune charge enregistrée pendant cette période.</p></div>
           <?php } else { ?>
           <ul class="list-group list-group-flush">
             <?php foreach ($charges as $charge) { ?>

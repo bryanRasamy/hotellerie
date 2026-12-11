@@ -160,12 +160,46 @@
             return $stmt->fetchAll();
         }
 
+        private function bornesdumois($mois){
+            $debut=\DateTimeImmutable::createFromFormat('!Y-m', $mois);
+            if (!$debut || $debut->format('Y-m') !== $mois) {
+                throw new \InvalidArgumentException('Le mois doit être au format AAAA-MM.');
+            }
+
+            return [$debut->format('Y-m-d'), $debut->modify('+1 month')->format('Y-m-d')];
+        }
+
+        public function getreservationsdumois($mois){
+            [$debut, $fin]=$this->bornesdumois($mois);
+            $stmt=$this->db->prepare("
+                SELECT id, reference, date_reservation, statut, client_nom, client_prenom, montant
+                FROM v_reservation_complete
+                WHERE supprime_le IS NULL AND date_reservation >= ? AND date_reservation < ?
+                ORDER BY date_reservation DESC, id DESC
+            ");
+            $stmt->execute([$debut, $fin]);
+
+            return $stmt->fetchAll();
+        }
+
         public function getencaissementsdujour(){
             $stmt=$this->db->query("
                 SELECT COALESCE(SUM(acompte), 0) AS total
                 FROM reservation
                 WHERE supprime_le IS NULL AND date(date_reservation) = date('now')
             ");
+
+            return (int) $stmt->fetch()['total'];
+        }
+
+        public function getencaissementsdumois($mois){
+            [$debut, $fin]=$this->bornesdumois($mois);
+            $stmt=$this->db->prepare("
+                SELECT COALESCE(SUM(acompte), 0) AS total
+                FROM reservation
+                WHERE supprime_le IS NULL AND date_reservation >= ? AND date_reservation < ?
+            ");
+            $stmt->execute([$debut, $fin]);
 
             return (int) $stmt->fetch()['total'];
         }
