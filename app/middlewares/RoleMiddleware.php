@@ -27,7 +27,7 @@ class RoleMiddleware
 		if ($utilisateur === null || $utilisateur['niveau'] < $this->niveau) {
 			$page = $this->app->view()->fetch('403', [
 				'utilisateur' => $utilisateur,
-				'accueil' => ($utilisateur['role'] ?? '') === 'utilisateur' ? '/reservations' : '/tableau-de-bord'
+				'accueil' => ($utilisateur['niveau'] ?? 0) >= self::ADMIN ? '/tableau-de-bord' : '/reservations'
 			]);
 			$this->app->halt(403, $page);
 		}

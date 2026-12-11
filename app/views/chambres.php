@@ -42,7 +42,7 @@ $disponibles = (int) $resume['disponibles'];
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?><?= !$utilisateur ? '/' : ($gestionnaire ? '/tableau-de-bord' : '/reservations') ?>">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Chambres</li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?><?= !$utilisateur ? '/' : $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Chambres</li></ol></nav>
         <h1>Chambres</h1>
         <p><?= (int) $resume['total'] ?> chambre<?= $resume['total'] > 1 ? 's' : '' ?>, dont <?= $disponibles ?> disponible<?= $disponibles > 1 ? 's' : '' ?> ce soir</p>
       </div>

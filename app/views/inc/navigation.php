@@ -1,16 +1,17 @@
 <?php
 $navniveau = (int) ($utilisateur['niveau'] ?? 0);
 $navinitiales = mb_strtoupper(mb_substr($utilisateur['prenom'] ?? '', 0, 1) . mb_substr($utilisateur['nom'] ?? '', 0, 1));
+$navaccueil = $navniveau >= 3 ? '/tableau-de-bord' : '/reservations';
 $actif = $actif ?? '';
 ?>
   <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-accent" href="#contenu">Aller au contenu</a>
   <nav class="navbar navbar-expand-lg app-nav sticky-top" aria-label="Menu principal">
     <div class="container-xl">
-      <a class="navbar-brand logo" href="<?= BASE_URL . ($navniveau >= 2 ? '/tableau-de-bord' : '/reservations') ?>"><span class="logo-fob">R</span><span class="logo-name">Ravinala</span></a>
+      <a class="navbar-brand logo" href="<?= BASE_URL . $navaccueil ?>"><span class="logo-fob">R</span><span class="logo-name">Ravinala</span></a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><i class="bi bi-list fs-2"></i></button>
       <div class="collapse navbar-collapse" id="menu">
         <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
-          <?php if ($navniveau >= 2) { ?>
+          <?php if ($navniveau >= 3) { ?>
           <li class="nav-item"><a class="nav-link<?= $actif === 'tableau-de-bord' ? ' active' : '' ?>" href="<?= BASE_URL ?>/tableau-de-bord">Tableau de bord</a></li>
           <?php } ?>
           <li class="nav-item"><a class="nav-link<?= $actif === 'reservations' ? ' active' : '' ?>" href="<?= BASE_URL ?>/reservations">Réservations</a></li>

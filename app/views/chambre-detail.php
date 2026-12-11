@@ -34,7 +34,7 @@ if ($chambre['maintenance']) {
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?><?= !$utilisateur ? '/' : ($gestionnaire ? '/tableau-de-bord' : '/reservations') ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/chambres">Chambres</a></li><li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($chambre['nom']) ?></li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?><?= !$utilisateur ? '/' : $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/chambres">Chambres</a></li><li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($chambre['nom']) ?></li></ol></nav>
         <h1 class="d-flex align-items-center gap-3"><span class="fob fob-lg <?= $fob ?>"><?= htmlspecialchars($chambre['numero']) ?></span><?= htmlspecialchars($chambre['nom']) ?></h1>
         <p><?= htmlspecialchars($chambre['type']) ?>, <?= $personnes ?><?= $chambre['superficie'] !== null ? ', ' . (int) $chambre['superficie'] . ' m²' : '' ?>, <?= $etage ?></p>
       </div>

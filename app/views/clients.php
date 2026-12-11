@@ -52,7 +52,7 @@ $nouveaux = (int) $resume['nouveaux'];
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/tableau-de-bord">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Clients</li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Clients</li></ol></nav>
         <h1>Clients</h1>
         <p><?= (int) $resume['total'] ?> client<?= $resume['total'] > 1 ? 's' : '' ?><?= $nouveaux > 0 ? ', dont ' . $nouveaux . ' nouveau' . ($nouveaux > 1 ? 'x' : '') . ' ce mois-ci' : '' ?></p>
       </div>

@@ -6,7 +6,9 @@ use app\controllers\ChambreController;
 use app\controllers\ClientController;
 use app\controllers\CorbeilleController;
 use app\controllers\ErreurController;
+use app\controllers\ProfilController;
 use app\controllers\ReservationController;
+use app\controllers\TableauDeBordController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -40,6 +42,12 @@ $router->group('', function(Router $router) use ($app) {
 	$router->group('', function(Router $router) use ($app, $auth, $chambre) {
 		$router->post('/deconnexion', [$auth,'deconnexion']);
 
+		$profil = new ProfilController($app);
+		$router->get('/profil', [$profil,'afficher']);
+		$router->post('/profil', [$profil,'modifier']);
+		$router->post('/profil/email', [$profil,'modifieremail']);
+		$router->post('/profil/mot-de-passe', [$profil,'changermotdepasse']);
+
 		$reservation = new ReservationController($app);
 		$router->get('/reservations', [$reservation,'lister']);
 		$router->get('/reservations/ajouter', [$reservation,'afficherajout']);
@@ -69,6 +77,10 @@ $router->group('', function(Router $router) use ($app) {
 			$router->put('/corbeille/@entite:[a-z]+/@id:[0-9]+', [$corbeille,'restaurer']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE) ]);
 
+		$router->group('', function(Router $router) use ($app) {
+			$tableaudebord = new TableauDeBordController($app);
+			$router->get('/tableau-de-bord', [$tableaudebord,'afficher']);
+			$router->post('/tableau-de-bord/charges', [$tableaudebord,'ajoutercharge']);
 		$router->group('', function(Router $router) use ($corbeille) {
 			$router->delete('/corbeille/@entite:[a-z]+/@id:[0-9]+', [$corbeille,'supprimerdefinitivement']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::ADMIN) ]);
