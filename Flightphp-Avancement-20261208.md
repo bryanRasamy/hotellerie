@@ -251,6 +251,8 @@ CROSS JOIN reservations_en_attente;
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
+-
+
 …
 
 ---
