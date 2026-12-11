@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\ClientModel;
 use app\models\JournalModel;
 use app\models\ReservationModel;
+use app\middlewares\RoleMiddleware;
 use app\utils\JetonFormulaire;
 
 use Flight;
@@ -28,10 +29,25 @@ class ClientController {
 		$this->app = $app;
 	}
 
-	private function lireflash() {
-		$message=$_SESSION['succes'] ?? null;
-		unset($_SESSION['succes']);
+	private function lireflash($cle = 'succes') {
+		$message=$_SESSION[$cle] ?? null;
+		unset($_SESSION[$cle]);
 		return $message;
+	}
+
+	private function gestionnaire() {
+		return ($_SESSION['utilisateur']['niveau'] ?? 0) >= RoleMiddleware::GESTIONNAIRE;
+	}
+
+	private function jetoncsrf() {
+		if (empty($_SESSION['jeton_csrf'])) {
+			$_SESSION['jeton_csrf']=bin2hex(random_bytes(32));
+		}
+		return $_SESSION['jeton_csrf'];
+	}
+
+	private function jetonvalide($jeton) {
+		return is_string($jeton) && !empty($_SESSION['jeton_csrf']) && hash_equals($_SESSION['jeton_csrf'], $jeton);
 	}
 
 	private function masquerpiece($numero) {
@@ -130,8 +146,41 @@ class ClientController {
 			'reservations' => $reservationmodel->getreservationsclient((int) $client['id']),
 			'historique' => $journal->gethistorique('client', (int) $client['id']),
 			'statuts' => ReservationController::STATUTS,
-			'succes' => $this->lireflash()
+			'reservationsactives' => $clientmodel->compterreservationsactives((int) $client['id']),
+			'gestionnaire' => $this->gestionnaire(),
+			'jeton' => $this->gestionnaire() ? $this->jetoncsrf() : '',
+			'succes' => $this->lireflash(),
+			'erreur' => $this->lireflash('erreur')
 		]);
+	}
+
+	public function supprimer($id) {
+		$clientmodel=new ClientModel($this->app->db());
+		$client=$clientmodel->getclient((int) $id);
+		if (!$client) {
+			Flight::notFound();
+			return;
+		}
+
+		$nomclient=trim($client['prenom'] . ' ' . $client['nom']);
+		if (!$this->jetonvalide(Flight::request()->data->jeton)) {
+			$_SESSION['erreur']='La demande a expiré. Réessayez la suppression.';
+			Flight::redirect('/clients/' . $client['id']);
+			return;
+		}
+
+		if (!$clientmodel->supprimer((int) $client['id'], $_SESSION['utilisateur']['id'])) {
+			$actives=$clientmodel->compterreservationsactives((int) $client['id']);
+			$_SESSION['erreur']=$nomclient . ' ne peut pas être supprimé : ' . $actives . ' réservation' . ($actives > 1 ? 's' : '') . ' en attente, confirmée' . ($actives > 1 ? 's' : '') . ' ou en cours. Terminez-les ou annulez-les d\'abord.';
+			Flight::redirect('/clients/' . $client['id']);
+			return;
+		}
+
+		$journal=new JournalModel($this->app->db());
+		$journal->ajouter($_SESSION['utilisateur']['id'], 'suppression', 'client', (int) $client['id'], $nomclient, 'Déplacé dans la corbeille');
+
+		$_SESSION['succes']=$nomclient . ' a été déplacé dans la corbeille. Ses réservations passées sont conservées.';
+		Flight::redirect('/clients');
 	}
 
 	public function afficherajout() {

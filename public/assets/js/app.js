@@ -92,7 +92,7 @@
         ? 'Ce(tte) ' + type + ' ne peut pas être supprimé(e) pour le moment.'
         : definitive
           ? 'Cette suppression est définitive : l\'' + type + ' ne pourra plus être restauré(e).'
-          : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Vous pourrez le/la restaurer pendant 30 jours.';
+          : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Un gestionnaire pourra le/la restaurer.';
       const linked = modalEl.querySelector('[data-cd-linked]');
       const linkedText = btn.getAttribute('data-linked');
       linked.hidden = !linkedText;

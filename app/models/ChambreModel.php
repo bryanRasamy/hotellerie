@@ -267,4 +267,49 @@
                 throw $e;
             }
         }
+
+        public function getchambresupprimee($id){
+            $stmt=$this->db->prepare("
+                SELECT id, numero, nom, image, type, type_supprime_le
+                FROM v_chambre_detail
+                WHERE id = ? AND supprime_le IS NOT NULL
+            ");
+            $stmt->execute([$id]);
+
+            return $stmt->fetch();
+        }
+
+        public function restaurer($id){
+            $stmt=$this->db->prepare("
+                UPDATE chambre
+                SET supprime_le = NULL, supprime_par = NULL
+                WHERE id = ? AND supprime_le IS NOT NULL
+                      AND NOT EXISTS (
+                          SELECT 1 FROM chambre c2
+                          WHERE c2.supprime_le IS NULL AND (c2.numero = chambre.numero OR LOWER(c2.nom) = LOWER(chambre.nom))
+                      )
+                      AND id IN (SELECT id FROM v_chambre_detail WHERE type_supprime_le IS NULL)
+            ");
+            $stmt->execute([$id]);
+
+            return $stmt->rowCount() > 0;
+        }
+
+        public function compterlignesreservation($id){
+            $stmt=$this->db->prepare("SELECT COUNT(*) AS total FROM detail_reservation WHERE id_chambre = ?");
+            $stmt->execute([$id]);
+
+            return (int) $stmt->fetch()['total'];
+        }
+
+        public function supprimerdefinitivement($id){
+            $stmt=$this->db->prepare("
+                DELETE FROM chambre
+                WHERE id = ? AND supprime_le IS NOT NULL
+                      AND NOT EXISTS (SELECT 1 FROM detail_reservation dr WHERE dr.id_chambre = chambre.id)
+            ");
+            $stmt->execute([$id]);
+
+            return $stmt->rowCount() > 0;
+        }
     }

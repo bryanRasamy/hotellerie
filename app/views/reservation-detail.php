@@ -66,6 +66,13 @@ $actions = [
         <?php if ($modifiable) { ?>
         <a href="<?= BASE_URL ?>/reservations/<?= (int) $r['id'] ?>/modifier" class="btn btn-light"><i class="bi bi-pencil"></i>Modifier</a>
         <?php } ?>
+        <?php if ($supprimable) { ?>
+        <form method="post" action="<?= BASE_URL ?>/reservations/<?= (int) $r['id'] ?>">
+          <input type="hidden" name="_method" value="DELETE">
+          <input type="hidden" name="jeton" value="<?= htmlspecialchars($jeton) ?>">
+          <button class="btn btn-outline-danger" type="button" data-confirm-delete data-type="réservation" data-name="<?= htmlspecialchars($r['reference']) ?>" data-linked="Les chambres et les prix de la réservation restent enregistrés avec elle."><i class="bi bi-trash3"></i>Supprimer</button>
+        </form>
+        <?php } ?>
         <?php foreach ($actionsstatut as $code => $a) { ?>
         <?php if ($code === 'annulee') { ?>
         <button type="button" class="btn <?= $a['classe'] ?>" data-bs-toggle="modal" data-bs-target="#confirmAnnulation"><i class="bi <?= $a['icone'] ?>"></i><?= $a['libelle'] ?></button>
@@ -160,7 +167,7 @@ $actions = [
 
       <div class="col-xl-4">
         <div class="card mb-4">
-          <div class="card-header"><h2 class="card-title">Client</h2><a href="<?= BASE_URL ?>/clients/<?= $r['id_client'] ?>" class="small">Voir la fiche</a></div>
+          <div class="card-header"><h2 class="card-title">Client</h2><?php if ($r['client_supprime_le'] === null) { ?><a href="<?= BASE_URL ?>/clients/<?= $r['id_client'] ?>" class="small">Voir la fiche</a><?php } else { ?><span class="badge bg-secondary-subtle text-secondary-emphasis"><i class="bi bi-trash3"></i>Fiche supprimée</span><?php } ?></div>
           <div class="card-body">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="avatar bg-warning-subtle text-warning-emphasis"><?= htmlspecialchars($initialesclient) ?></span>
@@ -193,6 +200,7 @@ $actions = [
       </div>
     </div>
   </main>
+  <?php if ($supprimable) { include __DIR__ . '/inc/confirmation-suppression.php'; } ?>
   <?php if (isset($actionsstatut['annulee'])) { ?>
   <div class="modal fade" id="confirmAnnulation" tabindex="-1" aria-labelledby="confirmAnnulationTitre" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

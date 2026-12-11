@@ -18,14 +18,14 @@ $actif = $actif ?? '';
           <li class="nav-item"><a class="nav-link<?= $actif === 'chambres' ? ' active' : '' ?>" href="<?= BASE_URL ?>/chambres">Chambres</a></li>
           <?php if ($navniveau >= 2) { ?>
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administration</a>
+            <a class="nav-link dropdown-toggle<?= in_array($actif, ['types', 'utilisateurs', 'journal', 'corbeille'], true) ? ' active' : '' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administration</a>
             <ul class="dropdown-menu">
               <li><a class="dropdown-item" href="<?= BASE_URL ?>/types"><i class="bi bi-tags"></i>Types de chambre</a></li>
               <?php if ($navniveau >= 3) { ?>
               <li><a class="dropdown-item" href="<?= BASE_URL ?>/utilisateurs"><i class="bi bi-person-gear"></i>Utilisateurs et droits</a></li>
               <li><a class="dropdown-item" href="<?= BASE_URL ?>/journal"><i class="bi bi-journal-text"></i>Journal des actions</a></li>
               <?php } ?>
-              <li><a class="dropdown-item" href="<?= BASE_URL ?>/corbeille"><i class="bi bi-trash3"></i>Corbeille</a></li>
+              <li><a class="dropdown-item<?= $actif === 'corbeille' ? ' active' : '' ?>" href="<?= BASE_URL ?>/corbeille"><i class="bi bi-trash3"></i>Corbeille</a></li>
             </ul>
           </li>
           <?php } ?>

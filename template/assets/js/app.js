@@ -92,7 +92,7 @@
         ? 'Ce(tte) ' + type + ' ne peut pas être supprimé(e) pour le moment.'
         : definitive
           ? 'Cette suppression est définitive : l\'' + type + ' ne pourra plus être restauré(e).'
-          : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Vous pourrez le/la restaurer pendant 30 jours.';
+          : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Un gestionnaire pourra le/la restaurer.';
       const linked = modalEl.querySelector('[data-cd-linked]');
       const linkedText = btn.getAttribute('data-linked');
       linked.hidden = !linkedText;
@@ -116,7 +116,7 @@
         const row = current.closest('tr, [data-row]');
         if (row && !current.getAttribute('data-redirect')) row.remove();
         if (current.hasAttribute('data-definitive')) toast('success', 'Suppression définitive effectuée', name + ' a été supprimé(e).');
-        else toast('success', 'Déplacé dans la corbeille', name + ' peut être restauré(e) pendant 30 jours.', 'Annuler');
+        else toast('success', 'Déplacé dans la corbeille', name + ' peut être restauré(e) depuis la corbeille.');
         const redirect = current.getAttribute('data-redirect');
         if (redirect) setTimeout(function () { location.href = redirect; }, 1300);
       }, 700);

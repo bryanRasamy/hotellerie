@@ -347,6 +347,7 @@ class ReservationController {
 			'modifiable' => in_array($reservation['statut'], self::MODIFIABLES, true) && $this->peutmodifier($reservation),
 			'actionsstatut' => array_intersect_key(self::ACTIONS_STATUT, array_flip($this->statutspossibles($reservation))),
 			'statuts' => self::STATUTS,
+			'supprimable' => $reservation['statut'] === 'annulee' && $this->niveau() >= RoleMiddleware::GESTIONNAIRE,
 			'jeton' => $this->jetoncsrf(),
 			'succes' => $this->lireflash(),
 			'erreur' => $this->lireflash('erreur')
@@ -568,5 +569,32 @@ class ReservationController {
 		];
 		$_SESSION['succes']=$messages[$nouveau];
 		Flight::redirect('/reservations/' . $reservation['id']);
+	}
+
+	public function supprimer($id) {
+		$reservationmodel=new ReservationModel($this->app->db());
+		$reservation=$reservationmodel->getreservation((int) $id);
+		if (!$reservation) {
+			Flight::notFound();
+			return;
+		}
+
+		if (!$this->jetonvalide(Flight::request()->data->jeton)) {
+			$_SESSION['erreur']='La page a expiré. Recommencez la suppression.';
+			Flight::redirect('/reservations/' . $reservation['id']);
+			return;
+		}
+
+		if (!$reservationmodel->supprimer((int) $reservation['id'], $_SESSION['utilisateur']['id'])) {
+			$_SESSION['erreur']='Seule une réservation annulée peut être supprimée. Annulez d\'abord ' . $reservation['reference'] . '.';
+			Flight::redirect('/reservations/' . $reservation['id']);
+			return;
+		}
+
+		$journal=new JournalModel($this->app->db());
+		$journal->ajouter($_SESSION['utilisateur']['id'], 'suppression', 'reservation', (int) $reservation['id'], $reservation['reference'], 'Déplacée dans la corbeille');
+
+		$_SESSION['succes']='La réservation ' . $reservation['reference'] . ' a été déplacée dans la corbeille.';
+		Flight::redirect('/reservations');
 	}
 }

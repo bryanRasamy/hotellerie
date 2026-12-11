@@ -232,4 +232,46 @@
 
             return $stmt->fetchAll();
         }
+
+        public function supprimer($id, $id_utilisateur){
+            $stmt=$this->db->prepare("
+                UPDATE reservation
+                SET supprime_le = datetime('now'), supprime_par = ?
+                WHERE id = ? AND supprime_le IS NULL AND statut = 'annulee'
+            ");
+            $stmt->execute([$id_utilisateur, $id]);
+
+            return $stmt->rowCount() > 0;
+        }
+
+        public function getreservationsupprimee($id){
+            $stmt=$this->db->prepare("
+                SELECT r.id, r.reference, r.statut, cl.prenom AS client_prenom, cl.nom AS client_nom, cl.supprime_le AS client_supprime_le
+                FROM reservation r
+                JOIN client cl ON cl.id = r.id_client
+                WHERE r.id = ? AND r.supprime_le IS NOT NULL
+            ");
+            $stmt->execute([$id]);
+
+            return $stmt->fetch();
+        }
+
+        public function restaurer($id){
+            $stmt=$this->db->prepare("
+                UPDATE reservation
+                SET supprime_le = NULL, supprime_par = NULL
+                WHERE id = ? AND supprime_le IS NOT NULL
+                      AND id_client IN (SELECT id FROM client WHERE supprime_le IS NULL)
+            ");
+            $stmt->execute([$id]);
+
+            return $stmt->rowCount() > 0;
+        }
+
+        public function supprimerdefinitivement($id){
+            $stmt=$this->db->prepare("DELETE FROM reservation WHERE id = ? AND supprime_le IS NOT NULL");
+            $stmt->execute([$id]);
+
+            return $stmt->rowCount() > 0;
+        }
     }

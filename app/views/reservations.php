@@ -135,7 +135,7 @@ $derniere = min($pages, $premiere + 4);
             ?>
             <tr>
               <td><a href="<?= BASE_URL ?>/reservations/<?= $r['id'] ?>" class="cell-main"><?= htmlspecialchars($r['reference']) ?></a><span class="cell-sub">créée le <?= $jj_mm($r['date_reservation']) ?>/<?= substr($r['date_reservation'], 2, 2) ?></span></td>
-              <td><a href="<?= BASE_URL ?>/clients/<?= $r['id_client'] ?>" class="cell-main"><?= htmlspecialchars($nomclient) ?></a><span class="cell-sub"><?= htmlspecialchars($r['client_telephone'] !== '' ? $r['client_telephone'] : $r['client_email']) ?></span></td>
+              <td><?php if ($r['client_supprime_le'] === null) { ?><a href="<?= BASE_URL ?>/clients/<?= $r['id_client'] ?>" class="cell-main"><?= htmlspecialchars($nomclient) ?></a><?php } else { ?><span class="cell-main"><?= htmlspecialchars($nomclient) ?> <i class="bi bi-trash3 text-body-secondary" title="Fiche client supprimée" aria-label="Fiche client supprimée"></i></span><?php } ?><span class="cell-sub"><?= htmlspecialchars($r['client_telephone'] !== '' ? $r['client_telephone'] : $r['client_email']) ?></span></td>
               <td>
                 <span class="d-inline-flex align-items-center gap-2">
                   <?php foreach ($chambres as $c) { ?>

@@ -268,12 +268,12 @@ class ChambreController {
 		return $types[$mime] ?? null;
 	}
 
-	private function dossierphotos() {
+	private static function dossierphotos() {
 		return dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'img' . DIRECTORY_SEPARATOR . self::DOSSIER_PHOTOS;
 	}
 
 	private function enregistrerphoto($photo, $numero) {
-		$dossier=$this->dossierphotos();
+		$dossier=self::dossierphotos();
 		if (!is_dir($dossier)) {
 			mkdir($dossier, 0775, true);
 		}
@@ -285,11 +285,11 @@ class ChambreController {
 		return self::DOSSIER_PHOTOS . '/' . $fichier;
 	}
 
-	private function supprimerphoto($image) {
+	public static function supprimerphoto($image) {
 		if (strpos($image, self::DOSSIER_PHOTOS . '/') !== 0) {
 			return;
 		}
-		$chemin=$this->dossierphotos() . DIRECTORY_SEPARATOR . basename($image);
+		$chemin=self::dossierphotos() . DIRECTORY_SEPARATOR . basename($image);
 		if (is_file($chemin)) {
 			unlink($chemin);
 		}
@@ -529,7 +529,7 @@ class ChambreController {
 		);
 
 		if ($image !== $chambre['image']) {
-			$this->supprimerphoto($chambre['image']);
+			self::supprimerphoto($chambre['image']);
 		}
 
 		$journal=new JournalModel($this->app->db());
