@@ -22,6 +22,13 @@
             return $jeton;
         }
 
+        public function compterrecents($id_utilisateur, $type, $minutes){
+            $stmt=$this->db->prepare("SELECT COUNT(*) FROM jeton WHERE id_utilisateur = ? AND type = ? AND cree_le > datetime('now', ?)");
+            $stmt->execute([$id_utilisateur, $type, '-' . (int) $minutes . ' minutes']);
+
+            return (int) $stmt->fetchColumn();
+        }
+
         public function getjetonvalide($jeton, $type){
             $stmt=$this->db->prepare("
                 SELECT j.id, j.id_utilisateur, u.email, datetime(j.expire_le, 'localtime') AS expire_le_local

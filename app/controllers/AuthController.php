@@ -17,6 +17,8 @@ class AuthController {
 	const MAX_TENTATIVES = 5;
 	const MINUTES_BLOCAGE = 15;
 	const MINUTES_LIEN_REINITIALISATION = 30;
+	const MAX_DEMANDES_REINITIALISATION = 3;
+	const MINUTES_PERIODE_DEMANDES = 15;
 
 	public function __construct($app) {
 		$this->app = $app;
@@ -204,8 +206,9 @@ class AuthController {
 		$compte=$utilisateur->getutilisateurparemail($email);
 
 		$lien=null;
-		if ($compte && $compte['actif']) {
-			$jeton=new JetonModel($this->app->db());
+		$jeton=new JetonModel($this->app->db());
+
+		if ($compte && $compte['actif'] && $jeton->compterrecents($compte['id'], 'reinitialisation', self::MINUTES_PERIODE_DEMANDES) < self::MAX_DEMANDES_REINITIALISATION) {
 			$jeton->invaliderjetons($compte['id'], 'reinitialisation');
 			$valeur=$jeton->creer($compte['id'], 'reinitialisation', self::MINUTES_LIEN_REINITIALISATION, $email);
 
