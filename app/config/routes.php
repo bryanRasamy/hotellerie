@@ -4,8 +4,11 @@ use app\controllers\AccueilController;
 use app\controllers\AuthController;
 use app\controllers\ChambreController;
 use app\controllers\ClientController;
+use app\controllers\CorbeilleController;
 use app\controllers\ErreurController;
+use app\controllers\ProfilController;
 use app\controllers\ReservationController;
+use app\controllers\TableauDeBordController;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -39,11 +42,20 @@ $router->group('', function(Router $router) use ($app) {
 	$router->group('', function(Router $router) use ($app, $auth, $chambre) {
 		$router->post('/deconnexion', [$auth,'deconnexion']);
 
+		$profil = new ProfilController($app);
+		$router->get('/profil', [$profil,'afficher']);
+		$router->post('/profil', [$profil,'modifier']);
+		$router->post('/profil/email', [$profil,'modifieremail']);
+		$router->post('/profil/mot-de-passe', [$profil,'changermotdepasse']);
+
 		$reservation = new ReservationController($app);
 		$router->get('/reservations', [$reservation,'lister']);
 		$router->get('/reservations/ajouter', [$reservation,'afficherajout']);
 		$router->post('/reservations', [$reservation,'ajouter']);
 		$router->get('/reservations/@id:[0-9]+', [$reservation,'detail']);
+		$router->get('/reservations/@id:[0-9]+/modifier', [$reservation,'affichermodification']);
+		$router->put('/reservations/@id:[0-9]+', [$reservation,'modifier']);
+		$router->put('/reservations/@id:[0-9]+/statut', [$reservation,'changerstatut']);
 
 		$client = new ClientController($app);
 		$router->get('/clients', [$client,'lister']);
@@ -51,16 +63,24 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/clients', [$client,'ajouter']);
 		$router->get('/clients/@id:[0-9]+', [$client,'detail']);
 
-		$router->group('', function(Router $router) use ($chambre) {
+		$corbeille = new CorbeilleController($app);
+
+		$router->group('', function(Router $router) use ($chambre, $client, $reservation, $corbeille) {
 			$router->get('/chambres/ajouter', [$chambre,'afficherajout']);
 			$router->post('/chambres', [$chambre,'ajouter']);
 			$router->get('/chambres/@id:[0-9]+/modifier', [$chambre,'affichermodification']);
 			$router->put('/chambres/@id:[0-9]+', [$chambre,'modifier']);
 			$router->delete('/chambres/@id:[0-9]+', [$chambre,'supprimer']);
+			$router->delete('/clients/@id:[0-9]+', [$client,'supprimer']);
+			$router->delete('/reservations/@id:[0-9]+', [$reservation,'supprimer']);
+			$router->get('/corbeille', [$corbeille,'lister']);
+			$router->put('/corbeille/@entite:[a-z]+/@id:[0-9]+', [$corbeille,'restaurer']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE) ]);
 
-		$router->group('', function(Router $router) use ($app) {
-
+		$router->group('', function(Router $router) use ($app, $corbeille) {
+			$router->delete('/corbeille/@entite:[a-z]+/@id:[0-9]+', [$corbeille,'supprimerdefinitivement']);
+			$tableaudebord = new TableauDeBordController($app);
+			$router->get('/tableau-de-bord', [$tableaudebord,'afficher']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::ADMIN) ]);
 
 	}, [ AuthMiddleware::class ]);

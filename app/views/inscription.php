@@ -30,10 +30,14 @@
         <h1>Créer un compte.</h1>
         <p class="text-body-secondary mb-4">Réservé au personnel de l'hôtel. Le compte est créé avec le rôle <strong>Utilisateur</strong> et doit être activé par un administrateur avant la première connexion.</p>
         <form method="post" action="<?= BASE_URL ?>/inscription" novalidate>
-          <?php if (!empty($erreurs)) { ?>
+          <input type="hidden" name="jeton_formulaire" value="<?= htmlspecialchars($jetonformulaire) ?>">
+          <?php if (isset($erreurs['jeton'])) { ?>
+          <div class="alert alert-warning" role="alert"><i class="bi bi-clock-history"></i><div><?= htmlspecialchars($erreurs['jeton']) ?></div></div>
+          <?php } ?>
+          <?php if (!empty(array_diff_key($erreurs, ['jeton' => 1]))) { ?>
           <div class="alert alert-danger" role="alert">
             <i class="bi bi-exclamation-octagon"></i>
-            <div><span class="d-block fw-bold">Le formulaire contient <?= count($erreurs) ?> erreur(s)</span>Corrigez les champs signalés en rouge.</div>
+            <div><span class="d-block fw-bold">Le formulaire contient <?= count(array_diff_key($erreurs, ['jeton' => 1])) ?> erreur(s)</span>Corrigez les champs signalés en rouge.</div>
           </div>
           <?php } ?>
           <div class="row g-3">

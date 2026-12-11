@@ -8,8 +8,6 @@ Il faut d'abord generer le sqlite:
     sqlite3 ../app/database.sqlite < schema.sql && sqlite3 ../app/database.sqlite < seed.sql
 ```
 
-- 
-
 ## 2-Lancement de l'application
 A la racine du projet lancer la commande:
 ```bash

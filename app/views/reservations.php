@@ -50,7 +50,7 @@ $derniere = min($pages, $premiere + 4);
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/tableau-de-bord">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Réservations</li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Réservations</li></ol></nav>
         <h1>Réservations</h1>
         <p><?= $totalreservations ?> réservation<?= $totalreservations > 1 ? 's' : '' ?> enregistrée<?= $totalreservations > 1 ? 's' : '' ?></p>
       </div>
@@ -81,7 +81,7 @@ $derniere = min($pages, $premiere + 4);
         <?php } ?>
         <div class="input-group w-auto flex-grow-1">
           <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-          <input class="form-control" type="search" name="q" placeholder="Référence ou nom du client" aria-label="Rechercher une réservation" value="<?= htmlspecialchars($filtres['q']) ?>" maxlength="100">
+          <input class="form-control" type="search" name="q" placeholder="Référence ou nom du client" aria-label="Rechercher une réservation" value="<?= htmlspecialchars($filtres['q']) ?>" maxlength="100" id="fRecherche" data-search-delay>
         </div>
         <label class="visually-hidden" for="fArrivee">Mois d'arrivée</label>
         <input class="form-control w-auto" type="month" id="fArrivee" name="mois" value="<?= htmlspecialchars($filtres['mois']) ?>" data-auto-submit>
@@ -135,7 +135,7 @@ $derniere = min($pages, $premiere + 4);
             ?>
             <tr>
               <td><a href="<?= BASE_URL ?>/reservations/<?= $r['id'] ?>" class="cell-main"><?= htmlspecialchars($r['reference']) ?></a><span class="cell-sub">créée le <?= $jj_mm($r['date_reservation']) ?>/<?= substr($r['date_reservation'], 2, 2) ?></span></td>
-              <td><a href="<?= BASE_URL ?>/clients/<?= $r['id_client'] ?>" class="cell-main"><?= htmlspecialchars($nomclient) ?></a><span class="cell-sub"><?= htmlspecialchars($r['client_telephone'] !== '' ? $r['client_telephone'] : $r['client_email']) ?></span></td>
+              <td><?php if ($r['client_supprime_le'] === null) { ?><a href="<?= BASE_URL ?>/clients/<?= $r['id_client'] ?>" class="cell-main"><?= htmlspecialchars($nomclient) ?></a><?php } else { ?><span class="cell-main"><?= htmlspecialchars($nomclient) ?> <i class="bi bi-trash3 text-body-secondary" title="Fiche client supprimée" aria-label="Fiche client supprimée"></i></span><?php } ?><span class="cell-sub"><?= htmlspecialchars($r['client_telephone'] !== '' ? $r['client_telephone'] : $r['client_email']) ?></span></td>
               <td>
                 <span class="d-inline-flex align-items-center gap-2">
                   <?php foreach ($chambres as $c) { ?>

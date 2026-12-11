@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\middlewares\RoleMiddleware;
 use app\models\ChambreModel;
 use app\models\JournalModel;
+use app\utils\JetonFormulaire;
 
 use Flight;
 use flight\Engine;
@@ -18,6 +19,19 @@ class ChambreController {
 	const TAILLE_MAX_PHOTO = 2 * 1024 * 1024;
 	const DOSSIER_PHOTOS = 'chambres';
 	const PAR_PAGE = 12;
+	const STATUTS = [
+		'libre' => 'Libre ce soir',
+		'occupee' => 'Occupée ce soir',
+		'maintenance' => 'En maintenance',
+		'fermee' => 'Fermée'
+	];
+	const TRIS = [
+		'numero' => 'Trier par numéro',
+		'prix_asc' => 'Prix croissant',
+		'prix_desc' => 'Prix décroissant',
+		'capacite' => 'Capacité (la plus grande d\'abord)',
+		'nom' => 'Nom (A à Z)'
+	];
 	const PROCHAINES = 4;
 	const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
@@ -75,9 +89,22 @@ class ChambreController {
 		return ['jours' => $jours, 'taux' => (int) round(count($nuits) / (int) $debut->format('t') * 100)];
 	}
 
-	private function lirefiltres($requete) {
+	private function lirefiltres($requete, $types) {
 		$texte=function ($valeur) { return is_string($valeur) ? $valeur : ''; };
-		$filtres=['arrivee' => '', 'depart' => '', 'personnes' => ''];
+		$filtres=['q' => '', 'type' => '', 'statut' => '', 'arrivee' => '', 'depart' => '', 'personnes' => '', 'tri' => ''];
+		$filtres['q']=mb_substr(trim($texte($requete->q)), 0, 60);
+		$type=$texte($requete->type);
+		if (ctype_digit($type) && isset($types[(int) $type])) {
+			$filtres['type']=(string) (int) $type;
+		}
+		$statut=$texte($requete->statut);
+		if (array_key_exists($statut, self::STATUTS)) {
+			$filtres['statut']=$statut;
+		}
+		$tri=$texte($requete->tri);
+		if (array_key_exists($tri, self::TRIS) && $tri !== 'numero') {
+			$filtres['tri']=$tri;
+		}
 		$personnes=filter_var($texte($requete->personnes), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => ReservationController::MAX_PERSONNES]]);
 		if ($personnes !== false) {
 			$filtres['personnes']=(string) $personnes;
@@ -111,9 +138,10 @@ class ChambreController {
 
 	public function lister() {
 		$requete=Flight::request()->query;
-		[$filtres, $erreurdates]=$this->lirefiltres($requete);
-
 		$chambremodel=new ChambreModel($this->app->db());
+		$types=array_column($chambremodel->gettypes(), 'nom', 'id');
+		[$filtres, $erreurdates]=$this->lirefiltres($requete, $types);
+
 		$total=$chambremodel->compter($filtres);
 		$pages=max(1, (int) ceil($total / self::PAR_PAGE));
 		$page=filter_var(is_string($requete->page) ? $requete->page : '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
@@ -121,7 +149,9 @@ class ChambreController {
 
 		Flight::render('chambres',[
 			'chambres' => $chambremodel->lister($filtres, self::PAR_PAGE, ($page - 1) * self::PAR_PAGE),
-			'types' => $chambremodel->gettypes(),
+			'types' => $types,
+			'statuts' => self::STATUTS,
+			'tris' => self::TRIS,
 			'resume' => $chambremodel->compterchambres(),
 			'total' => $total,
 			'page' => $page,
@@ -238,12 +268,12 @@ class ChambreController {
 		return $types[$mime] ?? null;
 	}
 
-	private function dossierphotos() {
+	private static function dossierphotos() {
 		return dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'img' . DIRECTORY_SEPARATOR . self::DOSSIER_PHOTOS;
 	}
 
 	private function enregistrerphoto($photo, $numero) {
-		$dossier=$this->dossierphotos();
+		$dossier=self::dossierphotos();
 		if (!is_dir($dossier)) {
 			mkdir($dossier, 0775, true);
 		}
@@ -255,20 +285,21 @@ class ChambreController {
 		return self::DOSSIER_PHOTOS . '/' . $fichier;
 	}
 
-	private function supprimerphoto($image) {
+	public static function supprimerphoto($image) {
 		if (strpos($image, self::DOSSIER_PHOTOS . '/') !== 0) {
 			return;
 		}
-		$chemin=$this->dossierphotos() . DIRECTORY_SEPARATOR . basename($image);
+		$chemin=self::dossierphotos() . DIRECTORY_SEPARATOR . basename($image);
 		if (is_file($chemin)) {
 			unlink($chemin);
 		}
 	}
 
-	private function afficherformulaire($erreurs, $valeurs, $chambre = null) {
+	private function afficherformulaire($erreurs, $valeurs, $chambre = null, $jetonformulaire = null) {
 		$chambremodel=new ChambreModel($this->app->db());
 
 		Flight::render('chambre-form',[
+			'jetonformulaire' => $chambre ? '' : ($jetonformulaire ?? JetonFormulaire::creer()),
 			'types' => $chambremodel->gettypes(),
 			'erreurs' => $erreurs,
 			'valeurs' => $valeurs,
@@ -370,7 +401,18 @@ class ChambreController {
 	}
 
 	public function ajouter() {
+		$jetonformulaire=(string) Flight::request()->data->jeton_formulaire;
+		$etatjeton=JetonFormulaire::etat($jetonformulaire);
+		if ($etatjeton === 'utilise') {
+			$_SESSION['succes']='Ce formulaire avait déjà été envoyé : rien n\'a été créé en double.';
+			Flight::redirect(JetonFormulaire::destination($jetonformulaire));
+			return;
+		}
 		$valeurs=$this->lireformulaire();
+		if ($etatjeton === 'inconnu') {
+			$this->afficherformulaire(['jeton' => 'Le formulaire a expiré. Vérifiez vos saisies puis enregistrez à nouveau.'], $valeurs);
+			return;
+		}
 		$photo=$_FILES['photo'] ?? null;
 
 		$erreurs=$this->valider($valeurs, $photo);
@@ -383,7 +425,7 @@ class ChambreController {
 		}
 
 		if (!empty($erreurs)) {
-			$this->afficherformulaire($erreurs, $valeurs);
+			$this->afficherformulaire($erreurs, $valeurs, null, $jetonformulaire);
 			return;
 		}
 
@@ -406,6 +448,7 @@ class ChambreController {
 		$journal=new JournalModel($this->app->db());
 		$journal->ajouter($_SESSION['utilisateur']['id'], 'creation', 'chambre', $id, $valeurs['numero'] . ' ' . $valeurs['nom']);
 
+		JetonFormulaire::utiliser($jetonformulaire, '/chambres');
 		$_SESSION['succes']='La chambre ' . $valeurs['numero'] . ' « ' . $valeurs['nom'] . ' » a été ajoutée.';
 		Flight::redirect('/chambres');
 	}
@@ -486,7 +529,7 @@ class ChambreController {
 		);
 
 		if ($image !== $chambre['image']) {
-			$this->supprimerphoto($chambre['image']);
+			self::supprimerphoto($chambre['image']);
 		}
 
 		$journal=new JournalModel($this->app->db());

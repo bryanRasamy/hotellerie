@@ -52,7 +52,7 @@ $nouveaux = (int) $resume['nouveaux'];
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/tableau-de-bord">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Clients</li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item active" aria-current="page">Clients</li></ol></nav>
         <h1>Clients</h1>
         <p><?= (int) $resume['total'] ?> client<?= $resume['total'] > 1 ? 's' : '' ?><?= $nouveaux > 0 ? ', dont ' . $nouveaux . ' nouveau' . ($nouveaux > 1 ? 'x' : '') . ' ce mois-ci' : '' ?></p>
       </div>
@@ -77,7 +77,7 @@ $nouveaux = (int) $resume['nouveaux'];
         <?php } ?>
         <div class="input-group w-auto flex-grow-1">
           <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-          <input class="form-control" type="search" name="q" placeholder="Nom, e-mail ou téléphone" aria-label="Rechercher un client" value="<?= htmlspecialchars($filtres['q']) ?>" maxlength="100">
+          <input class="form-control" type="search" name="q" placeholder="Nom, e-mail ou téléphone" aria-label="Rechercher un client" value="<?= htmlspecialchars($filtres['q']) ?>" maxlength="100" id="fRecherche" data-search-delay>
         </div>
         <label class="visually-hidden" for="fPays">Pays</label>
         <select class="form-select w-auto" id="fPays" name="pays" data-auto-submit>

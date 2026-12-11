@@ -92,7 +92,7 @@
         ? 'Ce(tte) ' + type + ' ne peut pas être supprimé(e) pour le moment.'
         : definitive
           ? 'Cette suppression est définitive : l\'' + type + ' ne pourra plus être restauré(e).'
-          : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Vous pourrez le/la restaurer pendant 30 jours.';
+          : 'L\'' + type + ' sera déplacé(e) dans la corbeille. Un gestionnaire pourra le/la restaurer.';
       const linked = modalEl.querySelector('[data-cd-linked]');
       const linkedText = btn.getAttribute('data-linked');
       linked.hidden = !linkedText;
@@ -184,13 +184,39 @@
           if (invalid[0]) invalid[0].focus();
           return;
         }
+        bloquerEnvoi(form, e);
+      });
+    });
+  }
+
+  function bloquerEnvoi(form, e) {
+    if (form.dataset.envoye) {
+      e.preventDefault();
+      return;
+    }
+    form.dataset.envoye = '1';
+    const btn = form.querySelector('[type=submit]');
+    if (!btn) return;
+    btn.htmlOrigine = btn.innerHTML;
+    btn.disabled = true;
+    if (btn.hasAttribute('data-loading') || form.hasAttribute('data-validate')) {
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' + (btn.getAttribute('data-loading') || 'Enregistrement…');
+    }
+  }
+
+  function initDoubleEnvoi() {
+    document.querySelectorAll('form[method="post"]:not([data-validate])').forEach(function (form) {
+      form.addEventListener('submit', function (e) { bloquerEnvoi(form, e); });
+    });
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      document.querySelectorAll('form[data-envoye]').forEach(function (form) {
+        delete form.dataset.envoye;
         const btn = form.querySelector('[type=submit]');
-        if (btn.disabled) {
-          e.preventDefault();
-          return;
+        if (btn && btn.htmlOrigine !== undefined) {
+          btn.disabled = false;
+          btn.innerHTML = btn.htmlOrigine;
         }
-        btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>' + (btn.getAttribute('data-loading') || 'Enregistrement…');
       });
     });
   }
@@ -201,6 +227,28 @@
         if (champ.form) champ.form.submit();
       });
     });
+    document.querySelectorAll('[data-search-delay]').forEach(function (champ) {
+      const initiale = champ.value.trim();
+      let minuteur = null;
+      champ.addEventListener('input', function () {
+        clearTimeout(minuteur);
+        minuteur = setTimeout(function () {
+          const valeur = champ.value.trim();
+          if (valeur === initiale || valeur.length === 1 || !champ.form) return;
+          try { sessionStorage.setItem('h-recherche', champ.id); } catch (err) {}
+          champ.form.submit();
+        }, 500);
+      });
+    });
+    try {
+      const id = sessionStorage.getItem('h-recherche');
+      sessionStorage.removeItem('h-recherche');
+      const champ = id ? document.getElementById(id) : null;
+      if (champ) {
+        champ.focus();
+        champ.setSelectionRange(champ.value.length, champ.value.length);
+      }
+    } catch (err) {}
   }
 
   function initFlash() {
@@ -228,20 +276,6 @@
         input.type = show ? 'text' : 'password';
         pw.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
         pw.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
-      }
-      const sort = e.target.closest('.th-sort');
-      if (sort) {
-        e.preventDefault();
-        const icon = sort.querySelector('i');
-        const asc = sort.classList.contains('active') && icon.classList.contains('bi-arrow-up');
-        sort.closest('tr').querySelectorAll('.th-sort').forEach(function (s) {
-          s.classList.remove('active');
-          s.querySelector('i').className = 'bi bi-arrow-down-up';
-          s.closest('th').removeAttribute('aria-sort');
-        });
-        sort.classList.add('active');
-        icon.className = 'bi ' + (asc ? 'bi-arrow-down' : 'bi-arrow-up');
-        sort.closest('th').setAttribute('aria-sort', asc ? 'descending' : 'ascending');
       }
       const chipBtn = e.target.closest('.chip button');
       if (chipBtn) {
@@ -311,6 +345,7 @@
     initConfirmDelete();
     initForms();
     initValidation();
+    initDoubleEnvoi();
     initAutoSubmit();
     initFlash();
     initInteractions();

@@ -54,17 +54,46 @@ $actions = [
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/tableau-de-bord">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/reservations">Réservations</a></li><li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($r['reference']) ?></li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/reservations">Réservations</a></li><li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars($r['reference']) ?></li></ol></nav>
         <div class="d-flex align-items-center gap-3 flex-wrap">
           <h1><?= htmlspecialchars($r['reference']) ?></h1>
           <span class="badge <?= $statut['classe'] ?>"><i class="bi <?= $statut['icone'] ?>"></i><?= $statut['libelle'] ?></span>
         </div>
-        <p>Créée le <?= $dateheure($r['date_reservation']) ?> par <?= htmlspecialchars($employe) ?></p>
+        <p>Créée le <?= $dateheure($r['date_reservation']) ?> par <?= htmlspecialchars($employe) ?><?= $r['modifie_le'] ? ', modifiée le ' . $dateheure($r['modifie_le']) : '' ?></p>
       </div>
       <div class="d-flex flex-wrap gap-2">
         <a href="<?= BASE_URL ?>/reservations" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour à la liste</a>
+        <?php if ($modifiable) { ?>
+        <a href="<?= BASE_URL ?>/reservations/<?= (int) $r['id'] ?>/modifier" class="btn btn-light"><i class="bi bi-pencil"></i>Modifier</a>
+        <?php } ?>
+        <?php if ($supprimable) { ?>
+        <form method="post" action="<?= BASE_URL ?>/reservations/<?= (int) $r['id'] ?>">
+          <input type="hidden" name="_method" value="DELETE">
+          <input type="hidden" name="jeton" value="<?= htmlspecialchars($jeton) ?>">
+          <button class="btn btn-outline-danger" type="button" data-confirm-delete data-type="réservation" data-name="<?= htmlspecialchars($r['reference']) ?>" data-linked="Les chambres et les prix de la réservation restent enregistrés avec elle."><i class="bi bi-trash3"></i>Supprimer</button>
+        </form>
+        <?php } ?>
+        <?php foreach ($actionsstatut as $code => $a) { ?>
+        <?php if ($code === 'annulee') { ?>
+        <button type="button" class="btn <?= $a['classe'] ?>" data-bs-toggle="modal" data-bs-target="#confirmAnnulation"><i class="bi <?= $a['icone'] ?>"></i><?= $a['libelle'] ?></button>
+        <?php } else { ?>
+        <form method="post" action="<?= BASE_URL ?>/reservations/<?= (int) $r['id'] ?>/statut">
+          <input type="hidden" name="_method" value="PUT">
+          <input type="hidden" name="jeton" value="<?= htmlspecialchars($jeton) ?>">
+          <input type="hidden" name="statut" value="<?= $code ?>">
+          <button class="btn <?= $a['classe'] ?>" type="submit" data-loading="Enregistrement…"><i class="bi <?= $a['icone'] ?>"></i><?= $a['libelle'] ?></button>
+        </form>
+        <?php } ?>
+        <?php } ?>
       </div>
     </div>
+
+    <?php if (!empty($erreur)) { ?>
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-octagon"></i>
+      <div><?= htmlspecialchars($erreur) ?></div>
+    </div>
+    <?php } ?>
 
     <?php if (!empty($succes)) { ?>
     <div class="alert alert-success" role="status">
@@ -138,7 +167,7 @@ $actions = [
 
       <div class="col-xl-4">
         <div class="card mb-4">
-          <div class="card-header"><h2 class="card-title">Client</h2><a href="<?= BASE_URL ?>/clients/<?= $r['id_client'] ?>" class="small">Voir la fiche</a></div>
+          <div class="card-header"><h2 class="card-title">Client</h2><?php if ($r['client_supprime_le'] === null) { ?><a href="<?= BASE_URL ?>/clients/<?= $r['id_client'] ?>" class="small">Voir la fiche</a><?php } else { ?><span class="badge bg-secondary-subtle text-secondary-emphasis"><i class="bi bi-trash3"></i>Fiche supprimée</span><?php } ?></div>
           <div class="card-body">
             <div class="d-flex align-items-center gap-2 mb-3">
               <span class="avatar bg-warning-subtle text-warning-emphasis"><?= htmlspecialchars($initialesclient) ?></span>
@@ -171,6 +200,27 @@ $actions = [
       </div>
     </div>
   </main>
+  <?php if ($supprimable) { include __DIR__ . '/inc/confirmation-suppression.php'; } ?>
+  <?php if (isset($actionsstatut['annulee'])) { ?>
+  <div class="modal fade" id="confirmAnnulation" tabindex="-1" aria-labelledby="confirmAnnulationTitre" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" method="post" action="<?= BASE_URL ?>/reservations/<?= (int) $r['id'] ?>/statut">
+        <input type="hidden" name="_method" value="PUT">
+        <input type="hidden" name="jeton" value="<?= htmlspecialchars($jeton) ?>">
+        <input type="hidden" name="statut" value="annulee">
+        <div class="modal-body p-4">
+          <h2 class="h3 mb-2" id="confirmAnnulationTitre">Annuler <?= htmlspecialchars($r['reference']) ?> ?</h2>
+          <p class="mb-2">Les chambres redeviennent libres du <?= date('d/m/Y', strtotime($r['date_arrivee'])) ?> au <?= date('d/m/Y', strtotime($r['date_depart'])) ?>.</p>
+          <p class="small text-body-secondary mb-0"><i class="bi bi-info-circle me-1"></i>Une réservation annulée ne peut plus être modifiée ni réactivée.<?= $acompte > 0 ? ' Pensez au remboursement de l\'acompte de ' . $ar($acompte) . ' si nécessaire.' : '' ?></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Garder la réservation</button>
+          <button type="submit" class="btn btn-danger" data-loading="Annulation…"><i class="bi bi-x-circle"></i>Annuler la réservation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <?php } ?>
   <footer class="app-footer">
     <div class="container-xl py-3 d-flex flex-wrap justify-content-between gap-2">
       <span><strong>Hôtel Ravinala</strong>, rue Rainandriamampandry, Antananarivo</span>

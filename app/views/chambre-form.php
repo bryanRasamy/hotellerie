@@ -18,7 +18,7 @@ $titre = $modification ? 'Modifier la chambre ' . $chambre['numero'] : 'Ajouter 
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/tableau-de-bord">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/chambres">Chambres</a></li><li class="breadcrumb-item active" aria-current="page"><?= $modification ? 'Modifier' : 'Ajouter' ?></li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/chambres">Chambres</a></li><li class="breadcrumb-item active" aria-current="page"><?= $modification ? 'Modifier' : 'Ajouter' ?></li></ol></nav>
         <h1><?= htmlspecialchars($titre) ?></h1>
         <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
       </div>
@@ -27,8 +27,13 @@ $titre = $modification ? 'Modifier la chambre ' . $chambre['numero'] : 'Ajouter 
     <form method="post" action="<?= BASE_URL ?>/chambres<?= $modification ? '/' . $chambre['id'] : '' ?>" enctype="multipart/form-data" novalidate data-validate>
       <?php if ($modification) { ?>
       <input type="hidden" name="_method" value="PUT">
+      <?php } else { ?>
+      <input type="hidden" name="jeton_formulaire" value="<?= htmlspecialchars($jetonformulaire) ?>">
       <?php } ?>
-      <div class="alert alert-danger" role="alert" data-error-summary<?= empty($erreurs) ? ' hidden' : '' ?>>
+      <?php if (isset($erreurs['jeton'])) { ?>
+      <div class="alert alert-warning" role="alert"><i class="bi bi-clock-history"></i><div><?= htmlspecialchars($erreurs['jeton']) ?></div></div>
+      <?php } ?>
+      <div class="alert alert-danger" role="alert" data-error-summary<?= empty(array_diff_key($erreurs, ['jeton' => 1])) ? ' hidden' : '' ?>>
         <i class="bi bi-exclamation-octagon"></i>
         <div><span class="d-block fw-bold">Le formulaire contient <span data-error-count><?= count($erreurs) ?></span> erreur(s)</span>Corrigez les champs signalés en rouge.</div>
       </div>

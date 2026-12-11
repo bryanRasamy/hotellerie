@@ -15,7 +15,7 @@
   <main class="container-xl py-4" id="contenu">
     <div class="page-header">
       <div>
-        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/tableau-de-bord">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/clients">Clients</a></li><li class="breadcrumb-item active" aria-current="page">Nouveau client</li></ol></nav>
+        <nav aria-label="Fil d'Ariane"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="<?= BASE_URL . $navaccueil ?>">Accueil</a></li><li class="breadcrumb-item"><a href="<?= BASE_URL ?>/clients">Clients</a></li><li class="breadcrumb-item active" aria-current="page">Nouveau client</li></ol></nav>
         <h1>Nouveau client</h1>
         <p>Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires.</p>
       </div>
@@ -23,10 +23,14 @@
 
     <form class="card" method="post" action="<?= BASE_URL ?>/clients" novalidate data-validate>
       <input type="hidden" name="retour" value="<?= htmlspecialchars($valeurs['retour'] ?? '') ?>">
+      <input type="hidden" name="jeton_formulaire" value="<?= htmlspecialchars($jetonformulaire) ?>">
       <div class="card-body">
-        <div class="alert alert-danger" role="alert" data-error-summary<?= empty($erreurs) ? ' hidden' : '' ?>>
+        <?php if (isset($erreurs['jeton'])) { ?>
+      <div class="alert alert-warning" role="alert"><i class="bi bi-clock-history"></i><div><?= htmlspecialchars($erreurs['jeton']) ?></div></div>
+      <?php } ?>
+        <div class="alert alert-danger" role="alert" data-error-summary<?= empty(array_diff_key($erreurs, ['jeton' => 1])) ? ' hidden' : '' ?>>
           <i class="bi bi-exclamation-octagon"></i>
-          <div><span class="d-block fw-bold">Le formulaire contient <span data-error-count><?= count($erreurs) ?></span> erreur(s)</span>Corrigez les champs signalés. Les autres saisies sont conservées.</div>
+          <div><span class="d-block fw-bold">Le formulaire contient <span data-error-count><?= count(array_diff_key($erreurs, ['jeton' => 1])) ?></span> erreur(s)</span>Corrigez les champs signalés. Les autres saisies sont conservées.</div>
         </div>
         <div class="row g-4">
           <div class="col-lg-3">
