@@ -207,6 +207,7 @@ SELECT r.id, r.reference, r.id_client, r.id_utilisateur, r.date_reservation, r.d
        r.nbr_personne, r.statut, r.canal, r.acompte, r.notes, r.modifie_le, r.supprime_le,
        cl.civilite AS client_civilite, cl.nom AS client_nom, cl.prenom AS client_prenom,
        cl.email AS client_email, cl.telephone AS client_telephone, cl.pays AS client_pays, cl.cree_le AS client_cree_le,
+       cl.supprime_le AS client_supprime_le,
        u.prenom AS utilisateur_prenom, u.nom AS utilisateur_nom,
        CAST(julianday(r.date_depart) - julianday(r.date_arrivee) AS INTEGER) AS nuits,
        (SELECT COUNT(*) FROM detail_reservation dr WHERE dr.id_reservation = r.id) AS nbr_chambres,
@@ -227,3 +228,30 @@ SELECT cl.id, cl.civilite, cl.nom, cl.prenom, cl.email, cl.telephone, cl.date_na
 FROM client cl
 LEFT JOIN v_reservation_complete vr ON vr.id_client = cl.id AND vr.supprime_le IS NULL AND vr.statut <> 'annulee'
 GROUP BY cl.id;
+
+CREATE VIEW v_corbeille AS
+SELECT x.entite, x.id, x.libelle, x.complement, x.supprime_le, x.supprime_par, x.liens,
+       u.prenom AS supprime_par_prenom, u.nom AS supprime_par_nom
+FROM (
+    SELECT 'client' AS entite, cl.id, TRIM(cl.prenom || ' ' || cl.nom) AS libelle, cl.email AS complement,
+           cl.supprime_le, cl.supprime_par,
+           (SELECT COUNT(*) FROM reservation r WHERE r.id_client = cl.id) AS liens
+    FROM client cl
+    WHERE cl.supprime_le IS NOT NULL
+    UNION ALL
+    SELECT 'chambre', c.id, c.numero || ' ' || c.nom, t.nom,
+           c.supprime_le, c.supprime_par,
+           (SELECT COUNT(*) FROM detail_reservation dr WHERE dr.id_chambre = c.id)
+    FROM chambre c
+    JOIN detail_chambre d ON d.id_chambre = c.id
+    JOIN type t ON t.id = d.id_type
+    WHERE c.supprime_le IS NOT NULL
+    UNION ALL
+    SELECT 'reservation', r.id, r.reference,
+           TRIM(cl.prenom || ' ' || cl.nom) || ', du ' || strftime('%d/%m/%Y', r.date_arrivee) || ' au ' || strftime('%d/%m/%Y', r.date_depart),
+           r.supprime_le, r.supprime_par, 0
+    FROM reservation r
+    JOIN client cl ON cl.id = r.id_client
+    WHERE r.supprime_le IS NOT NULL
+) x
+LEFT JOIN utilisateur u ON u.id = x.supprime_par;

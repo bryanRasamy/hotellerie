@@ -137,4 +137,59 @@
 
             return $stmt->fetch();
         }
+
+        public function compterreservationsactives($id){
+            $stmt=$this->db->prepare("
+                SELECT COUNT(*) AS total FROM reservation
+                WHERE id_client = ? AND supprime_le IS NULL AND statut IN ('en_attente', 'confirmee', 'en_cours')
+            ");
+            $stmt->execute([$id]);
+
+            return (int) $stmt->fetch()['total'];
+        }
+
+        public function supprimer($id, $id_utilisateur){
+            $stmt=$this->db->prepare("
+                UPDATE client
+                SET supprime_le = datetime('now'), supprime_par = ?
+                WHERE id = ? AND supprime_le IS NULL
+                      AND NOT EXISTS (
+                          SELECT 1 FROM reservation r
+                          WHERE r.id_client = client.id AND r.supprime_le IS NULL AND r.statut IN ('en_attente', 'confirmee', 'en_cours')
+                      )
+            ");
+            $stmt->execute([$id_utilisateur, $id]);
+
+            return $stmt->rowCount() > 0;
+        }
+
+        public function getclientsupprime($id){
+            $stmt=$this->db->prepare("SELECT id, nom, prenom, email FROM client WHERE id = ? AND supprime_le IS NOT NULL");
+            $stmt->execute([$id]);
+
+            return $stmt->fetch();
+        }
+
+        public function restaurer($id){
+            $stmt=$this->db->prepare("
+                UPDATE client
+                SET supprime_le = NULL, supprime_par = NULL
+                WHERE id = ? AND supprime_le IS NOT NULL
+                      AND NOT EXISTS (SELECT 1 FROM client c2 WHERE c2.email = client.email AND c2.supprime_le IS NULL)
+            ");
+            $stmt->execute([$id]);
+
+            return $stmt->rowCount() > 0;
+        }
+
+        public function supprimerdefinitivement($id){
+            $stmt=$this->db->prepare("
+                DELETE FROM client
+                WHERE id = ? AND supprime_le IS NOT NULL
+                      AND NOT EXISTS (SELECT 1 FROM reservation r WHERE r.id_client = client.id)
+            ");
+            $stmt->execute([$id]);
+
+            return $stmt->rowCount() > 0;
+        }
     }

@@ -47,9 +47,23 @@ $actions = [
       </div>
       <div class="d-flex flex-wrap gap-2">
         <a href="<?= BASE_URL ?>/clients" class="btn btn-light"><i class="bi bi-arrow-left"></i>Retour</a>
+        <?php if ($gestionnaire) { ?>
+        <form method="post" action="<?= BASE_URL ?>/clients/<?= (int) $c['id'] ?>">
+          <input type="hidden" name="_method" value="DELETE">
+          <input type="hidden" name="jeton" value="<?= htmlspecialchars($jeton) ?>">
+          <button class="btn btn-outline-danger btn-icon" type="button" data-confirm-delete data-type="client" data-name="<?= htmlspecialchars($nomclient) ?>" data-linked="<?= $reservationsactives > 0 ? $reservationsactives . ' réservation' . ($reservationsactives > 1 ? 's' : '') . ' en attente, confirmée' . ($reservationsactives > 1 ? 's' : '') . ' ou en cours. Terminez-les ou annulez-les avant de supprimer ce client.' : 'Ses réservations passées et annulées sont conservées.' ?>"<?= $reservationsactives > 0 ? ' data-blocked' : '' ?> aria-label="Supprimer le client"><i class="bi bi-trash3"></i></button>
+        </form>
+        <?php } ?>
         <a href="<?= BASE_URL ?>/reservations/ajouter?client=<?= $c['id'] ?>" class="btn btn-primary"><i class="bi bi-calendar-plus"></i>Nouvelle réservation</a>
       </div>
     </div>
+
+    <?php if (!empty($erreur)) { ?>
+    <div class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-octagon"></i>
+      <div><?= htmlspecialchars($erreur) ?></div>
+    </div>
+    <?php } ?>
 
     <?php if (!empty($succes)) { ?>
     <div class="alert alert-success" role="status">
@@ -174,6 +188,7 @@ $actions = [
       <span>Version 1.0</span>
     </div>
   </footer>
+  <?php if ($gestionnaire) { include __DIR__ . '/inc/confirmation-suppression.php'; } ?>
   <script nonce="<?= Flight::get('csp_nonce') ?>" src="<?= BASE_URL ?>/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script nonce="<?= Flight::get('csp_nonce') ?>" src="<?= BASE_URL ?>/assets/js/app.js"></script>
 </body>

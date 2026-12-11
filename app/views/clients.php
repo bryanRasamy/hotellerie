@@ -77,7 +77,7 @@ $nouveaux = (int) $resume['nouveaux'];
         <?php } ?>
         <div class="input-group w-auto flex-grow-1">
           <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-          <input class="form-control" type="search" name="q" placeholder="Nom, e-mail ou téléphone" aria-label="Rechercher un client" value="<?= htmlspecialchars($filtres['q']) ?>" maxlength="100">
+          <input class="form-control" type="search" name="q" placeholder="Nom, e-mail ou téléphone" aria-label="Rechercher un client" value="<?= htmlspecialchars($filtres['q']) ?>" maxlength="100" id="fRecherche" data-search-delay>
         </div>
         <label class="visually-hidden" for="fPays">Pays</label>
         <select class="form-select w-auto" id="fPays" name="pays" data-auto-submit>

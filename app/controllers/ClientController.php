@@ -5,6 +5,8 @@ namespace app\controllers;
 use app\models\ClientModel;
 use app\models\JournalModel;
 use app\models\ReservationModel;
+use app\middlewares\RoleMiddleware;
+use app\utils\JetonFormulaire;
 
 use Flight;
 use flight\Engine;
@@ -27,10 +29,25 @@ class ClientController {
 		$this->app = $app;
 	}
 
-	private function lireflash() {
-		$message=$_SESSION['succes'] ?? null;
-		unset($_SESSION['succes']);
+	private function lireflash($cle = 'succes') {
+		$message=$_SESSION[$cle] ?? null;
+		unset($_SESSION[$cle]);
 		return $message;
+	}
+
+	private function gestionnaire() {
+		return ($_SESSION['utilisateur']['niveau'] ?? 0) >= RoleMiddleware::GESTIONNAIRE;
+	}
+
+	private function jetoncsrf() {
+		if (empty($_SESSION['jeton_csrf'])) {
+			$_SESSION['jeton_csrf']=bin2hex(random_bytes(32));
+		}
+		return $_SESSION['jeton_csrf'];
+	}
+
+	private function jetonvalide($jeton) {
+		return is_string($jeton) && !empty($_SESSION['jeton_csrf']) && hash_equals($_SESSION['jeton_csrf'], $jeton);
 	}
 
 	private function masquerpiece($numero) {
@@ -46,8 +63,9 @@ class ClientController {
 		return date('Y-m-d', strtotime('-' . self::AGE_MIN . ' years'));
 	}
 
-	private function afficherformulaire($erreurs, $valeurs) {
+	private function afficherformulaire($erreurs, $valeurs, $jetonformulaire = null) {
 		Flight::render('client-form',[
+			'jetonformulaire' => $jetonformulaire ?? JetonFormulaire::creer(),
 			'civilites' => self::CIVILITES,
 			'pieces' => self::PIECES,
 			'pays' => self::PAYS,
@@ -128,8 +146,41 @@ class ClientController {
 			'reservations' => $reservationmodel->getreservationsclient((int) $client['id']),
 			'historique' => $journal->gethistorique('client', (int) $client['id']),
 			'statuts' => ReservationController::STATUTS,
-			'succes' => $this->lireflash()
+			'reservationsactives' => $clientmodel->compterreservationsactives((int) $client['id']),
+			'gestionnaire' => $this->gestionnaire(),
+			'jeton' => $this->gestionnaire() ? $this->jetoncsrf() : '',
+			'succes' => $this->lireflash(),
+			'erreur' => $this->lireflash('erreur')
 		]);
+	}
+
+	public function supprimer($id) {
+		$clientmodel=new ClientModel($this->app->db());
+		$client=$clientmodel->getclient((int) $id);
+		if (!$client) {
+			Flight::notFound();
+			return;
+		}
+
+		$nomclient=trim($client['prenom'] . ' ' . $client['nom']);
+		if (!$this->jetonvalide(Flight::request()->data->jeton)) {
+			$_SESSION['erreur']='La demande a expiré. Réessayez la suppression.';
+			Flight::redirect('/clients/' . $client['id']);
+			return;
+		}
+
+		if (!$clientmodel->supprimer((int) $client['id'], $_SESSION['utilisateur']['id'])) {
+			$actives=$clientmodel->compterreservationsactives((int) $client['id']);
+			$_SESSION['erreur']=$nomclient . ' ne peut pas être supprimé : ' . $actives . ' réservation' . ($actives > 1 ? 's' : '') . ' en attente, confirmée' . ($actives > 1 ? 's' : '') . ' ou en cours. Terminez-les ou annulez-les d\'abord.';
+			Flight::redirect('/clients/' . $client['id']);
+			return;
+		}
+
+		$journal=new JournalModel($this->app->db());
+		$journal->ajouter($_SESSION['utilisateur']['id'], 'suppression', 'client', (int) $client['id'], $nomclient, 'Déplacé dans la corbeille');
+
+		$_SESSION['succes']=$nomclient . ' a été déplacé dans la corbeille. Ses réservations passées sont conservées.';
+		Flight::redirect('/clients');
 	}
 
 	public function afficherajout() {
@@ -141,6 +192,13 @@ class ClientController {
 	}
 
 	public function ajouter() {
+		$jetonformulaire=(string) Flight::request()->data->jeton_formulaire;
+		$etatjeton=JetonFormulaire::etat($jetonformulaire);
+		if ($etatjeton === 'utilise') {
+			$_SESSION['succes']='Ce formulaire avait déjà été envoyé : rien n\'a été créé en double.';
+			Flight::redirect(JetonFormulaire::destination($jetonformulaire));
+			return;
+		}
 		$donnees=Flight::request()->data;
 		$client=[
 			'civilite' => (string) $donnees->civilite,
@@ -158,6 +216,11 @@ class ClientController {
 			'notes' => trim((string) $donnees->notes)
 		];
 		$retour=$donnees->retour === 'reservation' ? 'reservation' : '';
+
+		if ($etatjeton === 'inconnu') {
+			$this->afficherformulaire(['jeton' => 'Le formulaire a expiré. Vérifiez vos saisies puis enregistrez à nouveau.'], $client + ['retour' => $retour]);
+			return;
+		}
 
 		$clientmodel=new ClientModel($this->app->db());
 
@@ -218,7 +281,7 @@ class ClientController {
 		}
 
 		if (!empty($erreurs)) {
-			$this->afficherformulaire($erreurs, $client + ['retour' => $retour]);
+			$this->afficherformulaire($erreurs, $client + ['retour' => $retour], $jetonformulaire);
 			return;
 		}
 
@@ -229,6 +292,7 @@ class ClientController {
 		$journal=new JournalModel($this->app->db());
 		$journal->ajouter($utilisateur['id'], 'creation', 'client', $id, $nomcomplet);
 
+		JetonFormulaire::utiliser($jetonformulaire, $retour === 'reservation' ? '/reservations/ajouter?client=' . $id : '/clients/' . $id);
 		$_SESSION['succes']='Le client ' . $nomcomplet . ' a été ajouté.';
 		if ($retour === 'reservation') {
 			Flight::redirect('/reservations/ajouter?client=' . $id);
