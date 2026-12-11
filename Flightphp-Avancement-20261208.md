@@ -241,11 +241,13 @@ CROSS JOIN reservations_en_attente;
 
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [x] Contraste du texte vérifié avec un outil (minimum mesuré : 4,56:1; seuil WCAG AA : 4,5:1)
 - [x] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Vérification des composants :** les boutons utilisent les niveaux petit, standard et grand; les champs s'appuient sur les styles communs `form-control` et `form-select`; les listes utilisent des tableaux responsives homogènes. Le calendrier et le tableau de détail de réservation gardent leurs variantes compactes adaptées à leur contenu.
+
+**Mesure du contraste :** audit des styles rendus dans le navigateur sur 8 écrans (1 128 éléments textuels visibles); minimum observé de 4,56:1 sur les textes secondaires de l'accueil, aucun élément audité sous le seuil AA de 4,5:1.
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
