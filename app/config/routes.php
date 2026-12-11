@@ -70,6 +70,7 @@ $router->group('', function(Router $router) use ($app) {
 		$router->group('', function(Router $router) use ($app) {
 			$tableaudebord = new TableauDeBordController($app);
 			$router->get('/tableau-de-bord', [$tableaudebord,'afficher']);
+			$router->post('/tableau-de-bord/charges', [$tableaudebord,'ajoutercharge']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::ADMIN) ]);
 
 	}, [ AuthMiddleware::class ]);

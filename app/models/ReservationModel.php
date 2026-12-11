@@ -160,6 +160,16 @@
             return $stmt->fetchAll();
         }
 
+        public function getencaissementsdujour(){
+            $stmt=$this->db->query("
+                SELECT COALESCE(SUM(acompte), 0) AS total
+                FROM reservation
+                WHERE supprime_le IS NULL AND date(date_reservation) = date('now')
+            ");
+
+            return (int) $stmt->fetch()['total'];
+        }
+
         public function getreservation($id){
             $stmt=$this->db->prepare("SELECT * FROM v_reservation_complete WHERE id = ? AND supprime_le IS NULL");
             $stmt->execute([$id]);
