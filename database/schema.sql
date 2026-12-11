@@ -144,15 +144,6 @@ CREATE TABLE journal (
     FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id) ON DELETE SET NULL
 );
 
-CREATE TABLE charge (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    libelle        TEXT    NOT NULL,
-    montant        INTEGER NOT NULL CHECK (montant > 0),
-    date_charge    TEXT    NOT NULL DEFAULT (datetime('now')),
-    cree_par       INTEGER NOT NULL,
-    FOREIGN KEY (cree_par) REFERENCES utilisateur(id)
-);
-
 CREATE UNIQUE INDEX ux_client_email ON client(email) WHERE supprime_le IS NULL;
 CREATE UNIQUE INDEX ux_type_nom ON type(nom) WHERE supprime_le IS NULL;
 CREATE UNIQUE INDEX ux_chambre_nom ON chambre(nom) WHERE supprime_le IS NULL;
@@ -166,7 +157,6 @@ CREATE INDEX idx_reservation_statut ON reservation(statut);
 CREATE INDEX idx_detail_reservation_chambre ON detail_reservation(id_chambre);
 CREATE INDEX idx_journal_date ON journal(cree_le);
 CREATE INDEX idx_journal_entite ON journal(entite, id_entite);
-CREATE INDEX idx_charge_date ON charge(date_charge);
 
 CREATE UNIQUE INDEX ux_chambre_numero ON chambre (numero) WHERE supprime_le IS NULL;
 

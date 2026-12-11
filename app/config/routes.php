@@ -77,12 +77,10 @@ $router->group('', function(Router $router) use ($app) {
 			$router->put('/corbeille/@entite:[a-z]+/@id:[0-9]+', [$corbeille,'restaurer']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::GESTIONNAIRE) ]);
 
-		$router->group('', function(Router $router) use ($app) {
+		$router->group('', function(Router $router) use ($app, $corbeille) {
+			$router->delete('/corbeille/@entite:[a-z]+/@id:[0-9]+', [$corbeille,'supprimerdefinitivement']);
 			$tableaudebord = new TableauDeBordController($app);
 			$router->get('/tableau-de-bord', [$tableaudebord,'afficher']);
-			$router->post('/tableau-de-bord/charges', [$tableaudebord,'ajoutercharge']);
-		$router->group('', function(Router $router) use ($corbeille) {
-			$router->delete('/corbeille/@entite:[a-z]+/@id:[0-9]+', [$corbeille,'supprimerdefinitivement']);
 		}, [ new RoleMiddleware($app, RoleMiddleware::ADMIN) ]);
 
 	}, [ AuthMiddleware::class ]);

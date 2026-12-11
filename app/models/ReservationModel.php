@@ -238,25 +238,25 @@
             return (int) $stmt->fetch()['total'];
         }
 
-        public function getencaissementsdumois($mois){
+        public function getchiffresdumois($mois){
             [$debut, $fin]=$this->bornesdumois($mois);
             $stmt=$this->db->prepare("
-                SELECT COALESCE(SUM(acompte), 0) AS total
-                FROM reservation
-                WHERE supprime_le IS NULL AND date_reservation >= ? AND date_reservation < ?
+                SELECT COUNT(*) AS sejours, COALESCE(SUM(montant), 0) AS chiffre_affaires, COALESCE(SUM(acompte), 0) AS acomptes
+                FROM v_reservation_complete
+                WHERE supprime_le IS NULL AND statut <> 'annulee' AND date_arrivee >= ? AND date_arrivee < ?
             ");
             $stmt->execute([$debut, $fin]);
 
-            return (int) $stmt->fetch()['total'];
+            return $stmt->fetch();
         }
 
-        public function getencaissementsparjourdumois($mois){
+        public function getchiffresparjourdumois($mois){
             [$debut, $fin]=$this->bornesdumois($mois);
             $stmt=$this->db->prepare("
-                SELECT date(date_reservation) AS jour, SUM(acompte) AS total
-                FROM reservation
-                WHERE supprime_le IS NULL AND date_reservation >= ? AND date_reservation < ?
-                GROUP BY date(date_reservation)
+                SELECT date(date_arrivee) AS jour, SUM(montant) AS chiffre_affaires, SUM(acompte) AS acomptes
+                FROM v_reservation_complete
+                WHERE supprime_le IS NULL AND statut <> 'annulee' AND date_arrivee >= ? AND date_arrivee < ?
+                GROUP BY date(date_arrivee)
                 ORDER BY jour ASC
             ");
             $stmt->execute([$debut, $fin]);

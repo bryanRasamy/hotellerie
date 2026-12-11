@@ -148,11 +148,11 @@ Connecté avec reception@ (rôle utilisateur) : `GET /reservations/22/modifier` 
 | Graphique d'évolution adapté à la donnée | [x] | 2026-11-12 | ETU 2 |
 | Totaux identiques à ceux des listes | [x] | 2026-11-12 | ETU 2 |
 
-**Calcul du bénéfice net estimé :** acomptes des réservations créées pendant le mois sélectionné moins les charges enregistrées pendant ce mois. Les paiements ultérieurs ne sont pas suivis.
+**Calcul du bénéfice net estimé :** on part du chiffre d'affaires des séjours non annulés dont l'arrivée tombe dans le mois choisi (pour chaque chambre : prix de la nuit copié × nombre de nuits). L'application ne suit pas les dépenses de l'hôtel, donc les charges d'exploitation (personnel, énergie, linge, entretien) sont estimées à 35 % du chiffre d'affaires. Bénéfice net estimé = chiffre d'affaires × 0,65. Le taux est une constante (`TableauDeBordController::TAUX_CHARGES`) et il est affiché sur la carte. Au départ, une table `charge` servait à saisir les dépenses. Elle a été retirée car le cahier des charges ne la demande pas et la maquette du tableau de bord ne la prévoyait pas.
 
-**Rapprochement des totaux :** le nombre de séjours avec arrivée pendant le mois reprend le filtre de la liste des réservations. Les commandes et acomptes restent calculés selon leur date d'enregistrement; les réservations en attente sont comptées globalement.
+**Rapprochement des totaux :** le chiffre d'affaires, les acomptes et le nombre de séjours portent sur le même ensemble que la liste `/reservations?mois=AAAA-MM` (filtre sur la date d'arrivée), hors réservations annulées. La carte renvoie vers cette liste. Exemple vérifié avec le jeu de données : en décembre 2026, la liste affiche 13 réservations, dont 1 annulée, et le tableau de bord compte 12 séjours pour 6 859 000 Ar de chiffre d'affaires, soit un bénéfice net estimé de 4 458 350 Ar et 1 633 200 Ar d'acomptes. La même requête lancée dans `sqlite3` donne les mêmes montants. Les réservations en attente sont comptées sur toute la base, comme l'onglet « En attente » de la liste.
 
-**Type de graphique choisi et justification :** graphique en barres des acomptes ou des charges par jour du mois sélectionné, selon la mesure choisie.
+**Type de graphique choisi et justification :** graphique en barres du chiffre d'affaires (ou des acomptes) par jour d'arrivée du mois choisi. Les jours sont des catégories séparées et on compare des montants entre eux : des barres se lisent mieux qu'une courbe, qui laisserait croire à une évolution continue entre deux jours.
 
 **Requête SQL de synthèse des principaux totaux** (`:mois` au format `AAAA-MM`) :
 
@@ -162,6 +162,17 @@ periode AS (
     SELECT date(:mois || '-01') AS debut,
            date(:mois || '-01', '+1 month') AS fin
 ),
+sejours AS (
+    SELECT COUNT(*) AS nombre,
+           COALESCE(SUM(r.montant), 0) AS chiffre_affaires,
+           COALESCE(SUM(r.acompte), 0) AS acomptes
+    FROM v_reservation_complete r
+    CROSS JOIN periode p
+    WHERE r.supprime_le IS NULL
+      AND r.statut <> 'annulee'
+      AND r.date_arrivee >= p.debut
+      AND r.date_arrivee < p.fin
+),
 commandes AS (
     SELECT COUNT(*) AS total
     FROM v_reservation_complete r
@@ -170,43 +181,20 @@ commandes AS (
       AND r.date_reservation >= p.debut
       AND r.date_reservation < p.fin
 ),
-encaissements AS (
-    SELECT COALESCE(SUM(r.acompte), 0) AS total
-    FROM reservation r
-    CROSS JOIN periode p
-    WHERE r.supprime_le IS NULL
-      AND r.date_reservation >= p.debut
-      AND r.date_reservation < p.fin
-),
-charges AS (
-    SELECT COALESCE(SUM(c.montant), 0) AS total
-    FROM charge c
-    CROSS JOIN periode p
-    WHERE c.date_charge >= p.debut
-      AND c.date_charge < p.fin
-),
-arrivees AS (
-    SELECT COUNT(*) AS total
-    FROM v_reservation_complete r
-    WHERE r.supprime_le IS NULL
-      AND strftime('%Y-%m', r.date_arrivee) = :mois
-),
 reservations_en_attente AS (
     SELECT COUNT(*) AS total
     FROM v_reservation_complete r
     WHERE r.supprime_le IS NULL
       AND r.statut = 'en_attente'
 )
-SELECT commandes.total AS commandes_enregistrees,
-       encaissements.total AS acomptes,
-       charges.total AS charges,
-       encaissements.total - charges.total AS benefice_net_estime,
-       arrivees.total AS arrivees_du_mois,
+SELECT sejours.nombre AS sejours_du_mois,
+       sejours.chiffre_affaires,
+       sejours.acomptes,
+       sejours.chiffre_affaires * 65 / 100 AS benefice_net_estime,
+       commandes.total AS commandes_enregistrees,
        reservations_en_attente.total AS reservations_en_attente
-FROM commandes
-CROSS JOIN encaissements
-CROSS JOIN charges
-CROSS JOIN arrivees
+FROM sejours
+CROSS JOIN commandes
 CROSS JOIN reservations_en_attente;
 ```
 

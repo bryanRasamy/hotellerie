@@ -3,12 +3,12 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!el) return;
   const labels = JSON.parse(el.dataset.labels);
   const series = {
-    acomptes: JSON.parse(el.dataset.acomptes),
-    charges: JSON.parse(el.dataset.charges)
+    ca: JSON.parse(el.dataset.ca),
+    acomptes: JSON.parse(el.dataset.acomptes)
   };
   const libelles = {
-    acomptes: 'Acomptes quotidiens',
-    charges: 'Charges quotidiennes'
+    ca: 'Chiffre d\'affaires quotidien',
+    acomptes: 'Acomptes quotidiens'
   };
   const buttonset = document.querySelectorAll('#chartMode button');
   const afficher = function (mode) {
@@ -17,9 +17,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     el.dataset.label = libelles[mode] + ' en ' + el.dataset.periode;
     if (series[mode].every(function (valeur) { return valeur === 0; })) {
-      const message = mode === 'acomptes'
-        ? 'Aucun acompte enregistré pendant cette période.'
-        : 'Aucune charge enregistrée pendant cette période.';
+      const message = mode === 'ca'
+        ? 'Aucun séjour ne commence pendant cette période.'
+        : 'Aucun acompte reçu sur les séjours de cette période.';
       el.innerHTML = '<p class="text-body-secondary text-center py-4 mb-0" role="status">' + message + '</p>';
     } else {
       hBarChart(el, labels, series[mode], 'Ar');
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
       button.setAttribute('aria-pressed', actif ? 'true' : 'false');
     });
   };
-  afficher('acomptes');
+  afficher('ca');
   buttonset.forEach(function (button) {
     button.addEventListener('click', function () {
       afficher(button.getAttribute('data-mode'));
