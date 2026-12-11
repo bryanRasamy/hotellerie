@@ -104,12 +104,27 @@ class TableauDeBordController {
 		$encaissements=$reservation->getencaissementsdumois($mois);
 		$charges=$charge->getchargesdumois($mois);
 		$totalcharges=$charge->totaldumois($mois);
+		$acomptesparjour=array_column($reservation->getencaissementsparjourdumois($mois), 'total', 'jour');
+		$chargesparjour=array_column($charge->getchargesparjourdumois($mois), 'total', 'jour');
+		$nombredejours=(int) (new \DateTimeImmutable($mois . '-01'))->format('t');
+		$joursgraphique=[];
+		$acomptesgraphique=[];
+		$chargesgraphique=[];
+		for ($jour=1; $jour <= $nombredejours; $jour++) {
+			$date=$mois . '-' . str_pad((string) $jour, 2, '0', STR_PAD_LEFT);
+			$joursgraphique[]=str_pad((string) $jour, 2, '0', STR_PAD_LEFT);
+			$acomptesgraphique[]=(int) ($acomptesparjour[$date] ?? 0);
+			$chargesgraphique[]=(int) ($chargesparjour[$date] ?? 0);
+		}
 
 		return [
 			'reservations' => $reservations,
 			'reservationsattente' => $reservation->lister($filtresattente, 'sejour', 'asc', 5, 0),
 			'totalattente' => $totalattente,
 			'periode' => $mois,
+			'joursgraphique' => $joursgraphique,
+			'acomptesgraphique' => $acomptesgraphique,
+			'chargesgraphique' => $chargesgraphique,
 			'encaissements' => $encaissements,
 			'charges' => $charges,
 			'totalcharges' => $totalcharges,

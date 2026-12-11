@@ -74,4 +74,18 @@ class ChargeModel {
 
 		return (int) $stmt->fetch()['total'];
 	}
+
+	public function getchargesparjourdumois($mois) {
+		[$debut, $fin]=$this->bornesdumois($mois);
+		$stmt=$this->db->prepare("
+			SELECT date(date_charge) AS jour, SUM(montant) AS total
+			FROM charge
+			WHERE date_charge >= ? AND date_charge < ?
+			GROUP BY date(date_charge)
+			ORDER BY jour ASC
+		");
+		$stmt->execute([$debut, $fin]);
+
+		return $stmt->fetchAll();
+	}
 }

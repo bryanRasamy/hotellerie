@@ -204,6 +204,20 @@
             return (int) $stmt->fetch()['total'];
         }
 
+        public function getencaissementsparjourdumois($mois){
+            [$debut, $fin]=$this->bornesdumois($mois);
+            $stmt=$this->db->prepare("
+                SELECT date(date_reservation) AS jour, SUM(acompte) AS total
+                FROM reservation
+                WHERE supprime_le IS NULL AND date_reservation >= ? AND date_reservation < ?
+                GROUP BY date(date_reservation)
+                ORDER BY jour ASC
+            ");
+            $stmt->execute([$debut, $fin]);
+
+            return $stmt->fetchAll();
+        }
+
         public function getreservation($id){
             $stmt=$this->db->prepare("SELECT * FROM v_reservation_complete WHERE id = ? AND supprime_le IS NULL");
             $stmt->execute([$id]);

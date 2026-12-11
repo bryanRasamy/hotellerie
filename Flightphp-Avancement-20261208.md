@@ -145,7 +145,7 @@ Connecté avec reception@ (rôle utilisateur) : `GET /reservations/22/modifier` 
 | Bénéfice net estimé du jour | [x] | 2026-11-12 | ETU 2 |
 | Commandes en attente | [x] | 2026-11-12 | ETU 2 |
 | Choix de la période | [x] | 2026-11-12 | ETU 2 |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
+| Graphique d'évolution adapté à la donnée | [x] | 2026-11-12 | ETU 2 |
 | Totaux identiques à ceux des listes | [ ] | … | … |
 
 **Calcul du bénéfice net estimé :** acomptes enregistrés sur les réservations créées aujourd'hui moins les charges enregistrées aujourd'hui. Les paiements ultérieurs ne sont pas suivis.

@@ -70,6 +70,29 @@ $libelleperiode = $moisfr[substr($periode, 5, 2)] . ' ' . substr($periode, 0, 4)
     </div>
     <p class="small text-body-secondary">Calcul : acomptes des réservations créées pendant cette période, moins les charges saisies pendant cette période. Les paiements ultérieurs ne sont pas suivis dans l'application. Le compteur des réservations en attente reste global.</p>
 
+    <section class="card mb-4" aria-labelledby="evolutionFinanciere">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="evolutionFinanciere">Évolution des acomptes et charges</h2>
+          <p class="small text-body-secondary mb-0">Montants par jour en <?= htmlspecialchars($libelleperiode) ?>, en ariary</p>
+        </div>
+        <div class="btn-group btn-group-sm segmented" role="group" aria-label="Mesure du graphique" id="chartMode">
+          <button type="button" class="btn btn-outline-primary active" aria-pressed="true" data-mode="acomptes">Acomptes</button>
+          <button type="button" class="btn btn-outline-primary" aria-pressed="false" data-mode="charges">Charges</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="chartCa"
+          data-periode="<?= htmlspecialchars($libelleperiode, ENT_QUOTES, 'UTF-8') ?>"
+          data-label="Acomptes quotidiens en <?= htmlspecialchars($libelleperiode, ENT_QUOTES, 'UTF-8') ?>"
+          data-labels="<?= htmlspecialchars(json_encode($joursgraphique), ENT_QUOTES, 'UTF-8') ?>"
+          data-acomptes="<?= htmlspecialchars(json_encode($acomptesgraphique), ENT_QUOTES, 'UTF-8') ?>"
+          data-charges="<?= htmlspecialchars(json_encode($chargesgraphique), ENT_QUOTES, 'UTF-8') ?>">
+          <noscript>Activez JavaScript pour afficher le graphique.</noscript>
+        </div>
+      </div>
+    </section>
+
     <div class="row g-4">
       <div class="col-xl-8">
         <section class="card overflow-hidden" aria-labelledby="commandesDuJour">
@@ -202,5 +225,6 @@ $libelleperiode = $moisfr[substr($periode, 5, 2)] . ' ' . substr($periode, 0, 4)
   </footer>
   <script nonce="<?= Flight::get('csp_nonce') ?>" src="<?= BASE_URL ?>/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script nonce="<?= Flight::get('csp_nonce') ?>" src="<?= BASE_URL ?>/assets/js/app.js"></script>
+  <script nonce="<?= Flight::get('csp_nonce') ?>" src="<?= BASE_URL ?>/assets/js/pages/tableau-de-bord-live.js"></script>
 </body>
 </html>
