@@ -143,7 +143,7 @@ Connecté avec reception@ (rôle utilisateur) : `GET /reservations/22/modifier` 
 |---|---|---|---|
 | Commandes du jour | [x] | 2026-11-12 | ETU 2 |
 | Bénéfice net estimé du jour | [x] | 2026-11-12 | ETU 2 |
-| Commandes en attente | [ ] | … | … |
+| Commandes en attente | [x] | 2026-11-12 | ETU 2 |
 | Choix de la période | [ ] | … | … |
 | Graphique d'évolution adapté à la donnée | [ ] | … | … |
 | Totaux identiques à ceux des listes | [ ] | … | … |

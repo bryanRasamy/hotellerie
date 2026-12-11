@@ -34,23 +34,30 @@ $ar = function ($montant) { return number_format((int) $montant, 0, ',', ' ') . 
     <?php } ?>
 
     <div class="row g-3 mb-4">
-      <div class="col-md-4">
+      <div class="col-6 col-xl-3">
         <div class="card h-100"><div class="card-body">
           <div class="small text-body-secondary">Acomptes enregistrés aujourd'hui</div>
           <div class="h2 mb-0"><?= $ar($encaissements) ?></div>
         </div></div>
       </div>
-      <div class="col-md-4">
+      <div class="col-6 col-xl-3">
         <div class="card h-100"><div class="card-body">
           <div class="small text-body-secondary">Charges du jour</div>
           <div class="h2 mb-0"><?= $ar($totalcharges) ?></div>
         </div></div>
       </div>
-      <div class="col-md-4">
+      <div class="col-6 col-xl-3">
         <div class="card h-100"><div class="card-body">
           <div class="small text-body-secondary">Bénéfice net estimé aujourd'hui</div>
           <div class="h2 mb-0<?= $benefice < 0 ? ' text-danger' : ' text-success' ?>"><?= $ar($benefice) ?></div>
-        </div>
+        </div></div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="card h-100"><div class="card-body">
+          <div class="small text-body-secondary">Réservations en attente</div>
+          <div class="h2 mb-0"><?= (int) $totalattente ?></div>
+          <a class="small" href="<?= BASE_URL ?>/reservations?statut=en_attente">Voir la liste</a>
+        </div></div>
       </div>
     </div>
     <p class="small text-body-secondary">Calcul : acomptes enregistrés lors des réservations créées aujourd'hui, moins les charges saisies aujourd'hui. Les paiements ultérieurs ne sont pas suivis dans l'application.</p>
@@ -135,6 +142,48 @@ $ar = function ($montant) { return number_format((int) $montant, 0, ',', ' ') . 
         </section>
       </div>
     </div>
+
+    <section class="card overflow-hidden mt-4" aria-labelledby="reservationsEnAttente">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="reservationsEnAttente">Réservations en attente</h2>
+          <p class="small text-body-secondary mb-0"><?= (int) $totalattente ?> réservation<?= $totalattente === 1 ? '' : 's' ?> en attente</p>
+        </div>
+        <?php if ($totalattente > 0) { ?>
+        <a class="small" href="<?= BASE_URL ?>/reservations?statut=en_attente">Toutes les réservations en attente</a>
+        <?php } ?>
+      </div>
+      <?php if (empty($reservationsattente)) { ?>
+      <div class="empty-state">
+        <span class="fob fob-lg fob-libre"><i class="bi bi-check2-circle"></i></span>
+        <h2 class="h3">Aucune réservation en attente</h2>
+        <p>Toutes les réservations ont un statut à jour.</p>
+      </div>
+      <?php } else { ?>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th scope="col">Référence</th>
+              <th scope="col">Client</th>
+              <th scope="col">Arrivée</th>
+              <th scope="col">Total du séjour</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($reservationsattente as $reservationattente) { ?>
+            <tr>
+              <td><a class="cell-main" href="<?= BASE_URL ?>/reservations/<?= (int) $reservationattente['id'] ?>"><?= htmlspecialchars($reservationattente['reference']) ?></a></td>
+              <td><?= htmlspecialchars(trim($reservationattente['client_prenom'] . ' ' . $reservationattente['client_nom'])) ?></td>
+              <td><?= htmlspecialchars(date('d/m/Y', strtotime($reservationattente['date_arrivee']))) ?></td>
+              <td class="fw-semibold"><?= $ar($reservationattente['montant']) ?></td>
+            </tr>
+            <?php } ?>
+          </tbody>
+        </table>
+      </div>
+      <?php } ?>
+    </section>
   </main>
   <footer class="app-footer">
     <div class="container-xl py-3 d-flex flex-wrap justify-content-between gap-2">
