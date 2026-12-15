@@ -2,8 +2,8 @@
 
 namespace app\api\v1;
 
+use app\api\Reponse;
 use app\models\ReservationModel;
-use Flight;
 use flight\Engine;
 
 class ReservationControllerV1 {
@@ -34,17 +34,17 @@ class ReservationControllerV1 {
 		$reservationmodel=new ReservationModel($this->app->db());
 		$reservations=$reservationmodel->lister(self::SANS_FILTRE, 'sejour', 'desc', self::SANS_LIMITE, 0);
 
-		Flight::json(array_map([$this,'champs'], $reservations));
+		Reponse::ok(array_map([$this,'champs'], $reservations));
 	}
 
 	public function lire($id) {
 		$reservationmodel=new ReservationModel($this->app->db());
 		$reservation=$reservationmodel->getreservation((int) $id);
 		if (!$reservation) {
-			Flight::json(['erreur' => 'Réservation introuvable'], 404);
+			Reponse::erreur('Réservation introuvable', 404);
 			return;
 		}
 
-		Flight::json($this->champs($reservation));
+		Reponse::ok($this->champs($reservation));
 	}
 }
