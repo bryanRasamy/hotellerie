@@ -3,9 +3,6 @@
 namespace app\api\v1;
 
 use app\api\Reponse;
-use app\controllers\ReservationController;
-use app\models\ChambreModel;
-use app\models\ClientModel;
 use app\models\JournalModel;
 use app\models\ReservationModel;
 use Flight;
@@ -63,15 +60,6 @@ class ReservationControllerV1 {
 		return $donnees;
 	}
 
-	private function entier($valeur, $min) {
-		return filter_var($valeur, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min]]) !== false;
-	}
-
-	private function datevalide($valeur) {
-		$date=is_string($valeur) ? \DateTime::createFromFormat('!Y-m-d', $valeur) : false;
-		return $date && $date->format('Y-m-d') === $valeur;
-	}
-
 	private function lirevaleurs($donnees, $reservation = null) {
 		return [
 			'id_client' => $donnees['id_client'] ?? null,
@@ -85,57 +73,9 @@ class ReservationControllerV1 {
 		];
 	}
 
-	private function verifier($valeurs, $id_exclu = 0) {
-		if (!$this->entier($valeurs['id_client'], 1) || !(new ClientModel($this->app->db()))->clientexiste((int) $valeurs['id_client'])) {
-			return ['id_client : client existant attendu', []];
-		}
-		if (!$this->datevalide($valeurs['date_arrivee'])) {
-			return ['date_arrivee : date AAAA-MM-JJ attendue', []];
-		}
-		if (!$this->datevalide($valeurs['date_depart']) || $valeurs['date_depart'] <= $valeurs['date_arrivee']) {
-			return ['date_depart : date AAAA-MM-JJ après l\'arrivée attendue', []];
-		}
-		if (!$this->entier($valeurs['nbr_personne'], 1)) {
-			return ['nbr_personne : entier positif attendu', []];
-		}
-		if (!is_string($valeurs['canal']) || !array_key_exists($valeurs['canal'], ReservationController::CANAUX)) {
-			return ['canal : ' . implode(', ', array_keys(ReservationController::CANAUX)) . ' attendu', []];
-		}
-		if (!$this->entier($valeurs['acompte'], 0)) {
-			return ['acompte : entier positif attendu', []];
-		}
-		if (!is_string($valeurs['notes'])) {
-			return ['notes : texte attendu', []];
-		}
-
-		$ids=is_array($valeurs['chambres']) ? array_values($valeurs['chambres']) : [];
-		foreach ($ids as $id) {
-			if (!$this->entier($id, 1)) {
-				return ['chambres : liste d\'identifiants attendue', []];
-			}
-		}
-		$ids=array_values(array_unique(array_map('intval', $ids)));
-		$chambres=(new ChambreModel($this->app->db()))->getchambresreservablesparids($ids);
-		if (empty($ids) || count($chambres) !== count($ids)) {
-			return ['chambres : au moins une chambre réservable attendue', []];
-		}
-		$reservationmodel=new ReservationModel($this->app->db());
-		$indisponibles=$reservationmodel->getchambresindisponibles($ids, $valeurs['date_arrivee'], $valeurs['date_depart'], $id_exclu);
-		if (!empty($indisponibles)) {
-			return ['chambres : déjà réservée(s) sur ces dates (' . implode(', ', $indisponibles) . ')', []];
-		}
-
-		$prixconserves=$id_exclu ? $reservationmodel->getprixlignes($id_exclu) : [];
-		foreach ($chambres as $i => $chambre) {
-			$chambres[$i]['prix']=$prixconserves[$chambre['id']] ?? $chambre['prix'];
-		}
-		return [null, $chambres];
-	}
-
-	private function statut($valeurs, $chambres) {
-		$nuits=(int) (new \DateTime($valeurs['date_arrivee']))->diff(new \DateTime($valeurs['date_depart']))->days;
-		$total=array_sum(array_column($chambres, 'prix')) * $nuits;
-		return (int) $valeurs['acompte'] >= $total * ReservationController::TAUX_ACOMPTE ? 'confirmee' : 'en_attente';
+	private function erreurvalidation($erreurs) {
+		$champ=array_key_first($erreurs);
+		Reponse::erreur($champ . ' : ' . $erreurs[$champ], 400);
 	}
 
 	private function journaliser($action, $id, $reference) {
@@ -148,22 +88,22 @@ class ReservationControllerV1 {
 			return;
 		}
 		$valeurs=$this->lirevaleurs($donnees);
-		[$erreur, $chambres]=$this->verifier($valeurs);
-		if ($erreur !== null) {
-			Reponse::erreur($erreur, 400);
+		$reservationmodel=new ReservationModel($this->app->db());
+		[$erreurs, $chambres, $total, $acompte]=$reservationmodel->valider($valeurs);
+		if (!empty($erreurs)) {
+			$this->erreurvalidation($erreurs);
 			return;
 		}
 
-		$reservationmodel=new ReservationModel($this->app->db());
 		$resultat=$reservationmodel->inserer(
 			(int) $valeurs['id_client'],
 			self::ID_UTILISATEUR_API,
 			$valeurs['date_arrivee'],
 			$valeurs['date_depart'],
 			(int) $valeurs['nbr_personne'],
-			$this->statut($valeurs, $chambres),
+			$reservationmodel->statutselonacompte($acompte, $total),
 			$valeurs['canal'],
-			(int) $valeurs['acompte'],
+			$acompte,
 			$valeurs['notes'],
 			$chambres
 		);
@@ -184,14 +124,14 @@ class ReservationControllerV1 {
 		if ($donnees === null) {
 			return;
 		}
-		if (!in_array($reservation['statut'], ReservationController::MODIFIABLES, true)) {
+		if (!in_array($reservation['statut'], ReservationModel::MODIFIABLES, true)) {
 			Reponse::erreur('Seule une réservation en attente ou confirmée peut être modifiée', 409);
 			return;
 		}
 		$valeurs=$this->lirevaleurs($donnees, $reservation);
-		[$erreur, $chambres]=$this->verifier($valeurs, (int) $reservation['id']);
-		if ($erreur !== null) {
-			Reponse::erreur($erreur, 400);
+		[$erreurs, $chambres, $total, $acompte]=$reservationmodel->valider($valeurs, $reservation);
+		if (!empty($erreurs)) {
+			$this->erreurvalidation($erreurs);
 			return;
 		}
 
@@ -201,9 +141,9 @@ class ReservationControllerV1 {
 			$valeurs['date_arrivee'],
 			$valeurs['date_depart'],
 			(int) $valeurs['nbr_personne'],
-			$reservation['statut'] === 'confirmee' ? 'confirmee' : $this->statut($valeurs, $chambres),
+			$reservationmodel->statutselonacompte($acompte, $total, $reservation),
 			$valeurs['canal'],
-			(int) $valeurs['acompte'],
+			$acompte,
 			$valeurs['notes'],
 			$chambres
 		);
