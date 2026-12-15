@@ -35,6 +35,14 @@ class ErreurController {
 		return preg_match('#^/api(/|\?|$)#i', $this->app->request()->url) === 1;
 	}
 
+	private function erreurapi($type, $message, $code) {
+		if (preg_match('#^/api/v2(/|\?|$)#i', $this->app->request()->url) === 1) {
+			Reponse::erreurdetaillee($type, $message, $code);
+			return;
+		}
+		Reponse::erreur($message, $code);
+	}
+
 	public function verbenonautorise() {
 		if (!$this->estapi()) {
 			$this->pageintrouvable();
@@ -49,12 +57,12 @@ class ErreurController {
 			}
 		}
 		$this->app->response()->header('Allow', implode(', ', array_unique($verbes)));
-		Reponse::erreur('Méthode non autorisée', 405);
+		$this->erreurapi('METHODE_NON_AUTORISEE', 'Méthode non autorisée', 405);
 	}
 
 	public function pageintrouvable() {
 		if ($this->estapi()) {
-			Reponse::erreur('Route introuvable', 404);
+			$this->erreurapi('INTROUVABLE', 'Route introuvable', 404);
 			return;
 		}
 
@@ -84,7 +92,8 @@ class ErreurController {
 
 		if ($this->estapi()) {
 			$this->app->response()->clearBody();
-			$this->app->jsonHalt(['erreur' => 'Erreur interne, référence ' . $reference], 500);
+			$this->erreurapi('ERREUR_INTERNE', 'Erreur interne, référence ' . $reference, 500);
+			$this->app->response()->send();
 			return;
 		}
 

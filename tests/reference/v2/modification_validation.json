@@ -1,0 +1,2 @@
+{"erreur":{"code":"VALIDATION","message":"Donn\u00e9es invalides","champs":{"id_client":"Choisissez le client qui r\u00e9serve.","nbr_personne":"Entre 1 et 20 personnes."}}}
+400

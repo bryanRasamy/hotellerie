@@ -5,6 +5,7 @@
 
     class ReservationModel{
         const CANAUX = ['comptoir', 'telephone', 'email', 'agence'];
+        const STATUTS = ['en_attente', 'confirmee', 'en_cours', 'terminee', 'annulee'];
         const MODIFIABLES = ['en_attente', 'confirmee'];
         const MAX_PERSONNES = 20;
         const MAX_NUITS = 90;

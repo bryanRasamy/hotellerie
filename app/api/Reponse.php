@@ -17,4 +17,12 @@ class Reponse {
 	public static function erreur($message, $code) {
 		Flight::json(['erreur' => $message], $code);
 	}
+
+	public static function erreurdetaillee($type, $message, $code, $champs = []) {
+		$erreur=['code' => $type, 'message' => $message];
+		if (!empty($champs)) {
+			$erreur['champs']=$champs;
+		}
+		Flight::json(['erreur' => $erreur], $code);
+	}
 }
