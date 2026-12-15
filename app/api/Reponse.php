@@ -10,6 +10,10 @@ class Reponse {
 		Flight::json($data, $code);
 	}
 
+	public static function vide() {
+		Flight::response()->status(204);
+	}
+
 	public static function erreur($message, $code) {
 		Flight::json(['erreur' => $message], $code);
 	}
