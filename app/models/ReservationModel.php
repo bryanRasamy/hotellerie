@@ -4,10 +4,124 @@
     use Flight;
 
     class ReservationModel{
+        const CANAUX = ['comptoir', 'telephone', 'email', 'agence'];
+        const STATUTS = ['en_attente', 'confirmee', 'en_cours', 'terminee', 'annulee'];
+        const MODIFIABLES = ['en_attente', 'confirmee'];
+        const MAX_PERSONNES = 20;
+        const MAX_NUITS = 90;
+        const TAUX_ACOMPTE = 0.3;
+
         private $db;
 
         public function __construct($db){
             $this->db = $db;
+        }
+
+        private function entier($valeur, $min, $max){
+            return filter_var($valeur, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
+        }
+
+        private function date($valeur){
+            $date=is_string($valeur) ? \DateTime::createFromFormat('!Y-m-d', $valeur) : false;
+            if (!$date || $date->format('Y-m-d') !== $valeur) {
+                return null;
+            }
+            return $date;
+        }
+
+        public function valider($valeurs, $reservation = null){
+            $clientmodel=new ClientModel($this->db);
+            $chambremodel=new ChambreModel($this->db);
+            $id_exclu=$reservation ? (int) $reservation['id'] : 0;
+
+            $erreurs=[];
+            if ($this->entier($valeurs['id_client'], 1, PHP_INT_MAX) === false || !$clientmodel->clientexiste((int) $valeurs['id_client'])) {
+                $erreurs['id_client']='Choisissez le client qui réserve.';
+            }
+
+            $datearrivee=$this->date($valeurs['date_arrivee']);
+            $datedepart=$this->date($valeurs['date_depart']);
+            $aujourdhui=new \DateTime('today');
+            $arriveeinchangee=$reservation && $valeurs['date_arrivee'] === $reservation['date_arrivee'];
+            if ($datearrivee === null) {
+                $erreurs['date_arrivee']='Saisissez une date d\'arrivée valide.';
+            } elseif ($datearrivee < $aujourdhui && !$arriveeinchangee) {
+                $erreurs['date_arrivee']='La date d\'arrivée ne peut pas être dans le passé.';
+            }
+            $nuits=0;
+            if ($datedepart === null) {
+                $erreurs['date_depart']='Saisissez une date de départ valide.';
+            } elseif ($datearrivee !== null) {
+                $nuits=(int) $datearrivee->diff($datedepart)->format('%r%a');
+                if ($nuits < 1) {
+                    $erreurs['date_depart']='Le départ doit être au moins un jour après l\'arrivée.';
+                } elseif ($nuits > self::MAX_NUITS) {
+                    $erreurs['date_depart']='Un séjour ne peut pas dépasser ' . self::MAX_NUITS . ' nuits.';
+                }
+            }
+
+            if ($this->entier($valeurs['nbr_personne'], 1, self::MAX_PERSONNES) === false) {
+                $erreurs['nbr_personne']='Entre 1 et ' . self::MAX_PERSONNES . ' personnes.';
+            }
+
+            $choisies=is_array($valeurs['chambres']) ? $valeurs['chambres'] : [];
+            $ids=[];
+            foreach ($choisies as $id) {
+                if ($this->entier($id, 1, PHP_INT_MAX) !== false) {
+                    $ids[(int) $id]=(int) $id;
+                }
+            }
+            $chambres=$chambremodel->getchambresreservablesparids($ids);
+            if (empty($ids)) {
+                $erreurs['chambres']='Choisissez au moins une chambre.';
+            } elseif (count($chambres) !== count($ids) || count($ids) !== count($choisies)) {
+                $erreurs['chambres']='Une des chambres choisies n\'est plus proposée à la réservation.';
+            } elseif (!isset($erreurs['date_arrivee']) && !isset($erreurs['date_depart'])) {
+                $indisponibles=$this->getchambresindisponibles(array_values($ids), $valeurs['date_arrivee'], $valeurs['date_depart'], $id_exclu);
+                if (!empty($indisponibles)) {
+                    $erreurs['chambres']='Déjà réservée(s) sur ces dates : ' . implode(', ', $indisponibles) . '.';
+                }
+            }
+            $capacite=array_sum(array_column($chambres, 'nbr_personne'));
+            if (!isset($erreurs['chambres']) && !isset($erreurs['nbr_personne']) && $capacite < (int) $valeurs['nbr_personne']) {
+                $erreurs['chambres']='Les chambres choisies accueillent ' . $capacite . ' personne(s), pour ' . (int) $valeurs['nbr_personne'] . ' prévue(s). Ajoutez une chambre.';
+            }
+
+            if ($reservation) {
+                $prixconserves=$this->getprixlignes($id_exclu);
+                foreach ($chambres as $i => $chambre) {
+                    if (isset($prixconserves[$chambre['id']])) {
+                        $chambres[$i]['prix']=$prixconserves[$chambre['id']];
+                    }
+                }
+            }
+
+            if (!in_array($valeurs['canal'], self::CANAUX, true)) {
+                $erreurs['canal']='Choisissez un canal dans la liste.';
+            }
+
+            $total=array_sum(array_column($chambres, 'prix')) * max($nuits, 0);
+            $acompte=$valeurs['acompte'] === '' ? '0' : $valeurs['acompte'];
+            if ($this->entier($acompte, 0, PHP_INT_MAX) === false) {
+                $erreurs['acompte']='L\'acompte est un montant positif en ariary.';
+            } elseif ($total > 0 && (int) $acompte > $total) {
+                $erreurs['acompte']='L\'acompte ne peut pas dépasser le total du séjour (' . number_format($total, 0, ',', ' ') . ' Ar).';
+            }
+
+            if (!is_string($valeurs['notes'])) {
+                $erreurs['notes']='Les notes doivent être du texte.';
+            } elseif (mb_strlen($valeurs['notes']) > 500) {
+                $erreurs['notes']='Les notes ne doivent pas dépasser 500 caractères.';
+            }
+
+            return [$erreurs, $chambres, $total, (int) $acompte];
+        }
+
+        public function statutselonacompte($acompte, $total, $reservation = null){
+            if ($reservation && $reservation['statut'] === 'confirmee') {
+                return 'confirmee';
+            }
+            return $acompte >= $total * self::TAUX_ACOMPTE ? 'confirmee' : 'en_attente';
         }
 
         public function getperiodesoccupees($id_exclu = 0){

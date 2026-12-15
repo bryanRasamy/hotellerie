@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\api\Reponse;
 use app\utils\Navigation;
 use flight\Engine;
 use Tracy\Debugger;
@@ -30,7 +31,41 @@ class ErreurController {
 		return $adresse === $this->app->request()->url ? '' : $adresse;
 	}
 
+	private function estapi() {
+		return preg_match('#^/api(/|\?|$)#i', $this->app->request()->url) === 1;
+	}
+
+	private function erreurapi($type, $message, $code) {
+		if (preg_match('#^/api/v2(/|\?|$)#i', $this->app->request()->url) === 1) {
+			Reponse::erreurdetaillee($type, $message, $code);
+			return;
+		}
+		Reponse::erreur($message, $code);
+	}
+
+	public function verbenonautorise() {
+		if (!$this->estapi()) {
+			$this->pageintrouvable();
+			return;
+		}
+
+		$chemin = (string) parse_url($this->app->request()->url, PHP_URL_PATH);
+		$verbes = [];
+		foreach ($this->app->router()->getRoutes() as $route) {
+			if ($route->matchUrl($chemin)) {
+				$verbes = array_merge($verbes, $route->methods);
+			}
+		}
+		$this->app->response()->header('Allow', implode(', ', array_unique($verbes)));
+		$this->erreurapi('METHODE_NON_AUTORISEE', 'Méthode non autorisée', 405);
+	}
+
 	public function pageintrouvable() {
+		if ($this->estapi()) {
+			$this->erreurapi('INTROUVABLE', 'Route introuvable', 404);
+			return;
+		}
+
 		$utilisateur = $_SESSION['utilisateur'] ?? null;
 
 		$page = $this->app->view()->fetch('404', [
@@ -53,6 +88,13 @@ class ErreurController {
 
 		while (ob_get_level() > 0) {
 			ob_end_clean();
+		}
+
+		if ($this->estapi()) {
+			$this->app->response()->clearBody();
+			$this->erreurapi('ERREUR_INTERNE', 'Erreur interne, référence ' . $reference, 500);
+			$this->app->response()->send();
+			return;
 		}
 
 		$requete = $this->app->request();

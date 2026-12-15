@@ -87,7 +87,9 @@ $router->group('', function(Router $router) use ($app) {
 
 }, [ SecurityHeadersMiddleware::class ]);
 
+require(__DIR__ . '/../api/routes.php');
+
 $erreur = new ErreurController($app);
 $app->map('notFound', [$erreur,'pageintrouvable']);
-$app->map('methodNotFound', [$erreur,'pageintrouvable']);
+$app->map('methodNotFound', [$erreur,'verbenonautorise']);
 $app->map('error', [$erreur,'erreurserveur']);

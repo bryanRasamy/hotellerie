@@ -18,9 +18,6 @@ class ReservationController {
 	protected Engine $app;
 
 	const CANAUX = ['comptoir' => 'Comptoir', 'telephone' => 'Téléphone', 'email' => 'E-mail', 'agence' => 'Agence'];
-	const MAX_PERSONNES = 20;
-	const MAX_NUITS = 90;
-	const TAUX_ACOMPTE = 0.3;
 	const STATUTS = [
 		'en_attente' => ['libelle' => 'En attente', 'onglet' => 'En attente', 'classe' => 'bg-warning-subtle text-warning-emphasis', 'icone' => 'bi-hourglass-split'],
 		'confirmee' => ['libelle' => 'Confirmée', 'onglet' => 'Confirmées', 'classe' => 'bg-success-subtle text-success-emphasis', 'icone' => 'bi-check-circle'],
@@ -28,7 +25,6 @@ class ReservationController {
 		'terminee' => ['libelle' => 'Terminée', 'onglet' => 'Terminées', 'classe' => 'bg-secondary-subtle text-secondary-emphasis', 'icone' => 'bi-flag'],
 		'annulee' => ['libelle' => 'Annulée', 'onglet' => 'Annulées', 'classe' => 'bg-danger-subtle text-danger-emphasis', 'icone' => 'bi-x-circle']
 	];
-	const MODIFIABLES = ['en_attente', 'confirmee'];
 	const TRANSITIONS = [
 		'en_attente' => ['confirmee' => RoleMiddleware::UTILISATEUR, 'en_cours' => RoleMiddleware::UTILISATEUR, 'annulee' => RoleMiddleware::GESTIONNAIRE],
 		'confirmee' => ['en_cours' => RoleMiddleware::UTILISATEUR, 'annulee' => RoleMiddleware::GESTIONNAIRE],
@@ -49,14 +45,6 @@ class ReservationController {
 
 	private function entier($valeur, $min, $max) {
 		return filter_var($valeur, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
-	}
-
-	private function date($valeur) {
-		$date=\DateTime::createFromFormat('!Y-m-d', $valeur);
-		if (!$date || $date->format('Y-m-d') !== $valeur) {
-			return null;
-		}
-		return $date;
 	}
 
 	private function lireflash($cle = 'succes') {
@@ -151,89 +139,21 @@ class ReservationController {
 	}
 
 	private function valider($valeurs, $reservation = null) {
-		$clientmodel=new ClientModel($this->app->db());
-		$chambremodel=new ChambreModel($this->app->db());
+		$champs=['client' => 'id_client', 'arrivee' => 'date_arrivee', 'depart' => 'date_depart', 'personnes' => 'nbr_personne'];
+		$donnees=$valeurs;
+		foreach ($champs as $formulaire => $base) {
+			$donnees[$base]=$valeurs[$formulaire];
+		}
+
 		$reservationmodel=new ReservationModel($this->app->db());
-		$id_exclu=$reservation ? (int) $reservation['id'] : 0;
+		[$erreursmodele, $chambres, $total, $acompte]=$reservationmodel->valider($donnees, $reservation);
 
+		$formulaires=array_flip($champs);
 		$erreurs=[];
-		if ($this->entier($valeurs['client'], 1, PHP_INT_MAX) === false || !$clientmodel->clientexiste((int) $valeurs['client'])) {
-			$erreurs['client']='Choisissez le client qui réserve.';
+		foreach ($erreursmodele as $champ => $message) {
+			$erreurs[$formulaires[$champ] ?? $champ]=$message;
 		}
-
-		$datearrivee=$this->date($valeurs['arrivee']);
-		$datedepart=$this->date($valeurs['depart']);
-		$aujourdhui=new \DateTime('today');
-		$arriveeinchangee=$reservation && $valeurs['arrivee'] === $reservation['date_arrivee'];
-		if ($datearrivee === null) {
-			$erreurs['arrivee']='Saisissez une date d\'arrivée valide.';
-		} elseif ($datearrivee < $aujourdhui && !$arriveeinchangee) {
-			$erreurs['arrivee']='La date d\'arrivée ne peut pas être dans le passé.';
-		}
-		$nuits=0;
-		if ($datedepart === null) {
-			$erreurs['depart']='Saisissez une date de départ valide.';
-		} elseif ($datearrivee !== null) {
-			$nuits=(int) $datearrivee->diff($datedepart)->format('%r%a');
-			if ($nuits < 1) {
-				$erreurs['depart']='Le départ doit être au moins un jour après l\'arrivée.';
-			} elseif ($nuits > self::MAX_NUITS) {
-				$erreurs['depart']='Un séjour ne peut pas dépasser ' . self::MAX_NUITS . ' nuits.';
-			}
-		}
-
-		if ($this->entier($valeurs['personnes'], 1, self::MAX_PERSONNES) === false) {
-			$erreurs['personnes']='Entre 1 et ' . self::MAX_PERSONNES . ' personnes.';
-		}
-
-		$ids=[];
-		foreach ($valeurs['chambres'] as $id) {
-			if ($this->entier($id, 1, PHP_INT_MAX) !== false) {
-				$ids[(int) $id]=(int) $id;
-			}
-		}
-		$chambres=$chambremodel->getchambresreservablesparids($ids);
-		if (empty($ids)) {
-			$erreurs['chambres']='Choisissez au moins une chambre.';
-		} elseif (count($chambres) !== count($ids) || count($ids) !== count($valeurs['chambres'])) {
-			$erreurs['chambres']='Une des chambres choisies n\'est plus proposée à la réservation.';
-		} elseif (!isset($erreurs['arrivee']) && !isset($erreurs['depart'])) {
-			$indisponibles=$reservationmodel->getchambresindisponibles(array_values($ids), $valeurs['arrivee'], $valeurs['depart'], $id_exclu);
-			if (!empty($indisponibles)) {
-				$erreurs['chambres']='Déjà réservée(s) sur ces dates : ' . implode(', ', $indisponibles) . '.';
-			}
-		}
-		$capacite=array_sum(array_column($chambres, 'nbr_personne'));
-		if (!isset($erreurs['chambres']) && !isset($erreurs['personnes']) && $capacite < (int) $valeurs['personnes']) {
-			$erreurs['chambres']='Les chambres choisies accueillent ' . $capacite . ' personne(s), pour ' . (int) $valeurs['personnes'] . ' prévue(s). Ajoutez une chambre.';
-		}
-
-		if ($reservation) {
-			$prixconserves=$reservationmodel->getprixlignes($id_exclu);
-			foreach ($chambres as $i => $chambre) {
-				if (isset($prixconserves[$chambre['id']])) {
-					$chambres[$i]['prix']=$prixconserves[$chambre['id']];
-				}
-			}
-		}
-
-		if (!array_key_exists($valeurs['canal'], self::CANAUX)) {
-			$erreurs['canal']='Choisissez un canal dans la liste.';
-		}
-
-		$total=array_sum(array_column($chambres, 'prix')) * max($nuits, 0);
-		$acompte=$valeurs['acompte'] === '' ? '0' : $valeurs['acompte'];
-		if ($this->entier($acompte, 0, PHP_INT_MAX) === false) {
-			$erreurs['acompte']='L\'acompte est un montant positif en ariary.';
-		} elseif ($total > 0 && (int) $acompte > $total) {
-			$erreurs['acompte']='L\'acompte ne peut pas dépasser le total du séjour (' . number_format($total, 0, ',', ' ') . ' Ar).';
-		}
-
-		if (mb_strlen($valeurs['notes']) > 500) {
-			$erreurs['notes']='Les notes ne doivent pas dépasser 500 caractères.';
-		}
-
-		return [$erreurs, $chambres, $total, (int) $acompte];
+		return [$erreurs, $chambres, $total, $acompte];
 	}
 
 	private function changements($reservation, $valeurs, $chambres, $statut) {
@@ -345,8 +265,8 @@ class ReservationController {
 			'historique' => $journal->gethistorique('reservation', (int) $reservation['id']),
 			'statut' => self::STATUTS[$reservation['statut']],
 			'canal' => self::CANAUX[$reservation['canal']] ?? $reservation['canal'],
-			'tauxacompte' => self::TAUX_ACOMPTE,
-			'modifiable' => in_array($reservation['statut'], self::MODIFIABLES, true) && $this->peutmodifier($reservation),
+			'tauxacompte' => ReservationModel::TAUX_ACOMPTE,
+			'modifiable' => in_array($reservation['statut'], ReservationModel::MODIFIABLES, true) && $this->peutmodifier($reservation),
 			'actionsstatut' => array_intersect_key(self::ACTIONS_STATUT, array_flip($this->statutspossibles($reservation))),
 			'statuts' => self::STATUTS,
 			'supprimable' => $reservation['statut'] === 'annulee' && $this->niveau() >= RoleMiddleware::GESTIONNAIRE,
@@ -388,10 +308,10 @@ class ReservationController {
 			return;
 		}
 
-		$statut=$acompte >= $total * self::TAUX_ACOMPTE ? 'confirmee' : 'en_attente';
+		$reservationmodel=new ReservationModel($this->app->db());
+		$statut=$reservationmodel->statutselonacompte($acompte, $total);
 		$utilisateur=$_SESSION['utilisateur'];
 
-		$reservationmodel=new ReservationModel($this->app->db());
 		$resultat=$reservationmodel->inserer(
 			(int) $valeurs['client'],
 			$utilisateur['id'],
@@ -424,7 +344,7 @@ class ReservationController {
 			$this->interdit();
 			return null;
 		}
-		if (!in_array($reservation['statut'], self::MODIFIABLES, true)) {
+		if (!in_array($reservation['statut'], ReservationModel::MODIFIABLES, true)) {
 			$_SESSION['erreur']='La réservation ' . $reservation['reference'] . ' est ' . mb_strtolower(self::STATUTS[$reservation['statut']]['libelle']) . ' : elle ne peut plus être modifiée.';
 			Flight::redirect('/reservations/' . $reservation['id']);
 			return null;
@@ -485,7 +405,8 @@ class ReservationController {
 		}
 
 		$valeurs['acompte']=(string) $acompte;
-		$statut=$reservation['statut'] === 'confirmee' || $acompte >= $total * self::TAUX_ACOMPTE ? 'confirmee' : 'en_attente';
+		$reservationmodel=new ReservationModel($this->app->db());
+		$statut=$reservationmodel->statutselonacompte($acompte, $total, $reservation);
 		$champs=$this->changements($reservation, $valeurs, $chambres, $statut);
 
 		if (empty($champs)) {
@@ -494,7 +415,6 @@ class ReservationController {
 			return;
 		}
 
-		$reservationmodel=new ReservationModel($this->app->db());
 		$reservationmodel->modifier(
 			(int) $reservation['id'],
 			(int) $valeurs['client'],

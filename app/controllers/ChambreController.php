@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\middlewares\RoleMiddleware;
 use app\models\ChambreModel;
 use app\models\JournalModel;
+use app\models\ReservationModel;
 use app\utils\JetonFormulaire;
 use app\utils\Navigation;
 
@@ -106,7 +107,7 @@ class ChambreController {
 		if (array_key_exists($tri, self::TRIS) && $tri !== 'numero') {
 			$filtres['tri']=$tri;
 		}
-		$personnes=filter_var($texte($requete->personnes), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => ReservationController::MAX_PERSONNES]]);
+		$personnes=filter_var($texte($requete->personnes), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => ReservationModel::MAX_PERSONNES]]);
 		if ($personnes !== false) {
 			$filtres['personnes']=(string) $personnes;
 		}
@@ -128,8 +129,8 @@ class ChambreController {
 		if ($depart <= $arrivee) {
 			return [$filtres, 'La date de départ doit être après la date d\'arrivée.'];
 		}
-		if ($debut->diff($fin)->days > ReservationController::MAX_NUITS) {
-			return [$filtres, 'Un séjour ne peut pas dépasser ' . ReservationController::MAX_NUITS . ' nuits.'];
+		if ($debut->diff($fin)->days > ReservationModel::MAX_NUITS) {
+			return [$filtres, 'Un séjour ne peut pas dépasser ' . ReservationModel::MAX_NUITS . ' nuits.'];
 		}
 
 		$filtres['arrivee']=$arrivee;
